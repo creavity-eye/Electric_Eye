@@ -88,6 +88,12 @@ export type PeliculaMapa = {calidez: number; halation: number;
    * picos llegan a 0,96); de noche todo lo claro es luz emitida y no hay tierra al sol que proteger.
    */
   emiteLuz?: number;
+  /**
+   * Escena de desierto que midió el etalonaje de foto (hiperreal) sobre la foto ANTES de su curva (desiertoFoto de
+   * src/curva-foto.ts, 22-12, encargo sahara-croma): la película usa la mayor de las dos. En el hiperreal de Tamanrasset a z14
+   * la curva hunde el casco y, ya etalonada, la muestra de la película solo da un 53 % de arena (la foto que entra, un 93 %).
+   */
+  desiertoEscena?: number;
   /** Aire de la órbita sobre el agua (0 o sin él: nada; 1: entero); en la subida del mapa a la órbita (src/overlay.ts, aireMarOrbita). */
   aireMar?: number;
   /** Fuerza (0–1) de la perspectiva aérea en 17 filas (0 arriba, 1 abajo; degradadoPerspectiva): ese aire ya está pintado y el de la órbita no se suma encima. */
@@ -207,6 +213,19 @@ export const arenaDesnuda = (R: number, G: number, B: number) => {
  * en Satélite da 75–98 %. Nada hasta el 55 %, entera desde el 70 %.
  */
 export const desiertoDe = (fArena: number) => Math.min(1, Math.max(0, (fArena - 0.55) / 0.15));
+/**
+ * Parte de la tierra de la muestra RGBA `md` (MW×MH) que es arena desnuda (media de arenaDesnuda) y cuántos píxeles de tierra
+ * cuenta: el 55 % de abajo (arriba, en un plano inclinado, está el aire lejano) sin el agua oscura (< 0,32 con azul ≥ rojo y
+ * ≥ 0,9·verde). La de la película (lutsPelicula) y la del etalonaje de foto (desiertoFoto de src/curva-foto.ts).
+ */
+export const arenaDeMuestra = (md: ArrayLike<number>, MW: number, MH: number) => {
+  let f = 0, n = 0;
+  for (let i = MW * Math.round(MH * 0.45) * 4; i < MW * MH * 4; i += 4) {
+    if (0.2126 * md[i] + 0.7152 * md[i + 1] + 0.0722 * md[i + 2] < 0.32 * 255 && md[i + 2] >= md[i] && md[i + 2] >= 0.9 * md[i + 1]) continue;
+    f += arenaDesnuda(md[i], md[i + 1], md[i + 2]); n++;
+  }
+  return {fArena: f / Math.max(1, n), n};
+};
 /** GLSL de arenaDesnuda (c en 0–255). */
 export const GLSL_ARENA = `float arenaDesnuda(vec3 c) {
   float L = (.2126 * c.r + .7152 * c.g + .0722 * c.b) / 255., gr = c.g / max(1., c.r), rb = c.r / max(1., c.b);
@@ -393,11 +412,10 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
     }
   }
   const tierra = tR.length >= 0.15 * 0.55 * (md.length / 4);
-  // Escena de desierto (22-12): la parte de la tierra de la muestra que es arena desnuda (arenaDesnuda, color de entrada).
-  let fArena = 0;
-  for (let j = 0; j < tR.length; j++) fArena += arenaDesnuda(md0[j * 3], md0[j * 3 + 1], md0[j * 3 + 2]);
-  fArena /= Math.max(1, tR.length);
-  const desierto = tierra ? desiertoDe(fArena) : 0;
+  // Escena de desierto (22-12): la parte de la tierra de la muestra que es arena desnuda (arenaDesnuda, color de entrada); o
+  // la que midió el etalonaje de foto sobre la foto antes de su curva (desiertoEscena), si es mayor.
+  const {fArena} = arenaDeMuestra(md, MW, MH);
+  const desierto = Math.max(tierra ? desiertoDe(fArena) : 0, p.desiertoEscena ?? 0);
   let {gR, gB, k} = gananciasHoraDorada(sr, sb, p.calidez);
   // Sol rasante: sombras largas y más hondas (referente: contraste 0,45–0,70): +14 % de contraste alrededor de 0,3.
   const ct = (x: number) => Math.max(0, 0.3 + (x - 0.3) * (1 + 0.14 * k));

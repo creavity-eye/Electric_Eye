@@ -278,8 +278,11 @@ export const capasCiudadAgua = (p: ParamsCiudad): Capa[] => {
       paint: {'fill-color': aguaPoligono, 'fill-opacity': p.sobreFoto
         ? e(['interpolate', ['linear'], ['zoom'], Z0, 0, ZOOM_CIUDAD, 1, Math.max(13, ZOOM_CIUDAD + 0.1), 1, 15, ['match', ['get', 'class'], 'ocean', 0, 1]])
         : entrada(), 'fill-antialias': true}},
-    {id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
-      paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}},
+    // Sobre la foto (Tierra, 22-12, encargo sahara-croma) el lecho seco no se pinta: la foto ya lo trae. Con la arena de carta al
+    // 75 % el uadi de Tamanrasset (Oued Tamanrasset, agua intermitente de OSM) era una lámina crema lisa a z14–17: saturación
+    // 0,19 donde el estilo Satélite da 0,33 y Bing 0,47–0,50 en la misma ventana. Su trazo discontinuo sí queda (es el río).
+    ...(p.sobreFoto ? [] : [{id: 'plano-agua-seca', type: 'fill', source: S, 'source-layer': 'water', minzoom: 9, filter: intermitente,
+      paint: {'fill-color': k.arena, 'fill-opacity': e(['interpolate', ['linear'], ['zoom'], 9, 0, 10, 0.75]), 'fill-outline-color': k.orillaAgua}} as Capa]),
     {id: 'plano-cauces-secos', type: 'line', source: S, 'source-layer': 'waterway', minzoom: 11, filter: intermitente,
       paint: {'line-color': k.orillaAgua, 'line-opacity': 0.6, 'line-dasharray': [3, 2],
         'line-width': e(['interpolate', ['exponential', 1.5], ['zoom'], 11, 0.6, 16, 2])}},

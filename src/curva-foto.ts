@@ -1,5 +1,8 @@
 // Medida y curva de luminancia del etalonaje de foto (src/overlay.ts, parametrosFoto), sin DOM: así la prueba de node
-// (scripts/prueba-curva-foto.mjs) usa EXACTAMENTE el mismo cálculo sobre la muestra real de un fotograma.
+// (scripts/prueba-curva-foto.mjs) usa EXACTAMENTE el mismo cálculo sobre la muestra real de un fotograma. También la croma de
+// la tierra y el etalonaje por píxel de la ruta de CPU (etalonarFotoRGBA; scripts/prueba-sahara-ocre.mjs).
+import {balanceBlanco} from './balance-blanco.ts';
+import {arenaDeMuestra, arenaDesnuda, desiertoDe} from './lente-mapa.ts';
 
 /**
  * Agua somera clara (12-11, 2.ª vuelta): la capa de agua viva cubre a escala regional el mar de 6–30 m (src/agua-viva.ts)
@@ -130,4 +133,163 @@ export const rectaNiveles = (lums: ArrayLike<number>): {gan: number; off: number
   gan = Math.min(gan, (Math.max(p99, 0.98) - med) / Math.max(1e-3, p99 - med));
   if (gan <= 1.01) return null;
   return {gan, off: med * (1 - gan)};
+};
+/**
+ * Cuánta de la compresión de croma de cromaFoto recibe el agua azul (13-11, «mar claro»): esa compresión imita decenas de
+ * km de aire entre la cámara y un paisaje lejano (planos oblicuos de AI Telly), pero con la cámara en planta no hay ese
+ * aire y el Mediterráneo salía azul pizarra (saturación 0,83 del Sentinel-2 → 0,45; ortofoto IGN de Marsella: 0,69).
+ * En planta el agua recibe el 30 % de la compresión y desde 60° de inclinación (la misma rampa que la perspectiva aérea
+ * del etalonaje hiperreal) toda. La tierra y la vegetación no cambian.
+ */
+export const aguaAire = (inclinacion: number) => 0.3 + 0.7 * Math.min(1, Math.max(0, (inclinacion - 15) / 45));
+/**
+ * Croma alta del agua y los verdes (12-11, brecha medida con AI Telly): sus planos aéreos dan saturación HSV 0,17–0,33 y el
+ * reel de Necoclí 0,37–0,61 (el golfo de Urabá a 0,72, azul de tinta, y la selva verde neón vista desde 100 km). Un
+ * paisaje visto a través de decenas de km de aire nunca llega a esa pureza. Por encima de saturación 0,3 se comprime
+ * hacia el gris de su misma luminancia (×0,5 como mucho desde 0,75; a 0,45 ×0,87, a 0,6 ×0,63). El orden de los canales no cambia
+ * (el agua sigue con azul ≥ rojo) y lo que domina el rojo (llamas, pins, arena, tejados) no se toca.
+ */
+export const cromaFoto = (R: number, G: number, B: number, agua = 1, arena = 0): [number, number, number] => {
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+  if (mx <= 0) return [R, G, B];
+  const q = Math.min(1, Math.max(0, ((mx - mn) / mx - 0.3) / 0.45));
+  // Agua azul (azul por encima del rojo y de 0,9·verde): solo la parte de la compresión que da el aire (aguaAire).
+  const aW = Math.min(1, Math.max(0, (B - Math.max(R, 0.9 * G)) / 8));
+  // Entra en rampa según cuánto le saca el verde o el azul al rojo (0–8 niveles): con un corte seco en R = máx(G, B) la
+  // CPU y la GPU caían a lados distintos por redondeo (hasta 29 niveles en ocres, prueba-render-rapido f0030).
+  const l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  const k = (1 - 0.5 * q * q * (3 - 2 * q) * Math.min(1, Math.max(0, (Math.max(G, B) - R) / 8)) * (1 - (1 - agua) * aW)) * cromaTierra(R, G, B, l, arena);
+  const r = l + (R - l) * k, g = l + (G - l) * k;
+  const t = OCRE_TIERRA * pesoTierra(R, G, B, l) * Math.max(0, g - r);
+  return [r + t, g - 0.297 * t, l + (B - l) * k];
+};
+/**
+ * Tono ocre de la tierra (12-11, 2.ª vuelta): calentar con la película subía la saturación (índice QUEMADO 1,42) y sin ella
+ * la tierra quedaba fría (R/B 1,14 < 1,25). AI Telly es más ocre que verde (G/R de la tierra 0,91; el reel 1,0–1,05):
+ * en la familia verde-amarilla el rojo sube hacia el verde (el 40 % de la diferencia; con el 80 % Urabá se volvía sabana seca) y el verde baja lo que mantiene la
+ * luminancia (−0,297·t). La saturación (máx − mín)/máx casi no cambia y el R/B sube: calor sin croma.
+ */
+// 13-11, 3.ª vuelta: 0 (era 0,4–0,8). Girar hacia ocre volvía Urabá una sabana parda (G/R de la tierra 1,0–1,05 frente a
+// 1,54 del Sentinel-2 real del sitio, scripts/critico/calibracion/tierra-uraba-s2.jpg): el tono se calibra con el satélite del
+// mismo lugar, no con los paisajes áridos de AI Telly. El calor de la hora dorada lo pone la película quitando azul.
+export const OCRE_TIERRA = 0;
+/** Peso de la familia verde-amarilla de la tierra (rojo ≥ azul, verde ≥ 0,78·rojo, luz < 0,85), en rampas. */
+// Desde G/R 0,5 (los ocres y pardos de la tierra también: con el corte en 0,78 la tierra ocre seguía a saturación 0,30–0,34)
+// y sin las llamas: lo rojo-naranja muy claro y saturado (R > 170 y saturación > 0,4: el penacho, capa 3D en el mismo lienzo).
+export const pesoTierra = (R: number, G: number, B: number, l: number) => {
+  const mx = Math.max(R, G, B), s = mx > 0 ? (mx - Math.min(R, G, B)) / mx : 0;
+  return Math.min(1, Math.max(0, (R - B) / 8)) * Math.min(1, Math.max(0, (G / Math.max(1, R) - 0.5) / 0.15))
+    * Math.min(1, Math.max(0, (0.85 - l / 255) / 0.12))
+    * (1 - Math.min(1, Math.max(0, (R - 170) / 30)) * Math.min(1, Math.max(0, (s - 0.4) / 0.15)));
+};
+/**
+ * Croma de la tierra (12-11, queja del usuario «está quemado… que siempre se vea cálido, armónico»): la tierra verde y
+ * amarilla del reel salía ácida (saturación mediana 0,34–0,40 y croma de los amarillo-verdes 0,13–0,19) frente a los planos
+ * aéreos de AI Telly (0,22–0,33 y 0,06–0,10; execution/critico_video.py, QUEMADO). Por encima de saturación 0,16 se
+ * comprime ×0,45 (0,38 → 0,26; 0,5 → 0,31): el verde sigue verde, no gris. Solo en la tierra (pesoTierra: rojo ≥ azul,
+ * verde ≥ 0,5·rojo, sin las llamas ni las luces ≥ 0,85). Todo en rampas: la CPU y la GPU (FRAG_FOTO y src/compositor-gl.ts)
+ * caen al mismo lado aunque redondeen distinto. Devuelve el factor sobre la croma (C − l).
+ *
+ * `arena` (0–1, 22-12, encargo sahara-croma): la parte del píxel que es arena desnuda de una escena de desierto (desiertoFoto ×
+ * arenaDesnuda del color de entrada); esa parte sale de la compresión. Calibrada con los amarillo-verdes de Urabá frente a AI
+ * Telly, caía también sobre el ocre del Sahara: en el hiperreal de Tamanrasset la saturación de la arena bajaba de 0,30 a 0,24
+ * a z14 (Esri 0,34) y de 0,36 a 0,26 a z17 (Bing 0,47–0,50; emulación de etalonarFotoRGBA sobre el fotograma real sin etalonaje).
+ */
+export const cromaTierra = (R: number, G: number, B: number, l: number, arena = 0) => {
+  const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+  const s = mx > 0 ? (mx - mn) / mx : 0;
+  if (s <= 0.16) return 1;
+  return 1 - pesoTierra(R, G, B, l) * (1 - arena) * (1 - (0.16 + (s - 0.16) * 0.45) / s);
+};
+
+/**
+ * Escena de desierto del etalonaje de foto (22-12, encargo sahara-croma): la parte de la tierra de la muestra (192×108 del
+ * cuadro ANTES del etalonaje, la del 55 % de abajo sin el agua oscura, como la de la película) que es arena desnuda, por
+ * desiertoDe (src/lente-mapa.ts). Se mide antes de la curva: en el hiperreal de Tamanrasset a z14 la curva hunde el casco
+ * (luz 0,46 → 0,29) y, ya etalonado, solo el 53 % de la muestra pasa por arena; la foto que entra es arena en el 93 %.
+ * Con menos de un 15 % de tierra en la muestra, 0.
+ */
+export const desiertoFoto = (md: ArrayLike<number>, MW: number, MH: number) => {
+  const {fArena, n} = arenaDeMuestra(md, MW, MH);
+  return n >= 0.15 * 0.55 * MW * MH ? desiertoDe(fArena) : 0;
+};
+/** Parámetros del etalonaje de foto sobre la muestra RGBA `md` (MW×MH) con la calidez del sol y la inclinación de la cámara. */
+export const parametrosMuestraFoto = (md: ArrayLike<number>, MW: number, MH: number, calidez: number, inclinacion = 60) => {
+  const {lums, sr, sb} = medidaFoto(md, MW * MH);
+  const k = calidez;
+  const [gR, gB] = balanceBlanco(sr, sb, k); // src/balance-blanco.ts: nunca enfría una escena cálida
+  const {curva} = curvaFoto(lums, topeGamma(inclinacion), topeApertura(inclinacion));
+  // Luces de la tarde: más quitando azul que sumando rojo (13-11, 3.ª vuelta: con +10 % de rojo la selva de Urabá perdía
+  // su verde frente al Sentinel-2 del sitio, G/R 1,0 frente a 1,54).
+  const luz = [0.025 + 0.025 * k, 0.008 * k, -(0.045 + 0.055 * k)];
+  return {curva, fR: gR / 255, fB: gB / 255, luz, aguaAire: aguaAire(inclinacion), desierto: desiertoFoto(md, MW, MH)};
+};
+export type ParametrosFoto = ReturnType<typeof parametrosMuestraFoto>;
+/**
+ * Etalonaje de foto por píxel (la ruta de CPU de etalonajeFoto de src/overlay.ts; misma cuenta que FRAG_FOTO y que la etapa
+ * «foto» de src/compositor-gl.ts) sobre el RGBA `d` (w×h), en su sitio. Sin DOM: la prueba de node lo aplica a un fotograma real.
+ */
+export const etalonarFotoRGBA = (d: Uint8ClampedArray, w: number, h: number, p: ParametrosFoto) => {
+  const {curva, fR, fB, luz, aguaAire: aA, desierto} = p;
+  const TT = curva.length;
+  const sombra = [-0.03, -0.005, 0.04];
+  // Suavizado 3×3 de la textura solo donde es agua (copia del original para leer vecinos).
+  const src = new Uint8ClampedArray(d);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      let r0 = src[i], g0 = src[i + 1], b0 = src[i + 2];
+      const L0 = (0.2126 * r0 + 0.7152 * g0 + 0.0722 * b0) / 255;
+      // Rojo de señal (pins, flechas, marcas: R > 2,2·G y > 2,2·B) no es terreno: sin curva ni viraje (el pin salía negro
+      // sobre el desierto, cuyo punto negro estaba alto).
+      if (r0 > 140 && r0 > 2.2 * g0 && r0 > 2.2 * b0) continue;
+      // Agua: oscura (< 0,36; 0,32 hasta el 13-11: con la foto menos recortada el agua de Urabá pasaba del umbral, recibía
+      // la curva entera y salía con 1,37× el detalle fino de la base), azul ≥ rojo y azul ≥ 0,9·verde (la selva < 0,8·verde).
+      const agua = Math.max(L0 < 0.36 && b0 >= r0 && b0 >= 0.9 * g0 ? Math.min(1, (0.36 - L0) / 0.08) * Math.min(1, (b0 - 0.9 * g0 + 2) / 6) : 0, aguaSomera(r0, g0, b0, L0));
+      if (agua > 0 && x > 0 && y > 0 && x < w - 1 && y < h - 1) {
+        let sr2 = 0, sg2 = 0, sb2 = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const j = i + (dy * w + dx) * 4;
+          sr2 += src[j]; sg2 += src[j + 1]; sb2 += src[j + 2];
+        }
+        r0 += (sr2 / 9 - r0) * agua; g0 += (sg2 / 9 - g0) * agua; b0 += (sb2 / 9 - b0) * agua;
+      }
+      // Arena: EOX 2016 da el Sahara crema-amarillo (G/R 0,96 medido en Tamanrasset z6; un desierto real visto desde el
+      // aire va de 0,80 a 0,88: ocre). En píxeles claros y cálidos de la familia amarilla (R ≥ G, R > 1,25·B) el verde baja
+      // hacia 0,87·R; la vegetación (G > R), el agua y los grises no se tocan (barrido global 11-11).
+      // Pesos suaves (con umbrales duros salían motas verdes donde G apenas pasaba de R): familia amarilla hasta G/R 1,02 (1,12 hasta el 13-11: también
+      // ocreaba los potreros verde-amarillos de Urabá al sol de la tarde; la arena del Sahara está en 0,96),
+      // cálido desde R/B 1,15, claro desde L 0,3.
+      const gr = g0 / Math.max(1, r0), rb = r0 / Math.max(1, b0);
+      const wa = Math.min(1, Math.max(0, (1.02 - gr) / 0.1)) * Math.min(1, Math.max(0, (rb - 1.15) / 0.2)) * Math.min(1, Math.max(0, (L0 - 0.3) / 0.15));
+      if (wa > 0 && g0 > 0.87 * r0) g0 -= (g0 - 0.87 * r0) * wa * 0.75;
+      // El viraje de la hora dorada no tiñe el agua (13-11, relevo de la órbita): con las ganancias enteras el Caribe hondo
+      // (Sentinel-2 R/B 0,29–0,40, execution/preparar_agua_color.py) salía a 0,61, «agua turbia casi negra» del crítico a
+      // z7,6. Como la película (lN), el agua conserva su color medido; su calor lo pone el reflejo del sol en agua-viva.
+      const r = r0 * (fR + (1 / 255 - fR) * agua), g = g0 / 255, b = b0 * (fB + (1 / 255 - fB) * agua);
+      const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      let L2 = curva[Math.min(TT - 1, Math.round(L * (TT - 1)))];
+      // En el agua, casi sin cambio (7 % de la curva; 15 % hasta el 13-11: con la foto menos recortada, raster-contrast 0,18, la
+      // curva abría más y el agua de Urabá salía con 1,37× el detalle fino de la base, prueba-perfil-luz ≤ 1,3).
+      L2 = L2 + (L - L2) * 0.93 * agua;
+      const kk = L > 1e-4 ? L2 / L : 0;
+      // Calor de las luces hasta 0,82 (antes se apagaba en 0,74): con el mar de agua viva (azul petróleo y cabrilleo, 12-11)
+      // las luces de Urabá quedaban en R/B 1,13 (perfil ≥ 1,15; referente de hora dorada 1,25–1,6). Por encima de 0,82
+      // (el 1 % más claro: arena, tejados) sigue sin viraje, así no vira a amarillo.
+      const wl = L2 > 0.35 ? Math.min(1, (L2 - 0.35) / 0.15) * Math.max(0, Math.min(1, (0.82 - L2) / 0.2)) : 0;
+      // Luces altas (arena, tejados): un 35 % hacia el neutro, que no viren a amarillo.
+      // Protección de tonos cálidos: la arena y la roca rojiza (R > 1,25·B) solo un 8 %: al 35 % el Sahara salía oliva.
+      const calido = r0 > 1.25 * b0 + 4;
+      const neu = L2 > 0.55 ? Math.min(1, (L2 - 0.55) / 0.15) * (calido ? 0.08 : 0.35) : 0;
+      const ws = L2 < 0.3 ? (0.3 - L2) / 0.3 : 0;
+      const t = 255 * L2;
+      const R0 = r * kk * 255, G0 = g * kk * 255, B0 = b * kk * 255;
+      const R = R0 + (t - R0) * neu + t * (luz[0] * wl + sombra[0] * ws);
+      const G = G0 + (t - G0) * neu + t * (luz[1] * wl + sombra[1] * ws);
+      const B = B0 + (t - B0) * neu + t * (luz[2] * wl + sombra[2] * ws);
+      // Arena desnuda de un desierto (22-12): fuera de la compresión de la tierra, por su color de ENTRADA (ver desiertoFoto).
+      const [Rc, Gc, Bc] = cromaFoto(R, G, B, aA, desierto > 0 ? desierto * arenaDesnuda(src[i], src[i + 1], src[i + 2]) : 0);
+      d[i] = Rc > 232 ? 232 : Rc; d[i + 1] = Gc > 232 ? 232 : Gc; d[i + 2] = Bc > 232 ? 232 : Bc;
+    }
+  }
 };
