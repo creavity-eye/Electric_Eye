@@ -180,5 +180,93 @@ v = mc.medir(sys.argv[2], (0, 768), (0, 768)); print(json.dumps({k: v[k] for k i
   }
 }
 
+// 5. La película en el oblicuo de Satélite (22-12, 2.ª vuelta del juez absoluto): en la ventana del cazador (Tamanrasset z14 a 45°)
+//    la arena salía gris parduzca (saturación 0,250 frente a 0,339 de Esri del mismo encuadre; σ(a*, b*) entre bloques 1,10
+//    frente a 4,1). Quitando etapas en el render real (EE_GLOBAL_OPC): sin la película 0,311 y 1,70, sin etalonaje, lente,
+//    desenfoque ni bruma igual; y dentro de la película, tierraPelicula sola (calibrada con los amarillo-verdes de Urabá frente a
+//    AI Telly). Aquí se aplica la película de la ruta de CPU (sin hora dorada en este sol: ganancias 1) a la ventana del
+//    fotograma real SIN película (scripts/qa/referencias-foto/sahara-tamanrasset-oblicuo-z14-sin-pelicula.png). Malo conocido:
+//    la compresión entera (arena = 0) da 0,250.
+{
+  const lm = await import(join(CODIGO, 'src/lente-mapa.ts')).catch(() => null);
+  const fx = join(RAIZ, 'scripts/qa/referencias-foto/sahara-tamanrasset-oblicuo-z14-sin-pelicula.png');
+  if (!lm || !lm.tierraPelicula) comprobar(false, 'no se carga src/lente-mapa.ts (node --experimental-strip-types)');
+  else {
+    const {rgba, w: ancho, h: alto} = leerPngRGBA(readFileSync(fx));
+    const ar = lm.arenaDesnuda ?? (() => 0); // el código de antes no la tiene: la compresión entera
+    let desiertoV = 1;
+    const lut = new Uint8ClampedArray(256);
+    for (let i = 0; i < 256; i++) lut[i] = Math.round(255 * lm.curvaFilmica(i / 255));
+    const pelicula = (conArena) => {
+      const o = Buffer.alloc(ancho * alto * 3);
+      for (let q = 0; q < ancho * alto; q++) {
+        const r0 = rgba[q * 4], g0 = rgba[q * 4 + 1], b0 = rgba[q * 4 + 2];
+        let [r, g, b] = lm.tierraPelicula(lut[r0] / 255, lut[g0] / 255, lut[b0] / 255, conArena ? desiertoV * ar(r0, g0, b0) : 0).map((v) => v * 255);
+        const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (L > 200) { const a = Math.min(0.5, (L - 200) / 110); r += (L - r) * a; g += (L - g) * a; b += (L - b) * a; }
+        o[q * 3] = Math.round(r); o[q * 3 + 1] = Math.round(g); o[q * 3 + 2] = Math.round(b);
+      }
+      return o;
+    };
+    const dir = join(RAIZ, '.tmp/prueba-sahara-ocre-pelicula'); mkdirSync(dir, {recursive: true});
+    const medir = (buf, nombre) => {
+      writeFileSync(join(dir, `${nombre}.rgb`), buf);
+      return JSON.parse(execFileSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'execution')
+from PIL import Image; import medir_campo as mc
+Image.frombytes('RGB', (${ancho}, ${alto}), open(sys.argv[1], 'rb').read()).save(sys.argv[2])
+v = mc.medir(sys.argv[2], (0, ${alto}), (0, ${ancho})); print(json.dumps({k: v[k] for k in ('luz', 'G/R', 'sat', 'entre_L', 'entre_C')}))`,
+      join(dir, `${nombre}.rgb`), join(dir, `${nombre}.png`)], {cwd: RAIZ, encoding: 'utf8'}).trim().split('\n').pop());
+    };
+    const ent = Buffer.alloc(ancho * alto * 3);
+    for (let q = 0; q < ancho * alto; q++) for (let k = 0; k < 3; k++) ent[q * 3 + k] = rgba[q * 4 + k];
+    { let f = 0; for (let q = 0; q < ancho * alto; q++) f += ar(rgba[q * 4], rgba[q * 4 + 1], rgba[q * 4 + 2]); desiertoV = (lm.desiertoDe ?? (() => 0))(f / (ancho * alto)); }
+    const m0 = medir(ent, 'sin-pelicula'), mal = medir(pelicula(false), 'compresion-entera'), m = medir(pelicula(true), 'arena');
+    const E = {sat: 0.339, C: 4.13}; // Esri World Imagery del mismo encuadre (execution/referentes_contraste.py, medir_campo.medir)
+    comprobar(m.sat >= 0.30 && mal.sat < 0.30 && Math.abs(m.luz - m0.luz) <= 0.02,
+      `oblicuo de Satélite z14 en Tamanrasset con la película: saturación ${m.sat.toFixed(3)} (≥ 0,30; sin película ${m0.sat.toFixed(3)}, `
+      + `con la compresión entera ${mal.sat.toFixed(3)}; Esri ${E.sat}), luz ${m.luz.toFixed(3)} (sin película ${m0.luz.toFixed(3)} ± 0,02)`);
+    comprobar(m.entre_C >= 0.9 * m0.entre_C && mal.entre_C < 0.9 * m0.entre_C,
+      `oblicuo de Tamanrasset entre bloques: σ(a*, b*) ${m.entre_C.toFixed(2)} (≥ 0,9 × ${m0.entre_C.toFixed(2)} sin película; con la compresión entera ${mal.entre_C.toFixed(2)}; Esri ${E.C})`);
+    // La arena real: los 25 desiertos de la calibración (luz, G/R y saturación de su foto) caen en la familia; la vegetación no.
+    const ps = Object.values(cal.quemado?.loo?.por_sitio ?? {});
+    const dentro = ps.filter(({medidas: {luz: l, gr: g, sat: s}}) => {
+      // Arena: el rojo es el canal alto y el azul el bajo (B = R·(1 − s), G = R·G/R) con la luz de la foto.
+      const R = (255 * l[2]) / (0.2126 + 0.7152 * g[2] + 0.0722 * (1 - s[2]));
+      return ar(R, R * g[2], R * (1 - s[2])) >= 0.9;
+    }).length;
+    comprobar(ps.length >= 20 && dentro >= 0.9 * ps.length, `la arena real de ${ps.length} desiertos (su foto) es arena desnuda para la película: ${dentro}`);
+    // Escena de desierto: la parte de la tierra que es arena desnuda (la muestra de la película es la tierra del 55 % de abajo).
+    const fArena = (img, n) => { let f = 0; for (let q = 0; q < n; q++) f += ar(img[q * 4], img[q * 4 + 1], img[q * 4 + 2]); return f / n; };
+    const des = lm.desiertoDe ?? (() => 0);
+    const fS = fArena(rgba, ancho * alto);
+    comprobar(des(fS) >= 0.99, `la ventana de Tamanrasset es un desierto para la película: arena desnuda ${(100 * fS).toFixed(0)} % de la tierra → ${des(fS).toFixed(2)}`);
+    // Donde se calibró la compresión (Urabá real de Sentinel-2, la muestra real de Necoclí t27,5 de prueba-curva-foto) no es
+    // desierto: la compresión sigue entera (desiertoDe = 0) aunque haya ocre suelto.
+    for (const ref of ['scripts/critico/calibracion/tierra-uraba-s2.jpg', 'scripts/critico/calibracion/foto-muestra-t27-16x9.png', 'scripts/critico/calibracion/sano-region.jpg']) {
+      const f = join(RAIZ, ref);
+      if (!existsSync(f)) { console.log(`AVISO falta ${ref}`); continue; }
+      const raw = execFileSync('python3', ['-c', `import sys; from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGBA'); sys.stdout.buffer.write(im.size[0].to_bytes(4, 'little') + im.size[1].to_bytes(4, 'little') + im.tobytes())`, f], {maxBuffer: 1 << 26});
+      const W = raw.readUInt32LE(0), H = raw.readUInt32LE(4), px = raw.subarray(8);
+      // Sin el agua (oscura con azul ≥ rojo, como la muestra de lutsPelicula) y solo el 55 % de abajo.
+      let fa = 0, nt = 0;
+      for (let y = Math.round(H * 0.45); y < H; y++) for (let x = 0; x < W; x++) {
+        const q = (y * W + x) * 4, r = px[q], g = px[q + 1], b = px[q + 2];
+        if (0.2126 * r + 0.7152 * g + 0.0722 * b < 0.32 * 255 && b >= r && b >= 0.9 * g) continue;
+        fa += ar(r, g, b); nt++;
+      }
+      fa /= Math.max(1, nt);
+      comprobar(Boolean(lm.desiertoDe) && des(fa) === 0, `${ref.split('/').pop()}: arena desnuda ${(100 * fa).toFixed(1)} % de la tierra → desierto ${des(fa).toFixed(2)} (0: la compresión de la película sigue entera)`);
+    }
+    const ts = Boolean(lm.arenaDesnuda) && [[200, 170, 120], [120, 140, 60], [90, 120, 70], [170, 150, 105], [150, 110, 80]].every(([r, g, b]) => Math.abs(lm.arenaDesnuda(r, g, b)
+      - Math.min(1, Math.max(0, (r / b - 1.2) / 0.1)) * Math.min(1, Math.max(0, (1 - g / r) / 0.05)) * Math.min(1, Math.max(0, (g / r - 0.74) / 0.06))
+      * Math.min(1, Math.max(0, ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 - 0.22) / 0.06))) < 1e-9);
+    comprobar(ts, 'arenaDesnuda = su definición (R/B 1,20–1,30, G/R 0,74–0,80 y 0,95–1,00, luz 0,22–0,28)');
+    const fs = readFileSync(join(CODIGO, 'src/lente-mapa.ts'), 'utf8'), cg = readFileSync(join(CODIGO, 'src/compositor-gl.ts'), 'utf8');
+    comprobar(cg.includes('${GLSL_ARENA}') && fs.includes('${GLSL_ARENA}') && /desierto \* arenaDesnuda\(c0\)/.test(fs) && /desierto \* arenaDesnuda\(c0\)/.test(cg),
+      'la GPU (FS de la película y src/compositor-gl.ts) deja fuera la arena desnuda con la misma cuenta (GLSL_ARENA)');
+  }
+}
+
 console.log(fallos ? `\n${fallos} FALLOS` : '\nTODO BIEN: el Sahara quemado y su pueblo, con la luz, el tono y los tejados de su foto real');
 process.exit(fallos ? 1 : 0);

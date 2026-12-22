@@ -180,13 +180,46 @@ export const emisionFilmica = (r: number, g: number, b: number): {rgb: [number, 
  * saturación > 0,4) ni las luces > 0,85. Valores 0–1. Misma cuenta en el sombreador (FS) y en src/compositor-gl.ts.
  */
 export const SAT_TIERRA_PELI = 0.2, PEND_TIERRA_PELI = 0.5;
-export const tierraPelicula = (r: number, g: number, b: number): [number, number, number] => {
+/**
+ * Arena desnuda (22-12, encargo sahara-ocre; juez absoluto del coordinador): la compresión de tierraPelicula se calibró con
+ * los amarillo-verdes ácidos de Urabá frente a AI Telly, pero también caía sobre el ocre de la arena del Sahara: en la
+ * ventana del cazador (Tamanrasset, Satélite z14 a 45°) la saturación bajaba de 0,311 a 0,250 (Esri del mismo encuadre
+ * 0,339) y la dispersión de color entre bloques σ(a*, b*) de 1,70 a 1,10 (Esri 4,1); quitando la película entera
+ * (EE_GLOBAL_OPC), la cuenta de esta función explicaba los dos saltos exactos (emulada sobre el fotograma sin película:
+ * 0,250 y 1,08). La arena real de 25 desiertos del Sahara y Arabia frente a su foto (calibracion-revelado.json → quemado)
+ * va de saturación 0,30 a 0,56 (mediana 0,41), G/R 0,80–0,95 (mediana 0,86) y luz 0,42–0,66: la compresión la llevaba
+ * por debajo de su foto en los 25. Peso 0–1 sobre el color de ENTRADA (0–255, antes de las ganancias de la hora dorada):
+ * cálido (R/B desde 1,20, entero a 1,30), ocre (G/R entero hasta 0,95 y nada desde 1,00: los amarillo-verdes siguen;
+ * desde 0,80, nada bajo 0,74: tejas y suelos rojos siguen) y no oscuro (luz desde 0,22, entera a 0,28: la sombra de la
+ * arena y del adobe de un casco sigue siendo arena; con 0,28–0,36 y R/B 1,25–1,40 la ventana se quedaba en 0,296). En rampas: la CPU y la
+ * GPU caen al mismo lado. Misma cuenta en FS, en src/compositor-gl.ts y en la ruta de CPU.
+ */
+export const arenaDesnuda = (R: number, G: number, B: number) => {
+  const L = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255, gr = G / Math.max(1, R), rb = R / Math.max(1, B);
+  return Math.min(1, Math.max(0, (rb - 1.2) / 0.1)) * Math.min(1, Math.max(0, (1 - gr) / 0.05))
+    * Math.min(1, Math.max(0, (gr - 0.74) / 0.06)) * Math.min(1, Math.max(0, (L - 0.22) / 0.06));
+};
+/**
+ * Escena de desierto (0–1) a partir de la parte de la tierra de la muestra que es arena desnuda (media de arenaDesnuda):
+ * la arena solo sale de la compresión cuando el cuadro ES un desierto. En los paisajes donde se calibró la compresión
+ * (Urabá, Necoclí: 0–1 %) y en Marsella, Járkov y Nuuk el ocre suelto (garriga, barbecho, roca parda) sigue como estaba:
+ * medido en el barrido del 22-12, Marsella llega al 46 % en Tierra a z10 (con el corte en el 45 % cambiaba) y Tamanrasset
+ * en Satélite da 75–98 %. Nada hasta el 55 %, entera desde el 70 %.
+ */
+export const desiertoDe = (fArena: number) => Math.min(1, Math.max(0, (fArena - 0.55) / 0.15));
+/** GLSL de arenaDesnuda (c en 0–255). */
+export const GLSL_ARENA = `float arenaDesnuda(vec3 c) {
+  float L = (.2126 * c.r + .7152 * c.g + .0722 * c.b) / 255., gr = c.g / max(1., c.r), rb = c.r / max(1., c.b);
+  return clamp((rb - 1.2) / .1, 0., 1.) * clamp((1. - gr) / .05, 0., 1.) * clamp((gr - .74) / .06, 0., 1.) * clamp((L - .22) / .06, 0., 1.);
+}`;
+/** `arena`: peso de arenaDesnuda del color de entrada (0: la compresión entera). */
+export const tierraPelicula = (r: number, g: number, b: number, arena = 0): [number, number, number] => {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   const sx = mx > 0 ? (mx - mn) / mx : 0;
   if (sx <= SAT_TIERRA_PELI) return [r, g, b];
   const Y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   const w = Math.min(1, Math.max(0, (r - b) * 255 / 8)) * (1 - Math.min(1, Math.max(0, (r * 255 - 170) / 30)) * Math.min(1, Math.max(0, (sx - 0.4) / 0.15)))
-    * Math.min(1, Math.max(0, (0.85 - Y) / 0.12));
+    * Math.min(1, Math.max(0, (0.85 - Y) / 0.12)) * (1 - arena);
   // Los amarillo-verdes más que los ocres (QUEMADO mide su croma: 0,13 frente a 0,08 de AI Telly; el ocre lleva el R/B).
   const pend = PEND_TIERRA_PELI - 0.12 * Math.min(1, Math.max(0, (g / Math.max(1e-3, r) - 0.75) / 0.2));
   const k = 1 - w * (1 - (SAT_TIERRA_PELI + (sx - SAT_TIERRA_PELI) * pend) / sx);
@@ -216,13 +249,14 @@ export const gananciasHoraDorada = (mediaR: number, mediaB: number, calidez: num
 
 // Misma película en la GPU (WebGL2): leer 1920×1080 con getImageData costaba ~1,6 s por fotograma en SwiftShader
 // (prueba-agua-viva: hiperreal ×2,0 frente a tierra). Mismas curvas (LUT 256×1), misma protección del agua y del blanco.
-let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null; uT: WebGLUniformLocation | null; uB: WebGLUniformLocation | null; uC: WebGLUniformLocation | null; uL: WebGLUniformLocation | null} | null | false = null;
+let glPeli: {c: HTMLCanvasElement; gl: WebGL2RenderingContext; tx: WebGLTexture; lut: WebGLTexture; mx: WebGLTexture; uM: WebGLUniformLocation | null; uT: WebGLUniformLocation | null; uB: WebGLUniformLocation | null; uC: WebGLUniformLocation | null; uL: WebGLUniformLocation | null; uD: WebGLUniformLocation | null} | null | false = null;
 const VS = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
 const FS = `#version 300 es
-precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara, aireMar, cromaT, luzLum; uniform float brumaMar[17]; out vec4 o;
+precision highp float; in vec2 uv; uniform sampler2D img, lut, mascara; uniform float hayMascara, aireMar, cromaT, luzLum, desierto; uniform float brumaMar[17]; out vec4 o;
 float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 float L(float x, int c){ return texelFetch(lut, ivec2(int(x*255.+.5),0), 0)[c]; }
+${GLSL_ARENA}
 float hombroE(float x){ float y = x < .06 ? .018 + pow(x / .06, 1.6) * (.06 - .018) : x; return y > .7 ? .7 + .3 * (1. - exp(-(y - .7) / .3)) : y; }
 void main(){
   vec4 t = texture(img, uv); vec3 c0 = floor(t.rgb*255.+.5);
@@ -245,7 +279,7 @@ void main(){
   { // croma de la tierra tras el calor (tierraPelicula en TS); las piezas 3D no
     float mx = max(r, max(g, b)), sx = mx > 0. ? (mx - min(r, min(g, b))) / mx : 0.;
     if (sx > .2) {
-      float w = cromaT * (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.);
+      float w = cromaT * (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.) * (1. - desierto * arenaDesnuda(c0));
       float pend = .5 - .12 * clamp((g / max(1e-3, r) - .75) / .2, 0., 1.);
       float k = 1. - w * (1. - (.2 + (sx - .2) * pend) / sx);
       r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
@@ -277,7 +311,7 @@ void main(){
   o = vec4(r, g, b, t.a + (1. - t.a) * e);
 }`;
 const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Uint8ClampedArray, lG: Uint8ClampedArray,
-  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource, aireMar = 0, brumaMar: readonly number[] = SIN_BRUMA, cromaT = 1, luzLum = 0): boolean => {
+  lB: Uint8ClampedArray, lN: Uint8ClampedArray, mascara?: CanvasImageSource, aireMar = 0, brumaMar: readonly number[] = SIN_BRUMA, cromaT = 1, luzLum = 0, desierto = 0): boolean => {
   if (glPeli === false) return false;
   if (!glPeli) {
     const c = document.createElement('canvas');
@@ -300,9 +334,9 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
     const tx = tex(0, gl.NEAREST), lut = tex(1, gl.NEAREST), mx = tex(2, gl.LINEAR);
     gl.uniform1i(gl.getUniformLocation(pr, 'img'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'lut'), 1);
     gl.uniform1i(gl.getUniformLocation(pr, 'mascara'), 2);
-    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara'), uT: gl.getUniformLocation(pr, 'aireMar'), uB: gl.getUniformLocation(pr, 'brumaMar'), uC: gl.getUniformLocation(pr, 'cromaT'), uL: gl.getUniformLocation(pr, 'luzLum')};
+    glPeli = {c, gl, tx, lut, mx, uM: gl.getUniformLocation(pr, 'hayMascara'), uT: gl.getUniformLocation(pr, 'aireMar'), uB: gl.getUniformLocation(pr, 'brumaMar'), uC: gl.getUniformLocation(pr, 'cromaT'), uL: gl.getUniformLocation(pr, 'luzLum'), uD: gl.getUniformLocation(pr, 'desierto')};
   }
-  const {c, gl, tx, lut, mx, uM, uT, uB, uC, uL} = glPeli;
+  const {c, gl, tx, lut, mx, uM, uT, uB, uC, uL, uD} = glPeli;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   gl.viewport(0, 0, w, h);
   const tabla = new Uint8Array(256 * 4);
@@ -318,6 +352,7 @@ const peliculaGPU = (ctx: CanvasRenderingContext2D, w: number, h: number, lR: Ui
   gl.uniform1fv(uB, brumaMar17(brumaMar));
   gl.uniform1f(uC, cromaT);
   gl.uniform1f(uL, luzLum);
+  gl.uniform1f(uD, desierto);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tx);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ctx.canvas);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -345,19 +380,24 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
   // y ≥ 0,9·verde: la definición del etalonaje y de naturalidad_foto.py; quitando también lo claro azulado la muestra salía
   // 0,13 más cálida que la imagen y las ganancias se quedaban cortas). Con menos de un 15 % de tierra, el cuadro entero como antes.
   let sr = 0, sb = 0;
-  const tR: number[] = [], tG: number[] = [], tB: number[] = [], tA: number[] = [];
+  const tR: number[] = [], tG: number[] = [], tB: number[] = [], tA: number[] = [], md0: number[] = [];
   // Solo por debajo del 45 % del alto: arriba, en un plano inclinado, está el aire lejano (bruma), no el color de la tierra
   // (la misma franja que mide prueba-cine-pelicula; con la bruma clara en la muestra la tierra se quedaba en R/B 1,16).
   for (let i = 0; i < md.length; i += 4) {
     sr += md[i]; sb += md[i + 2];
     if ((i >> 2) >= MW * Math.round(MH * 0.45) && !(0.2126 * md[i] + 0.7152 * md[i + 1] + 0.0722 * md[i + 2] < 0.32 * 255 && md[i + 2] >= md[i] && md[i + 2] >= 0.9 * md[i + 1])) {
-      tR.push(md[i] / 255); tG.push(md[i + 1] / 255); tB.push(md[i + 2] / 255);
+      tR.push(md[i] / 255); tG.push(md[i + 1] / 255); tB.push(md[i + 2] / 255); md0.push(md[i], md[i + 1], md[i + 2]);
       // Lo que la película protege como agua (azul ≥ rojo y oscuro: también las sombras hondas del dosel, que así quedan
       // frías, como con la luz del cielo) no se calienta: se cuenta igual que lo hará la película.
       tA.push(md[i + 2] >= md[i] && md[i] + md[i + 1] + md[i + 2] < 330 ? Math.min(0.85, (md[i + 2] - md[i] + 4) / 24) : 0);
     }
   }
   const tierra = tR.length >= 0.15 * 0.55 * (md.length / 4);
+  // Escena de desierto (22-12): la parte de la tierra de la muestra que es arena desnuda (arenaDesnuda, color de entrada).
+  let fArena = 0;
+  for (let j = 0; j < tR.length; j++) fArena += arenaDesnuda(md0[j * 3], md0[j * 3 + 1], md0[j * 3 + 2]);
+  fArena /= Math.max(1, tR.length);
+  const desierto = tierra ? desiertoDe(fArena) : 0;
   let {gR, gB, k} = gananciasHoraDorada(sr, sb, p.calidez);
   // Sol rasante: sombras largas y más hondas (referente: contraste 0,45–0,70): +14 % de contraste alrededor de 0,3.
   const ct = (x: number) => Math.max(0, 0.3 + (x - 0.3) * (1 + 0.14 * k));
@@ -369,7 +409,7 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
       for (let j = 0; j < tR.length; j++) {
         const rN = curvaFilmica(ct(tR[j])), bN = curvaFilmica(ct(tB[j]));
         const [rr, , bb] = tierraPelicula(curvaFilmica(ct(Math.min(1.3, tR[j] * a))) * (1 - tA[j]) + rN * tA[j], curvaFilmica(ct(tG[j])),
-          curvaFilmica(ct(tB[j] * azulNivel(tB[j], c))) * (1 - tA[j]) + bN * tA[j]);
+          curvaFilmica(ct(tB[j] * azulNivel(tB[j], c))) * (1 - tA[j]) + bN * tA[j], desierto * arenaDesnuda(md0[j * 3], md0[j * 3 + 1], md0[j * 3 + 2]));
         r += rr; b += bb;
       }
       return r / Math.max(1e-6, b);
@@ -379,7 +419,7 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
     else for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; if (rb(m) < objetivo) lo = m; else hi = m; }
     [gR, gB] = gananciasAzul(hi);
   }
-  (globalThis as unknown as {eePelicula?: unknown}).eePelicula = {gR, gB, k, tierra, n: tR.length}; // diagnóstico
+  (globalThis as unknown as {eePelicula?: unknown}).eePelicula = {gR, gB, k, tierra, n: tR.length, fArena, desierto}; // diagnóstico
   const lN = new Uint8ClampedArray(256); // misma curva sin viraje: para el agua
   const lR = new Uint8ClampedArray(256), lG = new Uint8ClampedArray(256), lB = new Uint8ClampedArray(256);
   const curvaF = p.emiteLuz ? hombroNoche : curvaFilmica;
@@ -394,7 +434,7 @@ export const lutsPelicula = (src: CanvasImageSource, w: number, h: number, p: Pe
     lN[i] = lG[i];
     lB[i] = Math.round(255 * curvaF(ct(x * azulNivel(x, gB))));
   }
-  return {lR, lG, lB, lN};
+  return {lR, lG, lB, lN, desierto};
 };
 let halo: HTMLCanvasElement | null = null;
 /**
@@ -404,10 +444,10 @@ let halo: HTMLCanvasElement | null = null;
 export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number, p: PeliculaMapa, mascara3d?: CanvasImageSource) => {
   const g = globalThis as unknown as {eeDepurarMascara3d?: (c: CanvasImageSource) => void};
   if (mascara3d && g.eeDepurarMascara3d) g.eeDepurarMascara3d(mascara3d); // pruebas: scripts/prueba-dorada-piezas3d.mjs
-  const {lR, lG, lB, lN} = lutsPelicula(ctx.canvas, w, h, p);
+  const {lR, lG, lB, lN, desierto} = lutsPelicula(ctx.canvas, w, h, p);
   const aireMar = p.aireMar ?? 0, brumaMar = brumaMar17(p.brumaMar);
   const cromaT = p.cromaTierra ?? 1, luzLum = p.luzLum ?? 0;
-  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d, aireMar, brumaMar, cromaT, luzLum)) {
+  if (!peliculaGPU(ctx, w, h, lR, lG, lB, lN, mascara3d, aireMar, brumaMar, cromaT, luzLum, desierto)) {
     const img = ctx.getImageData(0, 0, w, h);
     const d = img.data;
     let ma: Uint8ClampedArray | null = null;
@@ -432,7 +472,7 @@ export const peliculaMapa = (ctx: CanvasRenderingContext2D, w: number, h: number
         r += (255 * rl - r) * luzLum; g += (255 * gl2 - g) * luzLum; b += (255 * bl - b) * luzLum;
       }
       if (!(ma && ma[i + 3] < 255 && ma[i + 3] >= 250) && cromaT > 0) {
-        const [rt, gt, bt] = tierraPelicula(r / 255, g / 255, b / 255).map((v) => v * 255);
+        const [rt, gt, bt] = tierraPelicula(r / 255, g / 255, b / 255, desierto * arenaDesnuda(r0, g0, b0)).map((v) => v * 255);
         r += (rt - r) * cromaT; g += (gt - g) * cromaT; b += (bt - b) * cromaT;
       }
       // Agua vista desde la órbita en la subida del mapa (mismo cálculo que FS).

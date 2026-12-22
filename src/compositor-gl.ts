@@ -10,7 +10,7 @@ import {AIRE_MAR_ORBITA, MAR_TOPE_ORBITA, TINTE_AIRE_ORBITA} from './orbita-acop
 // muestras pequeñas que miden el cuadro (192×108, 160×90, 320×180), las mismas de antes y en el mismo punto del proceso.
 // Misma cuenta que la ruta clásica (?renderClasico=1), comprobada píxel a píxel por scripts/prueba-render-rapido.mjs.
 
-import {brumaMar17, G_EMISION} from './lente-mapa';
+import {brumaMar17, G_EMISION, GLSL_ARENA} from './lente-mapa';
 
 export type Paradas = [number, number][];
 export type PlanComposicion = {
@@ -27,7 +27,7 @@ export type PlanComposicion = {
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
   foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number};
   sepia?: number;
-  pelicula?: {aireMar?: number; brumaMar?: number[]; cromaTierra?: number; luzLum?: number; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray};
+  pelicula?: {aireMar?: number; brumaMar?: number[]; cromaTierra?: number; luzLum?: number; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray; desierto?: number};
     mascara?: CanvasImageSource; halation: number};
   lente?: {vineta: number; grano: number; fotograma: number; tesela: HTMLCanvasElement};
   /** Perfil: mide cada paso (espera a la GPU con una lectura de 1 px). */
@@ -120,7 +120,7 @@ uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
 uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
-uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float cromaT; uniform float luzLum; uniform float brumaMar[17];
+uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float cromaT; uniform float desierto; uniform float luzLum; uniform float brumaMar[17];
 float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 uniform float sepia1, sepia2;
 uniform float hayMascara;
@@ -134,6 +134,7 @@ uniform bool exacto; uniform bool final_;
 out vec4 o;
 vec3 q8(vec3 c) { return exacto ? floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5) / 255.0 : clamp(c, 0.0, 1.0); }
 vec3 a255(vec3 c) { return exacto ? floor(c * 255.0 + 0.5) : c * 255.0; }
+${GLSL_ARENA}
 // Tabla de 256 (canal ch de una textura RGBA 256×1) leída con el valor v en 0–1: escalón exacto o interpolada.
 float tabla(sampler2D t, float v, int ch) {
   if (exacto) return texelFetch(t, ivec2(int(clamp(v, 0.0, 1.0) * 255.0 + 0.5), 0), 0)[ch];
@@ -306,7 +307,7 @@ void main() {
     { // croma de la tierra tras el calor (tierraPelicula de src/lente-mapa.ts)
       float mx = max(r, max(g, b)), sx = mx > 0. ? (mx - min(r, min(g, b))) / mx : 0.;
       if (sx > .2) {
-        float w = cromaT * (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.);
+        float w = cromaT * (1. - p3) * clamp((r - b) * 255. / 8., 0., 1.) * (1. - clamp((r * 255. - 170.) / 30., 0., 1.) * clamp((sx - .4) / .15, 0., 1.)) * clamp((.85 - Y) / .12, 0., 1.) * (1. - desierto * arenaDesnuda(c0));
         float pend = .5 - .12 * clamp((g / max(1e-3, r) - .75) / .2, 0., 1.);
         float k = 1. - w * (1. - (.2 + (sx - .2) * pend) / sx);
         r = Y + (r - Y) * k; g = Y + (g - Y) * k; b = Y + (b - Y) * k;
@@ -685,6 +686,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       gl.uniform1f(uber.u('hayMascara'), peli.mascara ? 1 : 0);
       gl.uniform1f(uber.u('aireMar'), peli.aireMar ?? 0);
       gl.uniform1f(uber.u('cromaT'), peli.cromaTierra ?? 1);
+      gl.uniform1f(uber.u('desierto'), l.desierto ?? 0);
       gl.uniform1f(uber.u('luzLum'), peli.luzLum ?? 0);
       gl.uniform1fv(uber.u('brumaMar'), brumaMar17(peli.brumaMar));
       pendiente |= E.peli;

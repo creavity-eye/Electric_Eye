@@ -11,3 +11,4 @@ inclinación 0° a z6, 25° a z10, 45° a z14). Solo para medir; no se distribuy
 
 Sitios (los de `scripts/qa/global.mjs`): selva del Congo (23,6° E, 0,2° N), Tamanrasset (5,523° E, 22,785° N), Nueva York,
 Nuuk (Groenlandia) y Chamonix (Alpes). Los usa `scripts/prueba-niveles-foto.mjs`.
+- `sahara-tamanrasset-oblicuo-z14-sin-pelicula.png`: ventana del cazador (filas 300–500, columnas 300–660 de 960×540) del fotograma Satélite z14 a 45° de Tamanrasset con `EE_GLOBAL_OPC='{"pelicula":false}'` (22-12): la entrada de la película para `scripts/prueba-sahara-ocre.mjs` 5. Foto EOX Sentinel-2 cloudless 2016 revelada + cobertura y tejido de OSM.
