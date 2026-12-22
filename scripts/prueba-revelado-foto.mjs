@@ -45,7 +45,7 @@ import sys, json; sys.path.insert(0, 'execution')
 import numpy as np, calibrar_color_campo as cc
 d = json.load(open('scripts/qa/calibracion-revelado.json')); p = json.loads(sys.stdin.read())
 a = np.array([q[0] for q in p], float); u = np.array([q[1] for q in p], float); g = np.array([q[2] for q in p], float)
-print(json.dumps(cc.aplicar(np.array([d['K'][n] for n in d['grupos']]), a, u, g, d['encoge_croma']).tolist()))
+print(json.dumps(cc.aplicar(np.array([d['K'][n] for n in d['grupos']]), a, u, g, d['encoge_croma'], np.array(d['quemado']['K'])).tolist()))
 `], {input: JSON.stringify(puntos), encoding: 'utf8'});
 if (py.status === 0) {
   const ref = JSON.parse(py.stdout);

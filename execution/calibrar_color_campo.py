@@ -28,6 +28,7 @@ Salida: K (JSON) para servidor/revelado-foto.mjs y el informe por sitio. Fuente 
 distribuye: solo se guardan los 12 coeficientes medidos).
 
 Uso: python3 execution/calibrar_color_campo.py [--fuente=esri] [--clases=tierra|4] [--croma=s] [--json=salida.json]
+     python3 execution/calibrar_color_campo.py --quemado [--json=scripts/qa/calibracion-revelado.json]   (K_quemado, 22-12)
 """
 from __future__ import annotations
 
@@ -69,6 +70,23 @@ ESCASO = {
 FUERA = {
     'marsella': (5.37, 43.296, 'esri'), 'nuuk': (-51.722, 64.175, 'bing'), 'selva-congo': (23.6, 0.2, 'esri'),
     'sahara-tamanrasset': (5.523, 22.785, 'esri'),
+}
+# Desiertos con EOX QUEMADO (22-12, encargo sahara-ocre; juez absoluto: la arena de Tamanrasset a z14 salía clara y amarilla
+# pálida, luz 0,567 y saturación 0,26 frente a 0,421 y 0,34 de Esri). Donde la luz regional de EOX topa en 255 en un canal su
+# color no se puede leer del dato, pero SÍ se puede medir cómo es la foto real de esas regiones: en 13 desiertos quemados del
+# Sahara y Arabia la foto real es ×0,5–0,8 la luz de EOX y más ocre (la sobreexposición de EOX satura el rojo antes). Esas
+# muestras (sin el filtro de quemado) dan la ganancia de la región quemada `K_quemado` (servidor/revelado-foto.mjs). Tamanrasset
+# no entra: es la validación (FUERA).
+QUEMADO = {
+    'in-salah': (2.47, 27.19), 'djanet': (9.48, 24.55), 'taoudeni': (-3.98, 22.68), 'erg-oriental': (7.5, 30.5),
+    'rub-al-jali': (50.0, 20.0), 'libia': (25.0, 25.0), 'mauritania': (-11.0, 21.0), 'tenere': (10.0, 18.5),
+    'egipto-oeste': (28.0, 26.0), 'nafud': (41.0, 28.0), 'adrar-argelia': (-0.29, 27.87), 'sebha': (14.43, 27.04),
+    'ouargla': (5.33, 31.95),
+    # 22-12 (2.ª tanda): con 13 desiertos la validación dejando fuera cada uno daba ΔE 7,0; con estos 12 más del Sahara (fuera de
+    # Tamanrasset y del Hoggar, que siguen siendo la validación de FUERA) baja a 5,7 y la luz de Tamanrasset no se mueve.
+    'in-guezzam': (5.77, 19.57), 'bordj-mokhtar': (0.95, 21.33), 'tindouf': (-8.15, 27.67), 'illizi': (8.47, 26.48),
+    'reggane': (0.17, 26.72), 'timimoun': (0.23, 29.26), 'ghat': (10.17, 24.96), 'kufra': (23.3, 24.2),
+    'bilma': (12.92, 18.69), 'faya': (19.1, 17.92), 'atar': (-13.05, 20.52), 'tidikelt': (1.5, 26.0),
 }
 Z = 13
 ZR, SIGMA_R = 7, 2.0  # luz regional: EOX z7 (~1,2 km/px en el ecuador) desenfocada σ 2 px (servidor/revelado-foto.mjs igual)
@@ -119,10 +137,10 @@ def luz_regional(x7: int, y7: int, tmp: Path) -> np.ndarray | None:
 GRUPOS = {'bosque': (1, 9), 'abierto': (2, 3, 4, 8), 'escaso': (6, 10), 'construido': (5,)}
 
 
-def muestras(sitio: str, fuente: str, clases: str, tmp: Path, grupos: bool = False):
+def muestras(sitio: str, fuente: str, clases: str, tmp: Path, grupos: bool = False, quemadas: bool = False):
     """(EOX, real, μ regional) de las muestras de un sitio, o None; con `grupos`, también la fracción de cada grupo de
-    GRUPOS en la ventana de cada muestra (n × 4)."""
-    lon, lat = SITIOS.get(sitio) or ESCASO.get(sitio) or FUERA[sitio][:2]
+    GRUPOS en la ventana de cada muestra (n × 4). Con `quemadas`, también las muestras con EOX quemado (K_quemado)."""
+    lon, lat = SITIOS.get(sitio) or ESCASO.get(sitio) or QUEMADO.get(sitio) or FUERA[sitio][:2]
     x0, y0 = tesela_xy(lon, lat, Z)
     ts = [(x0 + i, y0 + j) for j in (-1, 0, 1) for i in (-1, 0, 1)]
     falta = [t for t in ts if not (tmp / f'{Z}-{t[0]}-{t[1]}.bin').exists()]
@@ -154,7 +172,7 @@ def muestras(sitio: str, fuente: str, clases: str, tmp: Path, grupos: bool = Fal
         jj, ii = np.mgrid[2:256:4, 2:256:4]
         # Sin las muestras con EOX quemado (un canal ≥ 250: Erg Oriental, Rub al-Jali): su color real no se puede recuperar y
         # tiraban del ajuste del suelo escaso hacia un amarillo verdoso.
-        m = ok[jj, ii] & (eb[jj, ii].max(-1) < 250)
+        m = ok[jj, ii] & ((eb[jj, ii].max(-1) < 250) | quemadas)
         # Posición de la muestra en el mosaico regional (píxeles z7 desde la esquina del 3 × 3), bilineal.
         px = ((x - (x7 - 1) * s7) * 256 + ii[m] + 0.5) / s7 - 0.5
         py = ((y - (y7 - 1) * s7) * 256 + jj[m] + 0.5) / s7 - 0.5
@@ -184,7 +202,7 @@ def por_grupo(sc):
     return [float(sc)] * len(GRUPOS) if np.isscalar(sc) else [float(v) for v in sc]
 
 
-Q0, Q1 = 225.0, 248.0  # región de EOX quemada: rampa del máximo de los canales de μ (servidor/revelado-foto.mjs igual)
+Q0, Q1 = 215.0, 240.0  # región de EOX quemada: rampa del máximo de los canales de μ (servidor/revelado-foto.mjs igual)
 PURO, MIN_PURO = 0.9, 1500  # muestras de un grupo: ≥ 90 % de su ventana; con menos de 1500, el grupo usa el ajuste común
 
 
@@ -207,20 +225,122 @@ def ajustar(a, b, u, g, sc=0.0, fuerza=1.0):
     return np.array(Ks)
 
 
-def aplicar(Ks, a, u, g, sc=0.0):
-    """Mezcla en log de lo revelado con cada grupo, pesado por su fracción (sin ningún grupo, el abierto)."""
+def quemado(u):
+    """Cuánto está quemada la luz regional μ (n × 1): 0 bajo Q0 en todos los canales, 1 desde Q1 (rampa suave)."""
+    t = np.clip((u.max(1, keepdims=True) - Q0) / (Q1 - Q0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def aplicar(Ks, a, u, g, sc=0.0, Kq=None):
+    """Mezcla en log de lo revelado con cada grupo, pesado por su fracción (sin ningún grupo, el abierto). En la región de EOX
+    quemada (μ con un canal en Q0–Q1) la ganancia va hacia la medida en los desiertos quemados (`Kq`, 3 × 4); sin `Kq`, la de
+    antes (solo la luz de la ganancia del grupo y el tono de la foto). servidor/revelado-foto.mjs igual."""
     scs = por_grupo(sc)
     w = g / np.maximum(g.sum(1, keepdims=True), 1e-6)
     w[g.sum(1) < 1e-6, list(GRUPOS).index('abierto')] = 1
-    # Región de EOX quemada (μ con un canal en Q0–Q1): solo la luz (ganancia media) y el tono de la foto (servidor/revelado-foto.mjs igual).
-    t = np.clip((u.max(1, keepdims=True) - Q0) / (Q1 - Q0), 0, 1)
-    q = t * t * (3 - 2 * t)
+    q = quemado(u)
+    gq = None if Kq is None else rasgos_quemado(a, u) @ np.asarray(Kq).T
+    cal = calido(u)
     out = 0
     for k in range(len(GRUPOS)):
         p, lu = previo(a, u, scs[k])
         gk = np.c_[lu, np.ones(len(u))] @ Ks[k].T
-        out = out + w[:, [k]] * (p + gk + (gk.mean(1, keepdims=True) - gk) * q)
+        solo_luz = gk.mean(1, keepdims=True) - gk
+        out = out + w[:, [k]] * (p + gk + q * (solo_luz if gq is None else cal * (gq - gk) + (1 - cal) * solo_luz))
     return np.clip(np.exp(out) - DESPL, 0, 255)
+
+
+def calido(u):
+    """Región quemada CÁLIDA (arena: el azul de μ ≥ 20 % bajo el rojo; los desiertos medidos, 25–50 %): K_quemado solo vale
+    ahí. Un casquete o un glaciar también quema la luz regional (azul ≥ rojo): allí sigue la ganancia del grupo solo en luz."""
+    t = np.clip(((u[:, :1] - u[:, 2:3]) / np.maximum(u[:, :1], 1) - 0.05) / 0.15, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+LAMBDA_Q = 1e-3  # cresta de los términos de luz regional de K_quemado (con μ casi topada en 255 el rojo apenas varía)
+
+
+def rasgos_quemado(a, u):
+    """Rasgos de K_quemado: [log(μ + 8) (3), log(EOX + 8) − log(μ + 8) (3), 1]. El desvío del píxel frente a su región entra
+    con su propia pendiente medida (22-12, 2.ª tanda): en EOX quemada el rojo del píxel topa en 255 y su desvío no dice lo mismo
+    que en una foto sin quemar (con la pendiente fija del revelado, la arena más clara que su región salía verdosa y gris:
+    la tesela de erg de Tamanrasset G/R 0,92, saturación 0,33, frente a 0,87 · 0,42 de Esri)."""
+    lu = np.log(u + DESPL)
+    return np.c_[lu, np.log(a + DESPL) - lu, np.ones(len(u))]
+
+
+def ajustar_quemado(datos, sc):
+    """K_quemado (3 × 7): log(real + 8) − previo(EOX) ≈ rasgos_quemado · Kᵀ en las muestras de región quemada (q > 0,5) de
+    los sitios de `datos`, cada sitio con el mismo peso, con cresta LAMBDA_Q en la parte de μ."""
+    X, Y, W = [], [], []
+    for a, b, u, *_ in datos.values():
+        m = quemado(u)[:, 0] > 0.5
+        if m.sum() < 100:
+            continue
+        p, lu = previo(a[m], u[m], sc)
+        X.append(rasgos_quemado(a[m], u[m]))
+        Y.append(np.log(b[m] + DESPL) - p)
+        W.append(np.full(m.sum(), 1.0 / m.sum()))
+    X, Y, W = np.concatenate(X), np.concatenate(Y), np.sqrt(np.concatenate(W))[:, None]
+    A = (X * W).T @ (X * W) + LAMBDA_Q * np.diag([1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0]) * float((W ** 2).sum())
+    return np.linalg.solve(A, (X * W).T @ (Y * W)).T
+
+
+def calibrar_quemado(opt, tmp):
+    """--quemado: K_quemado sobre los desiertos de QUEMADO con la calibración vigente (K, croma), su validación dejando fuera
+    cada desierto y el Sahara de Tamanrasset (FUERA, no entra en el ajuste); reescribe `quemado` y `fuera` del JSON."""
+    ruta = Path(opt.get('json', R / 'scripts/qa/calibracion-revelado.json'))
+    cal = json.loads(ruta.read_text(encoding='utf-8'))
+    Ks, sc = np.array([cal['K'][n] for n in GRUPOS]), cal['encoge_croma']
+    rng = np.random.default_rng(1)
+    datos = {}
+    for s in QUEMADO:
+        r = muestras(s, 'esri', 'todo', tmp, grupos=True, quemadas=True)
+        if r is None:
+            print(f'{s:14s} sin muestras')
+            continue
+        i = rng.choice(len(r[0]), min(4000, len(r[0])), replace=False)
+        datos[s] = tuple(v[i] for v in r)
+    MED = ('luz', 'gr', 'sat')
+    por_sitio, cuenta = {}, {k: 0 for k in MED}
+    dE = lambda v, b: float(np.linalg.norm(srgb_a_lab(np.median(v, 0)) - srgb_a_lab(np.median(b, 0))))  # noqa: E731
+    for s, (a, b, u, g) in datos.items():
+        Kq = ajustar_quemado({t: v for t, v in datos.items() if t != s}, sc)
+        antes, ahora = aplicar(Ks, a, u, g, sc), aplicar(Ks, a, u, g, sc, Kq)
+        m0, m1, mr = medidas(antes), medidas(ahora), medidas(b)
+        for k in MED:
+            cuenta[k] += int(mas_cerca(k, m1, m0, mr))
+        por_sitio[s] = {'dE': [round(dE(antes, b), 2), round(dE(ahora, b), 2)], 'medidas': {k: [round(m0[k], 3), round(m1[k], 3), round(mr[k], 3)] for k in MED}}
+        print(f"{s:14s} ΔE {por_sitio[s]['dE'][0]:5.1f} → {por_sitio[s]['dE'][1]:5.1f}   " + '   '.join(f'{k} {m0[k]:.3f} → {m1[k]:.3f} (real {mr[k]:.3f})' for k in MED))
+    t = np.array([v['dE'] for v in por_sitio.values()])
+    print(f'desiertos quemados dejando fuera cada uno: ΔE {t[:, 0].mean():.1f} → {t[:, 1].mean():.1f}, mejora en {int((t[:, 1] < t[:, 0]).sum())}/{len(t)};'
+          f' más cerca de la foto real que el revelado anterior: {cuenta} de {len(t)}')
+    Kq = ajustar_quemado(datos, sc)
+    print('K_quemado (log(μ+8) r g b, log(EOX+8) − log(μ+8) r g b, 1):')
+    print(np.array2string(Kq, precision=4, suppress_small=True))
+    cal['quemado'] = {'sitios': list(datos), 'lambda': LAMBDA_Q, 'K': np.round(Kq, 5).tolist(),
+                      'loo': {'dE': [round(float(t[:, 0].mean()), 2), round(float(t[:, 1].mean()), 2)], 'mejora': int((t[:, 1] < t[:, 0]).sum()),
+                              'n': len(t), 'mas_cerca': cuenta, 'por_sitio': por_sitio}}
+    # Fuera de la muestra con K_quemado (los sitios sin región quemada no cambian).
+    lz = lambda v: float(np.median(v @ np.array([0.2126, 0.7152, 0.0722])))  # noqa: E731
+    for s, (_, _, fr) in FUERA.items():
+        r = muestras(s, fr, 'todo', tmp, grupos=True)
+        if r is None:
+            continue
+        ea, eb, u, g = r
+        c = aplicar(Ks, ea, u, g, sc, np.round(Kq, 5))
+        me, mr, mc = (np.median(v, 0) for v in (ea, eb, c))
+        d0, d1 = (float(np.linalg.norm(srgb_a_lab(v) - srgb_a_lab(mr))) for v in (me, mc))
+        L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
+        k0, k1, kr = (float(L.std() / max(L.mean(), 1)) for L in (L0, L1, Lr))
+        m0, m1, mr_ = medidas(ea), medidas(c), medidas(eb)
+        cal['fuera'][s] = {'medidas': {k: [round(m0[k], 3), round(m1[k], 3), round(mr_[k], 3)] for k in ('luz', 'gr', 'sat', 'dL', 'dC')},
+                           'luz': [round(lz(ea) / lz(eb), 3), round(lz(c) / lz(eb), 3)], 'fuente': fr, 'n': int(len(ea)), 'eox': me.round(1).tolist(),
+                           'real': mr.round(1).tolist(), 'revelada': mc.round(1).tolist(), 'dE': [round(d0, 2), round(d1, 2)],
+                           'contraste': [round(k0, 3), round(k1, 3), round(kr, 3)]}
+        print(f'{s:18s} ({fr}) EOX {str(me.astype(int)):>14s} real {str(mr.astype(int)):>14s} revelada {str(mc.astype(int)):>14s}   ΔE {d0:5.1f} → {d1:5.1f}')
+    ruta.write_text(json.dumps(cal, indent=1), encoding='utf-8')
+    return 0
 
 
 def croma(c):
@@ -271,13 +391,14 @@ def campo_unico(datos):
             'correlacion_luz': round(float(np.corrcoef(la, lb)[0, 1]), 3)}
 
 
-def loo(datos, sub, sc, fuerza=1.0):
-    """Validación dejando fuera cada sitio: filas (ΔE antes, después, contraste EOX, revelado, real, croma σ revelada, real)."""
+def loo(datos, sub, sc, fuerza=1.0, Kq=None):
+    """Validación dejando fuera cada sitio: filas (ΔE antes, después, contraste EOX, revelado, real, croma σ revelada, real).
+    `Kq`: K_quemado vigente (ajustado en otros sitios, los desiertos quemados de QUEMADO)."""
     tot = []
     for s in datos:
         K = ajustar(*(np.concatenate([sub[t][k] for t in sub if t != s]) for k in range(4)), sc, fuerza)
         ea, eb, u, g = datos[s]
-        c = aplicar(K, ea, u, g, sc)
+        c = aplicar(K, ea, u, g, sc, Kq)
         me, mr, mc = (np.median(v, 0) for v in (ea, eb, c))
         d0, d1 = (float(np.linalg.norm(srgb_a_lab(v) - srgb_a_lab(mr))) for v in (me, mc))
         L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
@@ -290,7 +411,13 @@ def main(argv: list[str]) -> int:
     opt = {k[2:]: v for k, v in (x.split('=', 1) for x in argv if x.startswith('--') and '=' in x)}
     fuente, clases = opt.get('fuente', 'esri'), opt.get('clases', 'todo')
     tmp = R / '.tmp' / 'clases-calibracion'
+    if '--quemado' in argv:
+        return calibrar_quemado(opt, tmp)
     rng = np.random.default_rng(1)
+    # K_quemado vigente (--quemado lo mide aparte sobre los desiertos quemados): se conserva y entra en la validación y en FUERA.
+    previa = R / 'scripts/qa/calibracion-revelado.json'
+    quem = json.loads(previa.read_text(encoding='utf-8')).get('quemado') if previa.exists() else None
+    Kq = np.array(quem['K']) if quem else None
     datos, sub = {}, {}
     for s in [*SITIOS, *ESCASO]:
         r = muestras(s, fuente, clases, tmp, grupos=True)
@@ -324,7 +451,9 @@ def main(argv: list[str]) -> int:
     disp = {c: np.mean([r[13]['dC'] / r[12]['dC'] for r in loo(datos, sub, c, fuerza)]) for c in rejilla}
     sc = min(disp, key=lambda c: abs(math.log(disp[c]))) if 'croma' not in opt else float(opt['croma'])
     print('dispersión entre campos revelada/real por encogimiento:', {c: round(float(v), 3) for c, v in disp.items()}, '→', sc)
-    tot = loo(datos, sub, sc, fuerza)
+    # La fuerza y la croma se eligen sin K_quemado (la ganancia de los grupos no depende de la arena quemada: con ella la croma
+    # pasaba de ×0,70 a ×0,75 y movía todos los sitios); la validación que se guarda es la de la fórmula del servidor, con ella.
+    tot = loo(datos, sub, sc, fuerza, Kq)
     gr = lambda v: v[1] / max(v[0], 1)  # noqa: E731
     for d0, d1, k0, k1, kr, c1, cr, s, me, mr, mc, *_ in tot:
         print(f'{s:14s} EOX {str(me.astype(int)):>14s} real {str(mr.astype(int)):>14s} revelada {str(mc.astype(int)):>14s}   '
@@ -351,7 +480,7 @@ def main(argv: list[str]) -> int:
             print(f'{s:18s} sin muestras ({fr})')
             continue
         ea, eb, u, g = r
-        c = aplicar(K, ea, u, g, sc)
+        c = aplicar(K, ea, u, g, sc, Kq)
         me, mr, mc = (np.median(v, 0) for v in (ea, eb, c))
         d0, d1 = (float(np.linalg.norm(srgb_a_lab(v) - srgb_a_lab(mr))) for v in (me, mc))
         L0, L1, Lr = (srgb_a_lab(v)[:, 0] for v in (ea, c, eb))
@@ -377,7 +506,7 @@ def main(argv: list[str]) -> int:
                     'por_sitio': {r[7]: {'eox': r[8].round(1).tolist(), 'real': r[9].round(1).tolist(), 'revelada': r[10].round(1).tolist(),
                                          'dE': [round(r[0], 2), round(r[1], 2)],
                                          'medidas': {k: [round(r[11][k], 3), round(r[13][k], 3), round(r[12][k], 3)] for k in MED}} for r in tot}},
-            'fuera': fuera}, indent=1))
+            'fuera': fuera, **({'quemado': quem} if quem else {})}, indent=1))
     return 0
 
 

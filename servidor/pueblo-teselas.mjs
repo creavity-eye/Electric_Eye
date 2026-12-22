@@ -13,6 +13,7 @@
 import {PbfReader as Pbf} from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
 import {pbfDe} from './costa-teselas.mjs';
+import {esSaharaCentral} from './tejados-region.mjs';
 
 const hash = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const hash3 = (a, b, c) => hash(a + Math.imul(c, 1013904223), b - Math.imul(c, 1664525));
@@ -140,6 +141,9 @@ export const sueloCalle = (lon, lat, clase) => {
   const a = Math.abs(lat), desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
   const asfalto = clase === 'motorway' || clase === 'trunk' || clase === 'primary';
   if (asfalto) return [104, 102, 98];
+  // Sahara central: la media de las calles de Tamanrasset, In Salah, Djanet y Sebha en su ortofoto (118, 110, 82; 22-12): la arena
+  // pisada de Tombuctú salía más clara que la arena revelada de alrededor (scripts/pueblo/paleta-sahara-central.json).
+  if (esSaharaCentral(lon, lat)) return [118, 110, 82];
   if (desierto) return [168, 156, 119]; // arena pisada (Tombuctú, ortofoto: 162 150 114)
   // Trópico: tierra apisonada y pavimento gastado, medidos en la ortofoto de Necoclí y Turbo (calle 145 141 114 / 145 137 115)
   // y llevados al tono EOX (×1,08 1,09 1,03).
@@ -149,6 +153,7 @@ export const sueloCalle = (lon, lat, clase) => {
 /** Suelo de patio y solar (sRGB): tierra apisonada con hierba en el trópico, arena en el desierto. */
 export const sueloSolar = (lon, lat) => {
   const a = Math.abs(lat), desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
+  if (esSaharaCentral(lon, lat)) return [137, 122, 91]; // (Sahara central, media de los cuatro pueblos)
   if (desierto) return [165, 155, 120]; // (Tombuctú, ortofoto: 159 149 115)
   if (a < 23.5) return [146, 141, 114]; // patio de tierra y hierba seca (Necoclí 137 132 113, Turbo 132 125 108, en tono EOX)
   return [112, 112, 88];
@@ -338,7 +343,10 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const sueloC = sueloSolar(lon, lat);
   // Copas en los patios según el bosque del entorno (WorldCover): p = 0,08 + 0,37·min(1, f/0,45) (Necoclí, f ≈ 0,6: 45 %, que
   // da el verde del casco de la ortofoto, 0,25; Tombuctú, f ≈ 0: 8 %, algún nim o acacia). Umbral del ruido (desviación ≈ 0,33) por logit/1,7.
-  const pArbol = 0.08 + 0.37 * Math.min(1, arbolado / 0.45);
+  // Sahara central (22-12, encargo sahara-ocre): los pueblos son oasis con palmeras y tarajes en los patios que WorldCover (10 m)
+  // no ve como bosque; medido en su ortofoto, el verde intraurbano es 0,18–0,22 (Tamanrasset 0,195, In Salah 0,175, Djanet 0,224,
+  // Sebha 0,214; scripts/pueblo/ref-sahara), el de Necoclí (0,25 con p 0,45) a escala: p 0,36 como mínimo.
+  const pArbol = Math.max(esSaharaCentral(lon, lat) ? 0.36 : 0, 0.08 + 0.37 * Math.min(1, arbolado / 0.45));
   const umbralArbol = (0.33 * Math.log((1 - pArbol) / pArbol)) / 1.7;
   const seco = (lat > 12 && lat < 38 && lon > -18 && lon < 62) || Math.abs(lat) > 23.5;
   const SOLAR_HIERBA = seco ? sueloC.map((v) => v * 0.92) : [114, 124, 84], SOLAR_TRASTOS = sueloC.map((v) => v * 0.72);

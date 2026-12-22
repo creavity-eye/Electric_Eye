@@ -23,11 +23,19 @@ export const MATERIALES_TEJADO = {
   // Sahel MEDIDO (Tombuctú, 1234 tejados): azoteas de barro (banco) de beige claro a pardo; casi nada de chapa.
   barroClaro: [207, 194, 159], barro: [187, 177, 142], barroMuyClaro: [223, 211, 176], barroMedio: [165, 156, 122],
   barroPardo: [144, 135, 102], barroOscuro: [123, 115, 82], barroViejo: [99, 93, 60],
+  // Sahara central MEDIDO (22-12, encargo sahara-ocre; juez absoluto: el casco de Tamanrasset salía en tejados gris claro y
+  // blancos de la mezcla «mena» donde Esri y Bing dan adobe ocre rosado): Tamanrasset, In Salah, Djanet y Sebha (4627 edificios
+  // de OSM, 3220 tejados medidos al sol con `medir_pueblo.py referencia --iluminado`, mezclados con `medir_pueblo.py paleta`:
+  // scripts/pueblo/paleta-sahara-central.json). Adobe y tapial de ocre rosado a pardo, alguna azotea encalada.
+  adobeOcre: [208, 176, 138], adobePardo: [166, 151, 116], adobeOscuro: [111, 108, 82], adobeClaro: [221, 199, 164],
+  encaladaSahara: [236, 219, 188], tapialClaro: [206, 193, 158],
 };
 /**
  * Mezcla de materiales de cubierta según la región (lon, lat): pesos que suman 1. Regiones amplias por clima y tradición
  * constructiva; cada una conserva minoría de otros materiales (ninguna ciudad real es de un solo material).
  */
+/** Sahara central (sur de Argelia y Fezzan), con paleta y suelo medidos (22-12). */
+export const esSaharaCentral = (lon, lat) => lat >= 22 && lat < 30 && lon > -5 && lon < 20;
 export const tejadosRegion = (lon, lat) => {
   const a = Math.abs(lat);
   const R = {};
@@ -37,10 +45,15 @@ export const tejadosRegion = (lon, lat) => {
   const andes = (lon > -77.8 && lon < -72.8 && lat > 1 && lat < 7.3) || (lon > -79.3 && lon < -77.8 && lat > -4.5 && lat <= 1)
     || (lon > -76 && lon < -67 && lat > -18 && lat < -8);
   const sahel = lat >= 12 && lat < 22 && lon > -18 && lon < 40;
+  // Sahara central (sur de Argelia y Fezzan: Tamanrasset, In Salah, Djanet, Sebha); al norte, las ciudades del Mzab y la costa
+  // (azoteas encaladas: «mena»).
+  const saharaCentral = esSaharaCentral(lon, lat);
   if (andes) pon({tejaAndina: 0.24, tejaAndinaOscura: 0.19, tejaAndinaClara: 0.16, tejaAndinaViva: 0.15, tejaAndinaVieja: 0.12,
     tejaMusgo: 0.08, encaladaAndina: 0.06}); // medido en Villa de Leyva
   else if (sahel) pon({barroClaro: 0.28, barro: 0.22, barroMuyClaro: 0.13, barroMedio: 0.13, barroPardo: 0.1, barroOscuro: 0.08,
     barroViejo: 0.06}); // medido en Tombuctú
+  else if (saharaCentral) pon({adobeOcre: 0.332, adobePardo: 0.252, adobeOscuro: 0.142, adobeClaro: 0.132, encaladaSahara: 0.1,
+    tapialClaro: 0.042}); // medido en Tamanrasset, In Salah, Djanet y Sebha
   else if (mena) pon({terraza: 0.42, encalada: 0.16, adobe: 0.24, fibrocemento: 0.08, zinc: 0.05, tejaVieja: 0.05}); // azoteas y tapial
   else if (europa && lat >= 54) pon({pizarra: 0.28, tejaGris: 0.18, teja: 0.16, zinc: 0.12, asfalto: 0.12, verde: 0.06, chapaRoja: 0.08});
   else if (europa && lat >= 46) pon({teja: 0.32, tejaVieja: 0.18, pizarra: 0.16, zinc: 0.14, tejaGris: 0.1, terraza: 0.1});

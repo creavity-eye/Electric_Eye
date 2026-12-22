@@ -73,6 +73,23 @@ export const K_REVELADO = {
  * sitio (×0,98). Segunda vuelta del juez absoluto (21-12): con ×0,35 (el que más acercaba la mediana, ΔE) el mosaico de parcelas
  * de Járkov z14 era un velo caqui uniforme (σ entre campos ×0,70 la real; en Járkov 3,6 frente a 5,8 de Esri).
  */
+/**
+ * Ganancia de la región de EOX QUEMADA (22-12, encargo sahara-ocre; juez absoluto: la arena de Tamanrasset a z14 salía clara y
+ * amarilla pálida, luz 0,567 y saturación 0,26 frente a 0,421 y 0,34 de Esri): donde la luz regional de EOX topa en 255 el
+ * color de la región no se lee del dato, pero sí se mide cómo es la foto real de las regiones así. En 25 desiertos quemados
+ * del Sahara y Arabia (execution/calibrar_color_campo.py --quemado, Esri solo como medida) la foto real es ×0,5–0,8 la luz de
+ * EOX y más ocre: ΔE de la mediana dejando fuera cada desierto 30,1 → 5,9 (mejora en 25/25; el revelado anterior, que solo
+ * bajaba la luz y conservaba el tono quemado, dejaba la arena clara y pálida). Tamanrasset no entra en el ajuste: ΔE 22,7 → 4,6.
+ * Filas r, g, b; columnas log(μ+8) r g b, desvío del píxel log(c+8) − log(μ+8) r g b, 1 (calibrar_color_campo.rasgos_quemado):
+ * el desvío lleva su propia pendiente porque el rojo topado del píxel no dice lo mismo que en una foto sin quemar (con la
+ * pendiente fija del revelado, la tesela de erg de Tamanrasset salía G/R 0,92 y saturación 0,33 frente a 0,87 · 0,42 de Esri).
+ * Se mezcla con la ganancia del grupo por `quemado(μ)`.
+ */
+export const K_QUEMADO = [
+  [0.14155, 0.70194, 0.08609, -0.73, 1.48947, 0.10914, -5.54063],
+  [0.0961, -0.17704, 0.15021, -0.30427, 0.01978, 0.61973, -0.85521],
+  [0.05525, -0.05208, -0.27708, -0.26575, 0.10499, 0.4998, 0.91868],
+];
 /** Pendiente del desvío de UN campo frente a su región (real sobre EOX, dentro de cada sitio, campo abierto): luz y croma. */
 export const CAMPO_UNICO = {luz: 0.1573, croma: 0.0729};
 export const ENCOGE_CROMA = 0.3;
@@ -182,17 +199,31 @@ export const revelar = (c, mu, wg = null, out = [0, 0, 0], encoge = ENCOGE_CROMA
       if (w > 0) { const K = K_REVELADO[n][k]; g[k] += w * (K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3]); }
     });
   }
-  // Región de EOX quemada (luz regional con un canal en Q0–Q1: la arena del Sahara, 253, 213, 139): su color real no se puede
-  // saber (el rojo de verdad pasaba de 255) y la calibración no la ha visto (sin las muestras quemadas). Ahí la ganancia regional
-  // solo corrige la luz (su media) y se conserva el tono: con la ganancia por canal la arena ocre salía gris verdosa (G/R 0,96,
-  // saturación 0,30). Se mide en la luz REGIONAL (~3 km, lisa): medido en el píxel, la arena salía a manchas de 150–300 m ocres
-  // (quemadas) y gris verdosas (sin quemar).
-  const qm = quemado(mu), gm = (g[0] + g[1] + g[2]) / 3, e = encoge;
-  for (let k = 0; k < 3; k++) out[k] = Math.max(0, Math.min(255, Math.exp(lm[k] + l + (d[k] - l) * (1 - e) + g[k] + (gm - g[k]) * qm) - DESPL));
+  // Región de EOX quemada (luz regional con un canal en Q0–Q1: la arena del Sahara, 253, 213, 139): la ganancia de los grupos
+  // (calibrada sin muestras quemadas) cede a la medida en los desiertos quemados (K_QUEMADO). Antes ahí solo se corregía la luz y
+  // se conservaba el tono quemado de EOX: la arena de Tamanrasset salía clara y amarilla pálida. Se mide en la luz REGIONAL
+  // (~3 km, lisa): medido en el píxel, la arena salía a manchas de 150–300 m (quemadas y sin quemar).
+  // Solo en la región quemada CÁLIDA (arena): un casquete o un glaciar también quema la luz regional, y allí la ganancia del grupo
+  // sigue solo en la luz (su media) con el tono de la foto, como antes.
+  const qm = quemado(mu), cq = calido(mu), gm = (g[0] + g[1] + g[2]) / 3, e = encoge;
+  for (let k = 0; k < 3; k++) {
+    // Rasgos: luz regional (log μ), desvío del píxel frente a ella (d, con su propia pendiente: el rojo topado no dice lo mismo
+    // que en una foto sin quemar) y 1 (calibrar_color_campo.rasgos_quemado).
+    const K = K_QUEMADO[k], gq = qm > 0 ? K[0] * lm[0] + K[1] * lm[1] + K[2] * lm[2] + K[3] * d[0] + K[4] * d[1] + K[5] * d[2] + K[6] : 0;
+    const gk = g[k] + qm * (cq * (gq - g[k]) + (1 - cq) * (gm - g[k]));
+    out[k] = Math.max(0, Math.min(255, Math.exp(lm[k] + l + (d[k] - l) * (1 - e) + gk) - DESPL));
+  }
   return out;
 };
 /** Cuánto está quemada una luz de EOX (la regional): 0 con todos los canales bajo Q0, 1 desde Q1 (rampa suave). */
-export const Q0 = 225, Q1 = 248;
+// 22-12 (sahara-ocre): la rampa empieza en 215 (antes 225–248). Con K_QUEMADO medido, Tamanrasset (μ 240, 191, 125: q 0,73 con
+// la de antes) llevaba aún un cuarto de la ganancia del suelo escaso, calibrada sin arena quemada: arena gris y clara (dejando fuera
+// cada desierto, ΔE 7,6 → 7,0; Tamanrasset 10,6 → 5,1). Konya y Atacama (μ 215–235, sitios de la calibración del suelo escaso)
+// también se acercan a su foto (ΔE 8,9 → 2,8 y 7,7 → 1,7); Namibia se aleja algo (4,9 → 5,7).
+export const Q0 = 215, Q1 = 240;
+/** Cuánto es cálida (arena) una luz regional: 0 con el azul a ≤ 5 % bajo el rojo (nieve, hielo), 1 desde el 20 % (los desiertos
+ * quemados medidos, 25–50 %). */
+export const calido = (c) => { const t = Math.max(0, Math.min(1, ((c[0] - c[2]) / Math.max(c[0], 1) - 0.05) / 0.15)); return t * t * (3 - 2 * t); };
 export const quemado = (c) => { const t = Math.max(0, Math.min(1, (Math.max(c[0], c[1], c[2]) - Q0) / (Q1 - Q0))); return t * t * (3 - 2 * t); };
 
 /** Color que enseña MapLibre de una foto con raster-saturation `sat` y raster-contrast `con` (src/render/raster: mismo orden). */

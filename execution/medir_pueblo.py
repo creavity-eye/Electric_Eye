@@ -14,6 +14,7 @@ Crítico 13-11 («Necoclí es una meseta crema»): un casco plano y claro se mid
 
 Uso:
   python3 execution/medir_pueblo.py referencia --caja=-76.786,8.422,-76.7805,8.428 --salida=.tmp/pueblo/necocli
+  python3 execution/medir_pueblo.py referencia --caja=5.515,22.778,5.535,22.795 --salida=.tmp/pueblo/tamanrasset --iluminado
   python3 execution/medir_pueblo.py medir imagen.png --ref=scripts/pueblo/ref/necocli.json [--json] [--juzgar]
   (la imagen cubre exactamente la caja de la referencia; --guardar=scripts/pueblo/ref/<sitio>.json en `referencia`)
 """
@@ -174,8 +175,16 @@ def referencia(argv):
     ero = np.asarray(Image.fromarray((ed > 0).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))) > 0
     ids = ed[ero & huella]; cols = a[ero & huella]
     tejados = []
+    # --iluminado (22-12, encargo sahara-ocre): la mediana de la mitad CLARA de cada edificio. En una ortofoto de sol bajo
+    # (Tamanrasset: sombras largas de los muros de adobe y patios con árboles) la mediana del polígono de OSM caía en la sombra
+    # o en el árbol del patio y la paleta salía con un 30 % de «tejados» casi negros (33, 35, 16) que son sombra: el tejido ya
+    # pinta sus sombras con el sol real, así que el material es el del tejado al sol.
+    iluminado = '--iluminado' in argv
     for i in np.unique(ids):
         c = cols[ids == i]
+        if iluminado and len(c) >= 12:
+            l = c @ np.array([0.2126, 0.7152, 0.0722])
+            c = c[l >= np.median(l)]
         if len(c) >= 6: tejados.append(np.median(c, 0))
     tejados = np.array(tejados)
     # Ganancia ortofoto → tono de la foto EOX (lo que el mapa pinta debajo), medida en el casco a 10 m (media de la huella).
@@ -285,6 +294,32 @@ def componer(d):
     return out.crop((int((x0 - c['X0']) * 256), int((y0 - c['Y0']) * 256), int((x1 - c['X0']) * 256), int((y1 - c['Y0']) * 256)))
 
 
+def paleta(argv):
+    """Paleta de una REGIÓN a partir de las referencias de varios pueblos (22-12, encargo sahara-ocre): cada pueblo pesa lo
+    mismo; fuera los materiales más oscuros que la mitad de la luz de su suelo abierto (sombra de muro o árbol de patio dentro
+    del polígono de OSM: un tejado al mismo sol no queda por debajo de la mitad del suelo); k-medias de 6 sobre la mezcla.
+    Calle y solar: la media de los pueblos. Uso: medir_pueblo.py paleta ref1.json ref2.json … [--k=6]"""
+    k = int(next((a.split('=', 1)[1] for a in argv if a.startswith('--k=')), 6))
+    refs = [a for a in argv if not a.startswith('--')]
+    pts, pes, calles, solares = [], [], [], []
+    for r in refs:
+        d = json.load(open(r, encoding='utf-8'))
+        lsol = float(np.dot(d['solar_rgb'], [0.2126, 0.7152, 0.0722]))
+        ms = [m for m in d['materiales'] if float(np.dot(m['rgb'], [0.2126, 0.7152, 0.0722])) >= 0.5 * lsol]
+        tot = sum(m['peso'] for m in ms)
+        for m in ms:
+            pts.append(m['rgb']); pes.append(m['peso'] / tot / len(refs))
+        calles.append(d['calle_rgb']); solares.append(d['solar_rgb'])
+    X = np.repeat(np.array(pts, float), np.round(np.array(pes) * 400).astype(int), 0)
+    cent, w = kmedias(X, k)
+    o = np.argsort(-w)
+    res = {'materiales': [{'rgb': [int(round(v)) for v in cent[j]], 'peso': round(float(w[j]), 3)} for j in o],
+           'calle_rgb': np.mean(calles, 0).round().astype(int).tolist(), 'solar_rgb': np.mean(solares, 0).round().astype(int).tolist(),
+           'pueblos': [os.path.basename(r)[:-5] for r in refs]}
+    print(json.dumps(res, ensure_ascii=False))
+    return 0
+
+
 def mapa(argv):
     ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
     img = componer(argv[0])
@@ -295,6 +330,8 @@ def mapa(argv):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) >= 2 and sys.argv[1] == 'paleta':
+        sys.exit(paleta(sys.argv[2:]))
     if len(sys.argv) < 2 or sys.argv[1] not in ('referencia', 'medir', 'mapa'):
         print(__doc__); sys.exit(2)
     {'referencia': referencia, 'medir': medir, 'mapa': mapa}[sys.argv[1]](sys.argv[2:])

@@ -1058,7 +1058,8 @@ export const teselaCobertura = async (ruta, q) => {
   const rgba = modo === 'g'
     ? pintarGrafico(clases, z, x, y, {base: hex(q.get('b')), k: num(q.get('k'), 0.5), p: num(q.get('p'), 0.5), pal: ['atlas', 'calles', 'positron'].includes(q.get('pal')) ? q.get('pal') : 'carto'})
     : pintarFoto(clases, z, x, y, {g: num(q.get('g'), 0.5), sol: solDe(q.get('s')), grafico: q.get('gr') === '1',
-      tejido: q.get('gr') === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s'))),
+      // EE_SIN_TEJIDO=1: sin el tejido urbano (para atribuir un defecto del casco quitando la capa en el render real).
+      tejido: q.get('gr') === '1' || process.env.EE_SIN_TEJIDO === '1' ? null : await tejidoTesela(clases, z, x, y, solDe(q.get('s'))),
       // Campos de OSM (servidor/parcelas-osm.mjs) donde hay cultivo a escala de calle; sin red ni caché, la retícula de antes.
       parcelas: z >= 14 && clases.includes(4) ? await parcelasTesela(z, x, y).catch(() => null) : null});
   // Revelado de la foto EOX como una foto aérea (21-12, servidor/revelado-foto.mjs): Satélite y Tierra (?rv=1, con la saturación
