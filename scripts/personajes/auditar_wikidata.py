@@ -13,7 +13,7 @@ def yr(sn):
 todo=[x['qid'] for x in P if x['qid'] not in out]; espera=5
 while todo:
   q=todo[0]
-  r=subprocess.run(['curl','-sS','-A','ElectricEyeAudit/1.0 (https://github.com/TimothyArcher90/Electric_Eye; david@macrowise.co)',f'https://www.wikidata.org/wiki/Special:EntityData/{q}.json'],capture_output=True,text=True)
+  r=subprocess.run(['curl','-sS','-A',f"ElectricEyeAudit/1.0 ({os.environ.get('EE_CONTACTO', 'https://github.com/creavity-eye/Electric_Eye')})",f'https://www.wikidata.org/wiki/Special:EntityData/{q}.json'],capture_output=True,text=True)
   if not r.stdout.startswith('{"entities'):
     print('espera',espera,r.stdout[:60].replace('\n',' '),flush=True); time.sleep(espera); espera=min(espera*2,300); continue
   espera=5

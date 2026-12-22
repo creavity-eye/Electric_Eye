@@ -17,7 +17,7 @@ const SALIDA = join(RAIZ, 'public', 'datos', 'espacio', 'infraestructura.json');
 const actualizar = async () => {
   const API = 'https://ll.thespacedevs.com/2.2.0';
   const traer = async (ruta) => {
-    const r = await fetch(`${API}${ruta}`, {headers: {'User-Agent': 'ElectricEye (david@macrowise.co)'}});
+    const r = await fetch(`${API}${ruta}`, {headers: {'User-Agent': `ElectricEye (${process.env.EE_CONTACTO || 'https://github.com/creavity-eye/Electric_Eye'})`}});
     if (!r.ok) throw new Error(`LL2 ${r.status} en ${ruta}`);
     return r.json();
   };

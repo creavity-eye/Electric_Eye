@@ -1432,7 +1432,7 @@ const geocodificar = async (q) => {
   if (geocodificados.has(q)) return geocodificados.get(q);
   try {
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`,
-      {headers: {'User-Agent': 'ElectricEye/1.0 (editor local de mapas; david@macrowise.co)'}, signal: AbortSignal.timeout(6000)});
+      {headers: {'User-Agent': `ElectricEye/1.0 (editor local de mapas; ${process.env.EE_CONTACTO || 'https://github.com/creavity-eye/Electric_Eye'})`}, signal: AbortSignal.timeout(6000)});
     const j = r.ok ? await r.json() : [];
     const c = j[0] ? [Math.round(Number(j[0].lon) * 1e5) / 1e5, Math.round(Number(j[0].lat) * 1e5) / 1e5] : null;
     geocodificados.set(q, c);
