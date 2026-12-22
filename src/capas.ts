@@ -1,4 +1,5 @@
-import {actualizarTejadosRegion, CAPA_LUGARES_OSM, tamanoLugar} from './ciudad2d';
+import {actualizarPlanoDesierto, actualizarTejadosRegion, CAPA_LUGARES_OSM, tamanoLugar} from './ciudad2d';
+import {desiertoRegion} from './desierto-region';
 import {FUENTE_CIUDAD} from './ciudad3d';
 import * as LG from './lenguaje-grafico';
 import {fijarSolPiezas, kDorada} from './luz-piezas3d';
@@ -2906,6 +2907,8 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
   {
     const c = map.getCenter();
     actualizarTejadosRegion(map, c.lng, c.lat);
+    // Y en Tierra, el velo de los usos del plano en un desierto, con el color de su casco (src/ciudad2d.ts, src/desierto-region.ts).
+    if (p.estilo === 'tierra') actualizarPlanoDesierto(map, c.lng, c.lat, desiertoRegion(c.lng, c.lat));
   }
   {
     // Hora dorada de las piezas 3D (src/luz-piezas3d.ts): sol cálido, cielo frío y máscara para la película del mapa.

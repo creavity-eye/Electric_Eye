@@ -2127,6 +2127,10 @@ export const construirEstilo = async (id: EstiloId, o: OpcionesEstilo, preset?: 
   // ── Noche a escala de ciudad (src/luces-noche.ts) ────────────────────────────────────────────────────────────
   if (esNoche(id)) integrarNoche(capas, sources, id, o);
   // ── fin del plano de ciudad ──────────────────────────────────────────────────────────────────────────────────
+  // Diagnóstico por capas (22-12, encargo tierra-desierto): `capasFuera` (expresión regular sobre el id) quita esas capas del
+  // estilo para atribuir un defecto en el render real (EE_GLOBAL_OPC='{"capasFuera":"^plano-calle"}' en scripts/qa/global.mjs).
+  const fuera = (o as {capasFuera?: string}).capasFuera;
+  if (fuera) { const re = new RegExp(fuera); for (let i = capas.length - 1; i >= 0; i--) if (re.test(capas[i].id)) capas.splice(i, 1); }
 
   // Tierra de OpenStreetMap bajo el plano (src/ciudad3d.ts, capaTierraOsm): su fuente, la primera (como la costa viva:
   // teselas pequeñas que no deben esperar en la cola de imágenes detrás de las de la cobertura).

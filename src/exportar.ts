@@ -423,7 +423,7 @@ class Renderizador {
   }
 
   async iniciar() {
-    await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' ? rejillaCoberturasLista() : null,
+    await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' || ['hiperreal', 'satelite', 'tierra'].includes(this.p.estilo) ? rejillaCoberturasLista() : null,
       precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p),
       precargarAccesosProyecto(this.p)]); // carretera de acceso de cada plataforma hasta la vía real de OSM (src/accesos-osm.ts) // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
     // Hiperreal: la foto de satélite base tiene que estar; si EOX o la caché fallan, aviso claro (src/hiperreal-fuente.ts).
@@ -767,7 +767,7 @@ class Renderizador {
       ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
       ctx.fillRect(0, 0, lienzo.width, lienzo.height);
       medir('componerMapa', () => componerMapa(ctx, this.map.getCanvas(), lienzo.width, lienzo.height, this.p.opciones, this.p.estilo,
-        {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat,
+        {zoom: this.map.getZoom(), inclinacion: this.map.getPitch(), fotograma: Math.round(t * this.p.fps), lat: this.map.getCenter().lat, lon: this.map.getCenter().lng,
           rumbo: this.map.getBearing(), altoCss: this.map.getContainer().clientHeight || undefined, subida: subidaMapaEn(this.p, t)}));
       sincronizar('gpu.componerMapa', lienzo);
       medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: datosEnMapa(this.map), focoEn: focoEnMapa(this.map), presenciaEn: presenciaEnMapa(this.map), coberturasEn: coberturasEnMapa(this.map), rotulosEn: rotulosEnMapa(this.map), memoria: this.memoriaOverlay,

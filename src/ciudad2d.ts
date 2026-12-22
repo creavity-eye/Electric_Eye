@@ -19,6 +19,7 @@ import type {ExpressionSpecification, LayerSpecification} from 'maplibre-gl';
  * Esquema de campos: https://openmaptiles.org/schema/ (layers/<capa>/<capa>.yaml en GitHub).
  */
 import {paletaTejadosHex} from '../servidor/tejados-region.mjs';
+import {colorPuebloRegion, haciaSuelo} from './desierto-region';
 import {ATRIBUCION_CIUDAD, FUENTE_CIUDAD, PREFIJO_CIUDAD as PREFIJO_3D, sueloRecortado} from './ciudad3d';
 
 export {ATRIBUCION_CIUDAD};
@@ -205,6 +206,13 @@ const S = FUENTE_CIUDAD;
  */
 export const AGUA_FOTO = '#1E2B24';
 export const TIERRA_PISADA = '#A49C82';
+/** Colores de los usos del suelo del plano (sus clases de OpenMapTiles), hacia el suelo `ref` a la parte `d`. */
+const pinturaUsos = (u: {industria: string; cementerio: string; militar: string; equipamiento: string; urbano: string}, d = 0, ref: ArrayLike<number> | null = null) => e(['match', ['get', 'class'],
+  ['industrial', 'railway', 'garages', 'quarry'], haciaSuelo(u.industria, d, ref),
+  ['cemetery'], haciaSuelo(u.cementerio, d, ref),
+  ['military'], haciaSuelo(u.militar, d, ref),
+  ['school', 'university', 'college', 'hospital', 'stadium'], haciaSuelo(u.equipamiento, d, ref),
+  haciaSuelo(u.urbano, d, ref)]);
 /** Vías sin asfaltar de OSM (OpenMapTiles: surface=unpaved; las pistas «track» lo son casi siempre). */
 const sinAsfaltar = e(['any', ['==', ['get', 'surface'], 'unpaved'], ['==', ['get', 'class'], 'track']]);
 type Capa = LayerSpecification;
@@ -226,6 +234,8 @@ const JERARQUIA = (k: ReturnType<typeof coloresCiudad>) => [
 /** Suelo: tierra de OSM, usos del suelo, parques. Va justo encima de la tierra de Natural Earth. */
 export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
   const k = coloresCiudad(p);
+  const usos = {industria: k.industria, cementerio: mezcla(k.verde, k.urbano, 0.5), militar: mezcla(k.industria, '#C9A9A0', 0.25),
+    equipamiento: mezcla(k.urbano, '#E9D3B4', 0.35), urbano: k.urbano};
   return [
     // La tierra de Natural Earth es tosca a escala de calle (su costa yerra cientos de metros): el suelo del plano es esa
     // tierra ensanchada sobre un mar del color del agua de OSM, y la costa exacta la da el agua de OSM (capa 'water').
@@ -234,12 +244,9 @@ export const capasCiudadSuelo = (p: ParamsCiudad): Capa[] => {
     {id: 'plano-usos', type: 'fill', source: S, 'source-layer': 'landuse', minzoom: Z0,
       filter: clase('residential', 'commercial', 'retail', 'industrial', 'railway', 'garages', 'school', 'university',
         'college', 'hospital', 'stadium', 'cemetery', 'military', 'quarry'),
-      paint: {'fill-color': e(['match', ['get', 'class'],
-        ['industrial', 'railway', 'garages', 'quarry'], k.industria,
-        ['cemetery'], mezcla(k.verde, k.urbano, 0.5),
-        ['military'], mezcla(k.industria, '#C9A9A0', 0.25),
-        ['school', 'university', 'college', 'hospital', 'stadium'], mezcla(k.urbano, '#E9D3B4', 0.35),
-        k.urbano]), 'fill-opacity': entrada(p.conCobertura && !p.noche ? 0.45 : p.sobreFoto ? 0.3 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
+      // Sobre la foto, los colores en metadata: en un desierto van hacia el color del casco de la región (actualizarPlanoDesierto).
+      ...(p.sobreFoto ? {metadata: {'ee:usos': usos}} : {}),
+      paint: {'fill-color': pinturaUsos(usos), 'fill-opacity': entrada(p.conCobertura && !p.noche ? 0.45 : p.sobreFoto ? 0.3 : 1)}}, // translúcido: deja ver la trama de la cobertura (Marsella z17 lisa)
     // Sobre la foto (17-11, Járkov Tierra z14): opaco, un caserío de OSM era una lámina crema de borde recto encima de la foto
     // y del tejido del pueblo de la cobertura; al 30 % la foto manda y el uso se adivina.
     // Sobre la foto (sobreFoto), los bosques y prados de OSM no van: la foto ya los trae y su velo plano apagaba el dosel de
@@ -491,6 +498,22 @@ export const actualizarTejadosRegion = (map: import('maplibre-gl').Map, lon: num
     if ((plano as {metadata?: Record<string, unknown>}).metadata?.['ee:sinTejados']) return;
     if (typeof base === 'string' && !base.startsWith('rgba') && base.startsWith('#')) map.setPaintProperty(CAPA_EDIFICIOS_2D, 'fill-color', colorEdificios2d(base, oscuroHex(base) ? null : paleta) as never);
   }
+};
+/**
+ * Velo de los usos del plano sobre la foto (Tierra) en un desierto (22-12): hacia la cromaticidad del casco de la región
+ * (src/desierto-region.ts colorPuebloRegion, la de los tejados medidos) a su misma luz, a la parte `d` (escena de desierto del
+ * lugar, cuantizada a 1/20). Llamar en cada fotograma: fuera de un desierto (d = 0) no toca nada y el estilo queda como se construyó.
+ * La tierra pisada (#A49C82) y las huellas de los edificios (con el 30 % de los tejados de la región) no se tocan: medido, quitarlas
+ * o llevarlas al suelo de la región no movía la arena de Tamanrasset (±0,007 de saturación).
+ */
+export const actualizarPlanoDesierto = (map: import('maplibre-gl').Map, lon: number, lat: number, d: number) => {
+  const usos = map.getLayer('plano-usos') as {metadata?: Record<string, unknown>} | undefined;
+  const base = usos?.metadata?.['ee:usos'] as Parameters<typeof pinturaUsos>[0] | undefined;
+  if (!base) return;
+  const q = Math.round(Math.max(0, Math.min(1, d)) * 20) / 20, ref = q > 0 ? colorPuebloRegion(lon, lat).map(Math.round) : null;
+  const pintura = pinturaUsos(base, q, ref);
+  // Solo si cambia (lo pintado se compara con lo que toca: un estilo recién montado vuelve a sus colores de base).
+  if (JSON.stringify(map.getPaintProperty('plano-usos', 'fill-color')) !== JSON.stringify(pintura)) map.setPaintProperty('plano-usos', 'fill-color', pintura as never);
 };
 const oscuroHex = (h: string) => { const v = parseInt(h.slice(1, 7), 16); return ((v >> 16) * 0.2126 + ((v >> 8) & 255) * 0.7152 + (v & 255) * 0.0722) < 90; };
 

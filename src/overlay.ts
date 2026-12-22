@@ -21,6 +21,7 @@ import {componerGL, compositorGLPedido, type PlanComposicion} from './compositor
 import {alturaCamaraKm, degradadoPerspectiva, perspectivaTrasPelicula, pintarPerspectivaAerea} from './perspectiva-aerea';
 import {solMapa, type SolMapa} from './sol-mapa';
 import {CLASES_COBERTURA} from './coberturas';
+import {desiertoRegion} from './desierto-region';
 import {anotarBajoPanel, panelesOverlay, ultimasCajas} from './capas';
 import {capaEnPantalla, type FilaLeyenda, type Leyenda, leyendaDe, fuenteDeCapasEn} from './tematicas';
 import {silueta} from './iconos';
@@ -191,6 +192,8 @@ export type VistaOptica = {zoom: number; inclinacion: number; ciudad3d?: boolean
   fotograma?: number;
   /** Latitud del centro de la vista: el sol del etalonaje de cine de los estilos de foto (src/sol-mapa.ts). */
   lat?: number;
+  /** Longitud del centro de la vista: con la latitud, la escena de desierto del lugar (src/desierto-region.ts). */
+  lon?: number;
   /** Rumbo de la cámara (°) y alto del mapa en px CSS: la perspectiva aérea (src/perspectiva-aerea.ts). */
   rumbo?: number; altoCss?: number;
   /** Subida del mapa hacia la vista espacial (0–1, src/orbita-tramo.ts subidaMapaEn): el agua va hacia la de la órbita. */
@@ -701,19 +704,21 @@ in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`));
 
 let muestraFoto: HTMLCanvasElement | null = null;
 /** Parámetros del etalonaje de foto medidos en `src` (w×h): curva de luminancia, balance R/B, tinte de las luces y escena de desierto. */
-export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol: SolMapa, inclinacion = 60) => {
+export const parametrosFoto = (src: CanvasImageSource, w: number, h: number, sol: SolMapa, inclinacion = 60, desiertoLugar = 0) => {
   const MW = 192, MH = 108;
   muestraFoto ??= Object.assign(document.createElement('canvas'), {width: MW, height: MH});
   const mc = muestraFoto.getContext('2d', {willReadFrequently: true})!;
   mc.imageSmoothingQuality = 'high';
   mc.drawImage(src, 0, 0, w, h, 0, 0, MW, MH);
-  return parametrosMuestraFoto(mc.getImageData(0, 0, MW, MH).data, MW, MH, sol.calidez, inclinacion);
+  const p = parametrosMuestraFoto(mc.getImageData(0, 0, MW, MH).data, MW, MH, sol.calidez, inclinacion);
+  // La escena de desierto del lugar (WorldCover, src/desierto-region.ts) cuenta aunque el cuadro no la enseñe.
+  return desiertoLugar > p.desierto ? {...p, desierto: desiertoLugar} : p;
 };
 /** Agua somera, aire del agua y croma de la tierra: en src/curva-foto.ts (sin DOM, para la prueba de node). */
 export {aguaAire, aguaSomera, cromaFoto, cromaTierra, OCRE_TIERRA, pesoTierra};
 /** Etalonaje de foto (hiperreal). Devuelve la escena de desierto medida (desiertoFoto), que la película hereda. */
-export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa, inclinacion = 60) => {
-  const p = parametrosFoto(ctx.canvas, w, h, sol, inclinacion);
+export const etalonajeFoto = (ctx: CanvasRenderingContext2D, w: number, h: number, sol: SolMapa, inclinacion = 60, desiertoLugar = 0) => {
+  const p = parametrosFoto(ctx.canvas, w, h, sol, inclinacion, desiertoLugar);
   // Lo de cada píxel, en la GPU (mismo cálculo; ver etalonajeFotoGPU). La CPU queda de respaldo y para la prueba de imagen.
   if (!renderClasico() && etalonajeFotoGPU(ctx, w, h, p.curva, p.fR, p.fB, p.luz, p.aguaAire, p.desierto)) return p.desierto;
   const img = ctx.getImageData(0, 0, w, h);
@@ -757,10 +762,12 @@ const planComposicion = (o: OpcionesEstilo, w: number, h: number, estilo: Estilo
     plan.hiper = {lut, aire: Math.min(1, Math.max(0, ((vista?.inclinacion ?? 0) - 15) / 45)), fotograma: vista?.fotograma ?? 0,
       amp: 7.5 * Math.min(1.4, Math.max(0.7, Math.min(w, h) / 1080))};
   }
-  // La escena de desierto que mide el etalonaje (sobre la foto antes de su curva) la hereda la película del mismo cuadro.
-  let desiertoEscena = 0;
+  // La escena de desierto que mide el etalonaje (sobre la foto antes de su curva) la hereda la película del mismo cuadro; y la
+  // del lugar (WorldCover: src/desierto-region.ts) cuenta en las dos aunque el cuadro no la enseñe (el plano de Tierra encima).
+  const desiertoLugar = desiertoRegion(vista?.lon, vista?.lat);
+  let desiertoEscena = desiertoLugar;
   if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) plan.foto = (src, ww, hh) => {
-    const f = parametrosFoto(src, ww, hh, sol, vista?.inclinacion ?? 0);
+    const f = parametrosFoto(src, ww, hh, sol, vista?.inclinacion ?? 0, desiertoLugar);
     desiertoEscena = f.desierto;
     return f;
   };
@@ -816,8 +823,10 @@ export const componerMapa = (
   if (!perspTras) medir('cm.perspectiva', () => pintarPerspectivaAerea(ctx, w, h, vista, estilo, o, solMapa(o, vista?.lat)));
   if (estilo === 'satelite' || estilo === 'tierra') medir('cm.niveles', () => nivelesFoto(ctx, w, h));
   if (hiper) medir('cm.etalonajeHiperreal', () => etalonajeHiperreal(ctx, w, h, vista?.inclinacion ?? 0, vista?.fotograma ?? 0));
-  let desiertoEscena = 0; // escena de desierto del etalonaje (la hereda la película)
-  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) desiertoEscena = medir('cm.etalonajeFoto', () => etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat), vista?.inclinacion ?? 0));
+  // Escena de desierto del etalonaje (la hereda la película) o, si es mayor, la del lugar (src/desierto-region.ts).
+  const desiertoLugar = desiertoRegion(vista?.lon, vista?.lat);
+  let desiertoEscena = desiertoLugar;
+  if (estilo && ESTILOS_FOTO.includes(estilo) && o.etalonajeFoto !== false) desiertoEscena = medir('cm.etalonajeFoto', () => etalonajeFoto(ctx, w, h, solMapa(o, vista?.lat), vista?.inclinacion ?? 0, desiertoLugar));
   if (e > 0) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';

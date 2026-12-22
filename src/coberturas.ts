@@ -38,6 +38,8 @@ const cargarRejilla = () => {
   };
   img.src = new URL('data/coberturas-rejilla.png', document.baseURI).href;
 };
+/** La rejilla de 1/4° si ya llegó (la pide si no; null mientras tanto): src/desierto-region.ts. */
+export const rejillaCoberturas = (): Uint8Array | null => { cargarRejilla(); return rejilla; };
 /** Promesa que se cumple al tener la rejilla (el render la espera antes del primer fotograma). */
 export const rejillaCoberturasLista = () => new Promise<void>((ok) => {
   cargarRejilla();

@@ -12,6 +12,10 @@
 //      (execution/medir_pueblo.py referencia --iluminado + paleta; scripts/pueblo/ref-sahara), no la de «mena».
 //   4. Casco de Tamanrasset con el revelado (z17, como en Satélite) frente a su ortofoto: sin meseta crema, luz, histograma y
 //      verde de los patios. Con main: crema 0,092, luz 0,597, histograma 0,48, verde 0,019 (falla las cuatro).
+//   7. Tierra (22-12, encargo tierra-desierto): la escena de desierto del LUGAR (fracción de suelo desnudo de WorldCover en la
+//      región, src/desierto-region.ts) separa los desiertos de los paisajes calibrados; el velo de los usos del plano va hacia el
+//      color del casco de la región a su misma luz; y la película deja la arena con su croma aunque el plano gris contamine la
+//      muestra del cuadro. Con main falla.
 // EE_PRUEBA_RAIZ=<otra copia del repositorio>: mide el código de esa copia con los datos de esta (para ver el malo conocido).
 // Necesita la caché de EOX/WorldCover/OSM ($EE_DATOS_GRANDES) o red; sin datos de una parte, lo avisa y la salta.
 import {execFileSync, spawnSync} from 'node:child_process';
@@ -350,6 +354,94 @@ v = mc.medir(sys.argv[2], (${filas[0]}, ${filas[1]}), (${cols[0]}, ${cols[1]}));
     const c2 = readFileSync(join(CODIGO, 'src/ciudad2d.ts'), 'utf8');
     comprobar(/\.\.\.\(p\.sobreFoto \? \[\] : \[\{id: 'plano-agua-seca'/.test(c2),
       'Tierra (sobre la foto): el lecho seco de OSM no se pinta con la arena de carta (la foto ya trae el uadi)');
+  }
+}
+
+// 7. Tierra en el Sahara (22-12, encargo tierra-desierto): la arena salía gris (ventana z14 saturación 0,188, Esri 0,339; z17
+//    0,228, Bing 0,471). Quitando capas en el render real: el plano de ciudad (usos al 30 % en el gris oliva de la tierra del
+//    estilo, calles blancas) agrisaba la arena (sin los usos 0,237; sin plano 0,306) y sus píxeles bajaban la arena desnuda de la
+//    muestra de la película al 40 % (sin plano 97 %), así que la película comprimía la arena (desiertoDe = 0). El dato que separa
+//    los desiertos de los paisajes calibrados es la fracción de suelo desnudo de ESA WorldCover en la región
+//    (public/data/coberturas-rejilla.png, src/desierto-region.ts), no el color del cuadro (Marsella z10: 46 % de garriga).
+{
+  const dr = await import(join(CODIGO, 'src/desierto-region.ts')).catch(() => null);
+  const lm = await import(join(CODIGO, 'src/lente-mapa.ts')).catch(() => null);
+  if (!dr || !dr.fraccionDesnudoRegion || !dr.haciaSuelo) comprobar(false, 'falta src/desierto-region.ts (escena de desierto del lugar y velo de los usos hacia el casco de la región)');
+  else {
+    const rej = execFileSync('python3', ['-c', `import sys; from PIL import Image; im = Image.open(sys.argv[1]); assert im.size == (1440, 720)
+sys.stdout.buffer.write(im.convert('L').tobytes() if im.mode != 'P' else im.tobytes())`, join(RAIZ, 'public/data/coberturas-rejilla.png')], {maxBuffer: 1 << 24});
+    const desiertos = {Tamanrasset: [5.523, 22.785], Atacama: [-69.2, -23.6], Riad: [46.7, 24.7], Dubái: [55.27, 25.2], Leh: [77.58, 34.16], 'Las Vegas': [-115.14, 36.17], Gobi: [105, 43]};
+    const calibrados = {Marsella: [5.37, 43.296], Nuuk: [-51.722, 64.175], Járkov: [36.6, 49.7], 'selva del Congo': [23.6, 0.2], Necoclí: [-76.784, 8.426], Cusco: [-71.967, -13.532],
+      Chamonix: [6.869, 45.923], 'Nueva York': [-73.985, 40.748], Manaos: [-60.025, -3.119], Tokio: [139.767, 35.681], Madrid: [-3.7, 40.42], Almería: [-2.46, 36.84], 'Alice Springs': [133.88, -23.7]};
+    const d = (ll) => dr.desiertoRegionDe(rej, ...ll);
+    const sd = Object.entries(desiertos).map(([n, ll]) => `${n} ${d(ll).toFixed(2)}`), sc = Object.entries(calibrados).filter(([, ll]) => d(ll) > 0).map(([n, ll]) => `${n} ${d(ll).toFixed(2)}`);
+    comprobar(Object.values(desiertos).every((ll) => d(ll) >= 0.99), `desiertos del mundo con su escena de desierto por WorldCover: ${sd.join(', ')}`);
+    comprobar(sc.length === 0, `paisajes calibrados sin escena de desierto (0, la película y el plano como estaban)${sc.length ? ': ' + sc.join(', ') : ''}`);
+    // Sin saltos al cruzar celdas: a lo largo de 2° alrededor de Tamanrasset la fracción cambia poco de un paso de 0,01° al siguiente.
+    // (de oeste a este por El Cairo: del desierto líbico al valle del Nilo y al desierto arábigo).
+    let salto = 0, prev = null, fmin = 1, fmax = 0;
+    for (let x = 28.5; x <= 34; x += 0.01) {
+      const f = dr.fraccionDesnudoRegion(rej, x, 30.04); fmin = Math.min(fmin, f); fmax = Math.max(fmax, f);
+      if (prev != null) salto = Math.max(salto, Math.abs(f - prev)); prev = f;
+    }
+    comprobar(salto <= 0.03 && fmax - fmin >= 0.2, `la fracción de la región es continua al mover la cámara: por El Cairo va de ${fmin.toFixed(2)} a ${fmax.toFixed(2)} con un salto máximo de ${salto.toFixed(3)} por 0,01°`);
+    // Velo de los usos hacia el casco de la región: con d = 0 el color tal cual; con d = 1 la cromaticidad del color medio de los
+    // tejados de la región (en el Sahara central, medidos en las ortofotos de 4 pueblos) y su misma luz.
+    const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const base = ['#A29F8D', '#908E7D', '#C9C3B0', '#8F8C7B'];
+    let okV = Boolean(dr.colorPuebloRegion && dr.haciaSuelo);
+    const refs = {};
+    if (okV) for (const [n, ll] of Object.entries({Tamanrasset: desiertos.Tamanrasset, Riad: desiertos.Riad, 'Las Vegas': desiertos['Las Vegas']})) {
+      const ref = dr.colorPuebloRegion(...ll); refs[n] = ref;
+      okV &&= base.every((c) => dr.haciaSuelo(c, 0, ref) === c) && base.every((c) => {
+        const a = hx(dr.haciaSuelo(c, 1, ref));
+        return Math.abs(luz(a) - luz(hx(c))) <= 1.5 / 255 && Math.abs(gr(a) - gr(ref)) <= 0.012 && Math.abs(sat(a) - sat(ref)) <= 0.012;
+      });
+    }
+    const rt = refs.Tamanrasset;
+    comprobar(okV && sat(rt) >= 0.25 && gr(rt) <= 0.92, `velo de los usos hacia el casco de la región a su misma luz (Tamanrasset: tejados del Sahara central, saturación `
+      + `${rt ? sat(rt).toFixed(3) : '—'}, G/R ${rt ? gr(rt).toFixed(3) : '—'}; el gris oliva del estilo, 0,13 y 0,98); con d = 0, idéntico`);
+    // La película en Tierra z14 (fotogramas reales sin película). (a) Con el plano gris de main, la arena desnuda de la muestra de
+    // la película (el 55 % de abajo, filas 243–540 de 960 × 540) no llega al 55 %: la escena del cuadro no es un desierto aunque
+    // lo sea; la del lugar sí. (b) En la ventana del cazador de la rama (filas 300–500, columnas 300–660), la película con la
+    // escena del lugar deja la arena con su croma; sin ella (desierto 0) la comprimía.
+    const leerRGBA = (f) => { const raw = execFileSync('python3', ['-c', `import sys; from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGBA'); sys.stdout.buffer.write(im.size[0].to_bytes(4, 'little') + im.size[1].to_bytes(4, 'little') + im.tobytes())`, f], {maxBuffer: 1 << 24});
+      return {W: raw.readUInt32LE(0), H: raw.readUInt32LE(4), rgba: raw.subarray(8)}; };
+    const fm = join(RAIZ, 'scripts/qa/referencias-foto/sahara-tamanrasset-tierra-z14-sin-pelicula-main-abajo.jpg');
+    const fv = join(RAIZ, 'scripts/qa/referencias-foto/sahara-tamanrasset-tierra-z14-sin-pelicula-ventana.jpg');
+    if (!existsSync(fm) || !existsSync(fv) || !lm?.tierraPelicula) comprobar(false, 'faltan los fotogramas de Tierra z14 sin película o src/lente-mapa.ts');
+    else {
+      const m = leerRGBA(fm);
+      let fa = 0, nt = 0;
+      for (let q = 0; q < m.W * m.H; q++) {
+        const r = m.rgba[q * 4], g = m.rgba[q * 4 + 1], b = m.rgba[q * 4 + 2];
+        if (0.2126 * r + 0.7152 * g + 0.0722 * b < 0.32 * 255 && b >= r && b >= 0.9 * g) continue;
+        fa += lm.arenaDesnuda(r, g, b); nt++;
+      }
+      const dCuadro = lm.desiertoDe(fa / nt), dLugar = d(desiertos.Tamanrasset);
+      comprobar(dCuadro === 0 && dLugar >= 0.99, `con el plano gris de main la muestra de la película tiene un ${(100 * fa / nt).toFixed(0)} % de arena desnuda (escena de desierto `
+        + `del cuadro ${dCuadro.toFixed(2)}); la del lugar, ${dLugar.toFixed(2)}`);
+      const v = leerRGBA(fv), lut = new Uint8ClampedArray(256);
+      for (let i = 0; i < 256; i++) lut[i] = Math.round(255 * lm.curvaFilmica(i / 255));
+      // Saturación de la mediana por canal, como execution/medir_campo.py.
+      const ventana = (des) => { const c = [[], [], []];
+        for (let q = 0; q < v.W * v.H; q++) {
+          const r0 = v.rgba[q * 4], g0 = v.rgba[q * 4 + 1], b0 = v.rgba[q * 4 + 2];
+          lm.tierraPelicula(lut[r0] / 255, lut[g0] / 255, lut[b0] / 255, des * lm.arenaDesnuda(r0, g0, b0)).forEach((x, k) => c[k].push(x));
+        }
+        return sat(c.map((a) => a.sort((x, y) => x - y)[a.length >> 1])); };
+      const mal = ventana(0), bien = ventana(dLugar);
+      // Sin película la ventana da 0,255: con la escena del lugar la película la deja (± 0,02); con la del cuadro de main, no.
+      comprobar(bien >= 0.24 && bien >= mal + 0.025, `ventana de Tierra z14 con la película: saturación ${mal.toFixed(3)} con la escena del cuadro de main (0) → ${bien.toFixed(3)} con la del lugar `
+        + `(≥ 0,24 y ≥ +0,025; sin película 0,255; el fotograma real con la película, 0,255; main 0,188; Esri 0,339)`);
+    }
+    const ov = readFileSync(join(CODIGO, 'src/overlay.ts'), 'utf8'), cp = readFileSync(join(CODIGO, 'src/capas.ts'), 'utf8'), ex = readFileSync(join(CODIGO, 'src/exportar.ts'), 'utf8');
+    comprobar((ov.match(/desiertoRegion\(vista\?\.lon, vista\?\.lat\)/g) ?? []).length === 2 && /lon: this\.map\.getCenter\(\)\.lng/.test(ex)
+      && /'hiperreal', 'satelite', 'tierra'\]\.includes\(this\.p\.estilo\) \? rejillaCoberturasLista\(\)/.test(ex),
+      'la escena de desierto del lugar entra en la película y el etalonaje por las dos rutas (GPU y clásica) y el render espera la rejilla en los estilos de foto');
+    comprobar(/p\.estilo === 'tierra'\) actualizarPlanoDesierto\(map, c\.lng, c\.lat, desiertoRegion\(c\.lng, c\.lat\)\)/.test(cp),
+      'Tierra: el velo de los usos del plano va hacia el casco de la región en un desierto, en cada fotograma');
   }
 }
 
