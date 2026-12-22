@@ -272,5 +272,86 @@ im = Image.open(sys.argv[1]).convert('RGBA'); sys.stdout.buffer.write(im.size[0]
   }
 }
 
+// 6. El etalonaje de foto del Hiperreal y el plano de Tierra (22-12, encargo sahara-croma; juez absoluto: en Hiperreal y Tierra
+//    la arena de Tamanrasset seguía gris frente a Esri y Bing del mismo encuadre). Quitando etapas en el render real
+//    (EE_GLOBAL_OPC; el interruptor cambia el fotograma, md5): en Hiperreal la croma la quitaba el etalonaje de foto (ventana z14
+//    saturación 0,211 con él, 0,298 sin él; z17 0,227 / 0,336) y, dentro de él, cromaTierra (la compresión de la tierra calibrada
+//    con los amarillo-verdes de Urabá); la película solo un 0,01–0,05 más. Aquí se aplica el etalonaje de la ruta de CPU
+//    (etalonarFotoRGBA, src/curva-foto.ts: el mismo código que etalonajeFoto) al fotograma real SIN etalonaje ni película
+//    (scripts/qa/referencias-foto/sahara-tamanrasset-hiperreal-z1{4,7}-sin-etalonaje.jpg). Malo conocido: la compresión entera
+//    (desierto = 0), que es lo que hace main. En Tierra la etapa de cámara (la película) no pasa el corte de desierto en
+//    ninguna escena del Sahara sin cambiar Marsella o Nuuk (medido: no se toca), y la lámina crema era el plano: el uadi de OSM
+//    (agua intermitente) pintado con la arena de carta al 75 % sobre la foto.
+{
+  const cf = await import(join(CODIGO, 'src/curva-foto.ts')).catch(() => null);
+  if (!cf || !cf.etalonarFotoRGBA || !cf.parametrosMuestraFoto || !cf.desiertoFoto) comprobar(false, 'src/curva-foto.ts no tiene etalonarFotoRGBA, parametrosMuestraFoto ni desiertoFoto (el etalonaje de foto sin DOM)');
+  else {
+    const {solMapa} = await import(join(CODIGO, 'src/sol-mapa.ts'));
+    const leer = (f) => {
+      const raw = execFileSync('python3', ['-c', `import sys; from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGBA'); s = im.resize((192, 108), Image.BOX)
+sys.stdout.buffer.write(im.size[0].to_bytes(4, 'little') + im.size[1].to_bytes(4, 'little') + im.tobytes() + s.tobytes())`, f], {maxBuffer: 1 << 28});
+      const w = raw.readUInt32LE(0), h = raw.readUInt32LE(4);
+      return {w, h, d: new Uint8ClampedArray(raw.subarray(8, 8 + w * h * 4)), md: raw.subarray(8 + w * h * 4)};
+    };
+    const dir = join(RAIZ, '.tmp/prueba-sahara-ocre-etalonaje'); mkdirSync(dir, {recursive: true});
+    const medirV = (d, w, h, nombre, filas, cols) => {
+      const rgb = Buffer.alloc(w * h * 3);
+      for (let q = 0; q < w * h; q++) for (let k = 0; k < 3; k++) rgb[q * 3 + k] = d[q * 4 + k];
+      writeFileSync(join(dir, `${nombre}.rgb`), rgb);
+      return JSON.parse(execFileSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'execution')
+from PIL import Image; import medir_campo as mc
+Image.frombytes('RGB', (${w}, ${h}), open(sys.argv[1], 'rb').read()).save(sys.argv[2])
+v = mc.medir(sys.argv[2], (${filas[0]}, ${filas[1]}), (${cols[0]}, ${cols[1]})); print(json.dumps({k: v[k] for k in ('luz', 'G/R', 'sat', 'entre_L', 'entre_C')}))`,
+      join(dir, `${nombre}.rgb`), join(dir, `${nombre}.png`)], {cwd: RAIZ, encoding: 'utf8'}).trim().split('\n').pop());
+    };
+    const calidez = solMapa({}, 22.785).calidez;
+    // Ventanas de la arena (960×540) y la foto real del mismo encuadre (execution/referentes_contraste.py, medir_campo.medir):
+    // z14, la del cazador (Esri 0,339 · Bing 0,353); z17, el solar del uadi arriba a la izquierda (Esri no tiene foto: Bing 0,471).
+    for (const [z, filas, cols, real, min] of [[14, [300, 500], [300, 660], 0.339, 0.29], [17, [15, 90], [20, 280], 0.471, 0.33]]) {
+      const {w, h, d, md} = leer(join(RAIZ, `scripts/qa/referencias-foto/sahara-tamanrasset-hiperreal-z${z}-sin-etalonaje.jpg`));
+      const p = cf.parametrosMuestraFoto(md, 192, 108, calidez, 45);
+      comprobar(p.desierto >= 0.99, `Hiperreal z${z} de Tamanrasset: la foto que entra al etalonaje es un desierto (desiertoFoto ${p.desierto.toFixed(2)})`);
+      const bien = new Uint8ClampedArray(d), mal = new Uint8ClampedArray(d);
+      cf.etalonarFotoRGBA(bien, w, h, p);
+      cf.etalonarFotoRGBA(mal, w, h, {...p, desierto: 0});
+      const m = medirV(bien, w, h, `z${z}-arena`, filas, cols), x = medirV(mal, w, h, `z${z}-compresion-entera`, filas, cols);
+      comprobar(m.sat >= min && x.sat < min && Math.abs(m.luz - x.luz) <= 0.01,
+        `Hiperreal z${z}: saturación de la arena tras el etalonaje ${m.sat.toFixed(3)} (≥ ${min}; con la compresión entera ${x.sat.toFixed(3)}; `
+        + `foto real ${real}), luz ${m.luz.toFixed(3)} (la misma: ${x.luz.toFixed(3)})`);
+      comprobar(m.entre_C >= 1.3 * x.entre_C && m['G/R'] <= x['G/R'],
+        `Hiperreal z${z}: σ(a*, b*) entre bloques ${m.entre_C.toFixed(2)} (≥ 1,3 × ${x.entre_C.toFixed(2)} de la compresión entera) y G/R ${m['G/R'].toFixed(3)} (≤ ${x['G/R'].toFixed(3)}: más ocre)`);
+    }
+    // Fuera del desierto, nada: la muestra real de Urabá (Sentinel-2), la de Necoclí t27,5, la región sana y la foto EOX de la
+    // selva, Nuuk, Nueva York y Chamonix dan desiertoFoto = 0 (el etalonaje queda byte a byte; barrido del 22-12).
+    for (const ref of ['scripts/critico/calibracion/tierra-uraba-s2.jpg', 'scripts/critico/calibracion/foto-muestra-t27-16x9.png', 'scripts/critico/calibracion/sano-region.jpg',
+      'scripts/qa/referencias-foto/real-eox-selva-congo-z10-320.jpg', 'scripts/qa/referencias-foto/real-eox-groenlandia-z10-320.jpg',
+      'scripts/qa/referencias-foto/real-eox-nueva-york-z10-320.jpg', 'scripts/qa/referencias-foto/real-eox-alpes-chamonix-z10-320.jpg']) {
+      if (!existsSync(join(RAIZ, ref))) { console.log(`AVISO falta ${ref}`); continue; }
+      const {md} = leer(join(RAIZ, ref));
+      comprobar(cf.desiertoFoto(md, 192, 108) === 0, `${ref.split('/').pop()}: no es un desierto para el etalonaje (desiertoFoto 0)`);
+    }
+    // Sin arena, cromaTierra es la de siempre (la misma cuenta en coma flotante).
+    let igual = true;
+    for (let i = 0; i < 2000; i++) {
+      const h = (n) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+      const R = 255 * h(1), G = 255 * h(2), B = 255 * h(3), l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+      const mx = Math.max(R, G, B), s = mx > 0 ? (mx - Math.min(R, G, B)) / mx : 0;
+      const antes = s <= 0.16 ? 1 : 1 - cf.pesoTierra(R, G, B, l) * (1 - (0.16 + (s - 0.16) * 0.45) / s);
+      if (cf.cromaTierra(R, G, B, l) !== antes || cf.cromaTierra(R, G, B, l, 0) !== antes) igual = false;
+    }
+    comprobar(igual, 'cromaTierra sin arena = la de antes (2000 colores, idéntica)');
+    const ov = readFileSync(join(CODIGO, 'src/overlay.ts'), 'utf8'), cg = readFileSync(join(CODIGO, 'src/compositor-gl.ts'), 'utf8'), lm = readFileSync(join(CODIGO, 'src/lente-mapa.ts'), 'utf8');
+    comprobar(/FRAG_FOTO[\s\S]*\$\{GLSL_ARENA\}[\s\S]*desierto \* arenaDesnuda\(c\)/.test(ov) && /desiertoF \* arenaDesnuda\(k\)/.test(cg)
+      && /uber\.u\('desiertoF'\), f\.desierto/.test(cg),
+      'la GPU (FRAG_FOTO y la etapa «foto» de src/compositor-gl.ts) deja fuera la arena desnuda con la misma cuenta');
+    comprobar(/desiertoEscena \?\? 0/.test(lm) && /lutsPelicula\(src, ww, hh, \{\.\.\.peli, desiertoEscena\}\)/.test(ov) && /aireMarPelicula\(vista, h, estilo, o\), desiertoEscena\}/.test(ov),
+      'la película hereda la escena de desierto del etalonaje (compositor de la GPU y ruta clásica)');
+    const c2 = readFileSync(join(CODIGO, 'src/ciudad2d.ts'), 'utf8');
+    comprobar(/\.\.\.\(p\.sobreFoto \? \[\] : \[\{id: 'plano-agua-seca'/.test(c2),
+      'Tierra (sobre la foto): el lecho seco de OSM no se pinta con la arena de carta (la foto ya trae el uadi)');
+  }
+}
+
 console.log(fallos ? `\n${fallos} FALLOS` : '\nTODO BIEN: el Sahara quemado y su pueblo, con la luz, el tono y los tejados de su foto real');
 process.exit(fallos ? 1 : 0);

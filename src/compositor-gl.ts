@@ -25,7 +25,7 @@ export type PlanComposicion = {
   /** Niveles de cámara (Satélite, Tierra): tabla medida en el cuadro hasta aquí. */
   niveles?: (src: CanvasImageSource, w: number, h: number) => Uint8ClampedArray | null;
   hiper?: {lut: Uint8Array; aire: number; fotograma: number; amp: number};
-  foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number};
+  foto?: (src: CanvasImageSource, w: number, h: number) => {curva: Float32Array; fR: number; fB: number; luz: number[]; aguaAire: number; desierto?: number};
   sepia?: number;
   pelicula?: {aireMar?: number; brumaMar?: number[]; cromaTierra?: number; luzLum?: number; luts: (src: CanvasImageSource, w: number, h: number) => {lR: Uint8ClampedArray; lG: Uint8ClampedArray; lB: Uint8ClampedArray; lN: Uint8ClampedArray; desierto?: number};
     mascara?: CanvasImageSource; halation: number};
@@ -120,7 +120,7 @@ uniform vec3 brumaCol; uniform float brumaAlto;
 uniform vec3 perspCol;
 uniform int perspTras;
 uniform float aire; uniform int fot; uniform float amp;
-uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float aireMar; uniform float cromaT; uniform float desierto; uniform float luzLum; uniform float brumaMar[17];
+uniform vec2 fRB; uniform vec3 luzF; uniform float aguaAire; uniform float desiertoF; uniform float aireMar; uniform float cromaT; uniform float desierto; uniform float luzLum; uniform float brumaMar[17];
 float brumaFila(float y) { float x = clamp(y, 0., 1.) * 16.; int i = int(min(15., floor(x))); return mix(brumaMar[i], brumaMar[i + 1], x - float(i)); }
 uniform float sepia1, sepia2;
 uniform float hayMascara;
@@ -273,7 +273,9 @@ void main() {
         float cs = (cmx - cmn) / cmx;
         float cw = clamp((C.r - C.b) / 8.0, 0.0, 1.0) * clamp((C.g / max(1.0, C.r) - 0.5) / 0.15, 0.0, 1.0) * clamp((0.85 - cl / 255.0) / 0.12, 0.0, 1.0)
           * (1.0 - clamp((C.r - 170.0) / 30.0, 0.0, 1.0) * clamp((cs - 0.4) / 0.15, 0.0, 1.0));
-        if (cs > 0.16) ck *= 1.0 - cw * (1.0 - (0.16 + (cs - 0.16) * 0.45) / cs);
+        // Arena desnuda de un desierto fuera de la compresión (cromaTierra con arena = desiertoFoto × arenaDesnuda de la entrada).
+        float car = desiertoF > 0.0 ? desiertoF * arenaDesnuda(k) : 0.0;
+        if (cs > 0.16) ck *= 1.0 - cw * (1.0 - car) * (1.0 - (0.16 + (cs - 0.16) * 0.45) / cs);
         C = vec3(cl) + (C - vec3(cl)) * ck;
         float ct = 0.0 * cw * max(0.0, C.g - C.r);
         C = vec3(C.r + ct, C.g - 0.297 * ct, C.b);
@@ -665,6 +667,7 @@ export const componerGL = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       gl.uniform2f(uber.u('fRB'), f.fR, f.fB);
       gl.uniform3f(uber.u('luzF'), f.luz[0], f.luz[1], f.luz[2]);
       gl.uniform1f(uber.u('aguaAire'), f.aguaAire);
+      gl.uniform1f(uber.u('desiertoF'), f.desierto ?? 0);
       pendiente |= E.foto;
     }
     if (plan.sepia) pendiente |= E.sepia;
