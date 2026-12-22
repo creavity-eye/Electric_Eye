@@ -240,6 +240,7 @@ const pasos = [
   // Esri del mismo encuadre; calibrado en 18 sitios de cultivo y validado fuera de la muestra (Marsella, Nuuk, selva, Sahara).
   ['Revelado de la foto de Satélite y Tierra', 'node', ['scripts/prueba-revelado-foto.mjs']],
   ['Sahara quemado y su pueblo: luz, tono y tejados de la foto real (Tamanrasset)', 'node', ['scripts/prueba-sahara-ocre.mjs']],
+  ['Casco del Sahara central: casas de patio, sombra de pretil y recintos abiertos (Tamanrasset)', 'node', ['scripts/prueba-sahara-pueblo.mjs']],
   // Casas generadas del tejido iguales de z14 a z18 (17-11): con la cobertura de foto hasta z18 el casco de Marsella era un
   // cascajo de motas (la orientación de las calles se medía en la tesela de salida y los lotes giraban alrededor del origen).
   ['Tejido urbano sin motas a escala de calle', 'node', ['scripts/prueba-tejido-zoom.mjs']],

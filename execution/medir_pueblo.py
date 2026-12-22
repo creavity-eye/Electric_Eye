@@ -320,6 +320,56 @@ def paleta(argv):
     return 0
 
 
+# Superficie de las calles (22-12, encargo sahara-pueblo): las vías que OSM da por asfaltadas (surface=paved, o sin etiqueta de
+# superficie y de clase troncal: motorway, trunk, primary, secondary, tertiary) frente a las de tierra (surface=unpaved, o minor,
+# service y track sin etiqueta). El renderizador (servidor/pueblo-teselas.mjs, pavimentada) usa la MISMA regla.
+TRONCALES = ('motorway', 'trunk', 'primary', 'secondary', 'tertiary')
+
+
+def pavimentada(clase, superficie):
+    if superficie == 'paved': return True
+    if superficie == 'unpaved': return False
+    return clase in TRONCALES
+
+
+def calles(argv):
+    """Color de la calzada asfaltada y de tierra en la ortofoto de cada pueblo (mediana de los píxeles del eje de la calle, la
+    mitad central de su ancho y fuera de los edificios de OSM), y la media de los pueblos (cada pueblo pesa lo mismo).
+    Necesita la ortofoto de `referencia` en .tmp/pueblo/<sitio>/. Uso: medir_pueblo.py calles ref1.json ref2.json …"""
+    refs = [a for a in argv if not a.startswith('--')]
+    por, asf, tie = {}, [], []
+    for r in refs:
+        R, d, _ = cargar_ref(r)
+        o = np.asarray(Image.open(os.path.join(d, 'ortofoto.jpg')).convert('RGB')).astype(float)
+        H, W = o.shape[:2]
+        fc = osm(R['caja'], os.path.join(d, 'osm.geojson'))
+        ed, _, _, mpx = mascaras(fc, R['caja'], W, H)
+        lon0, lat0, lon1, lat1 = R['caja']
+        xa, ya = _xy(lon0, lat1, 20); xb, yb = _xy(lon1, lat0, 20)
+        def px(p):
+            x, y = _xy(p[0], p[1], 20)
+            return ((x - xa) / (xb - xa) * W, (y - ya) / (yb - ya) * H)
+        mk = {True: Image.new('L', (W, H), 0), False: Image.new('L', (W, H), 0)}
+        for f in fc['features']:
+            p = f['properties']
+            if p.get('capa') == 'building' or p.get('class') not in ANCHO: continue
+            dr = ImageDraw.Draw(mk[pavimentada(p['class'], p.get('surface'))])
+            w = max(1, round(ANCHO[p['class']] * 0.5 / mpx))
+            for l in f['geometry']['coordinates']:
+                if len(l) > 1: dr.line([px(q) for q in l], fill=255, width=w)
+        sitio = os.path.basename(r)[:-5]; por[sitio] = {}
+        for pav, nombre, lista in ((True, 'asfalto', asf), (False, 'tierra', tie)):
+            m = (np.asarray(mk[pav]) > 0) & (ed == 0)
+            if m.sum() < 500: continue
+            c = np.median(o[m], 0)
+            por[sitio][nombre] = {'rgb': [round(float(v)) for v in c], 'px': int(m.sum())}
+            lista.append(c)
+    res = {'calle_asfalto_rgb': np.mean(asf, 0).round().astype(int).tolist(), 'calle_tierra_rgb': np.mean(tie, 0).round().astype(int).tolist(),
+           'por_pueblo': por}
+    print(json.dumps(res, ensure_ascii=False))
+    return 0
+
+
 def mapa(argv):
     ref = next(a for a in argv if a.startswith('--ref=')).split('=', 1)[1]
     img = componer(argv[0])
@@ -332,6 +382,8 @@ def mapa(argv):
 if __name__ == '__main__':
     if len(sys.argv) >= 2 and sys.argv[1] == 'paleta':
         sys.exit(paleta(sys.argv[2:]))
+    if len(sys.argv) >= 2 and sys.argv[1] == 'calles':
+        sys.exit(calles(sys.argv[2:]))
     if len(sys.argv) < 2 or sys.argv[1] not in ('referencia', 'medir', 'mapa'):
         print(__doc__); sys.exit(2)
     {'referencia': referencia, 'medir': medir, 'mapa': mapa}[sys.argv[1]](sys.argv[2:])

@@ -21,6 +21,15 @@ const hash3 = (a, b, c) => hash(a + Math.imul(c, 1013904223), b - Math.imul(c, 1
 /** Ancho real (m) de calzada + arcén por clase OSM/OpenMapTiles (perfiles típicos; las de tierra de pueblo, 6–8 m). */
 export const ANCHO_CALLE = {motorway: 22, trunk: 11, primary: 9, secondary: 8, tertiary: 7, minor: 6.5, service: 4, track: 3, raceway: 8, busway: 7};
 const CLASES_CALLE = new Set(Object.keys(ANCHO_CALLE));
+// Espacios libres de OSM donde no se generan casas (22-12, encargo sahara-pueblo; Tamanrasset z17: las casas generadas llenaban
+// la plaza, el campo de fútbol y el cementerio que Bing enseña abiertos): campos de juego, estadios, pistas, cementerios,
+// parques, plazas peatonales, céspedes y agua. Solo los usa la casa de patio del Sahara central.
+// Y los recintos que no son de vivienda (cuartel, escuela, hospital, universidad): en Bing, el cuartel de Tamanrasset (landuse
+// military de OSM, al sur de la avenida del uadi) es un patio de tierra tapiado con unos pocos edificios, no un barrio de casas
+// de patio; lo que OSM tenga de edificios dentro se sigue pintando.
+const LIBRES = {landuse: new Set(['pitch', 'stadium', 'track', 'cemetery', 'theme_park', 'playground', 'military', 'school', 'hospital',
+  'university', 'college', 'kindergarten', 'prison']), landcover: new Set(['grass']),
+  park: null, water: null};
 
 // Rasgos de OSM por tesela z14 (memoria acotada).
 const memo = new Map();
@@ -37,12 +46,18 @@ export const rasgosOsm = async (x, y) => {
     const out = [];
     if (!b.length) return out;
     const vt = new VectorTile(new Pbf(b));
-    for (const nom of ['building', 'transportation']) {
+    for (const nom of ['building', 'transportation', ...Object.keys(LIBRES)]) {
       const l = vt.layers[nom];
       if (!l) continue;
       for (let i = 0; i < l.length; i++) {
         const f = l.feature(i);
         const pr = f.properties;
+        if (nom in LIBRES || (nom === 'transportation' && f.type === 3)) {
+          const cls = LIBRES[nom];
+          if (f.type === 3 && (nom === 'transportation' ? pr.subclass === 'pedestrian' : !cls || cls.has(pr.class)))
+            out.push({capa: 'libre', p: pr, g: f.loadGeometry().map((r) => r.map((q) => [q.x / l.extent, q.y / l.extent]))});
+          continue;
+        }
         if (nom === 'building' ? f.type !== 3 : f.type !== 2 || !CLASES_CALLE.has(pr.class) || pr.brunnel === 'tunnel') continue;
         const g = f.loadGeometry().map((r) => r.map((q) => [q.x / l.extent, q.y / l.extent]));
         if (nom !== 'building') { out.push({capa: nom, p: pr, g}); continue; }
@@ -137,19 +152,24 @@ const trazarCalles = (cob, cls, W, H, lineas, mpx) => {
 
 // ── Materiales ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Suelo de calle (sRGB, en el tono de la foto EOX) por clima: tierra clara del trópico, polvo del desierto, asfalto. */
-export const sueloCalle = (lon, lat, clase) => {
+export const sueloCalle = (lon, lat, clase, superficie) => {
   const a = Math.abs(lat), desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
+  // Sahara central por superficie de OSM (22-12, encargo sahara-pueblo; `medir_pueblo.py calles` en las ortofotos de Tamanrasset,
+  // In Salah, Djanet y Sebha): asfalto polvoriento gris oliva (106, 109, 83; G ≥ R) frente a tierra pisada parda (133, 121, 89).
+  // Con un asfalto gris neutro (104, 102, 98) la avenida de Tamanrasset salía lila junto a la arena revelada.
+  if (esSaharaCentral(lon, lat)) return pavimentada(clase, superficie) ? [106, 109, 83] : [133, 121, 89];
   const asfalto = clase === 'motorway' || clase === 'trunk' || clase === 'primary';
   if (asfalto) return [104, 102, 98];
-  // Sahara central: la media de las calles de Tamanrasset, In Salah, Djanet y Sebha en su ortofoto (118, 110, 82; 22-12): la arena
-  // pisada de Tombuctú salía más clara que la arena revelada de alrededor (scripts/pueblo/paleta-sahara-central.json).
-  if (esSaharaCentral(lon, lat)) return [118, 110, 82];
   if (desierto) return [168, 156, 119]; // arena pisada (Tombuctú, ortofoto: 162 150 114)
   // Trópico: tierra apisonada y pavimento gastado, medidos en la ortofoto de Necoclí y Turbo (calle 145 141 114 / 145 137 115)
   // y llevados al tono EOX (×1,08 1,09 1,03).
   if (a < 23.5) return [157, 152, 118];
   return clase === 'track' ? [150, 136, 112] : [128, 124, 118];
 };
+/** Calzada asfaltada según OSM: surface=paved, o sin etiqueta y de clase troncal (la regla de `medir_pueblo.py calles`). */
+export const pavimentada = (clase, superficie) => superficie === 'paved' ? true : superficie === 'unpaved' ? false
+  : clase === 'motorway' || clase === 'trunk' || clase === 'primary' || clase === 'secondary' || clase === 'tertiary';
+
 /** Suelo de patio y solar (sRGB): tierra apisonada con hierba en el trópico, arena en el desierto. */
 export const sueloSolar = (lon, lat) => {
   const a = Math.abs(lat), desierto = lat > 12 && lat < 38 && lon > -18 && lon < 62;
@@ -180,11 +200,13 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const k14 = 2 ** (z - 14);
   const aPx = ([u, v]) => [(u * k14 - x) * W + M, (v * k14 - y) * W + M];
   const id = new Int32Array(WW * WW), calle = new Float32Array(WW * WW), clsCalle = new Uint8Array(WW * WW);
+  const ksar = esSaharaCentral(lon, lat), libre = ksar ? new Int32Array(WW * WW) : null;
   const edif = [null];
   const clasesCalle = [];
   let mapeados = 0;
   const desiertoT = lat > 12 && lat < 38 && lon > -18 && lon < 62;
-  const lineasCalle = [];
+  // Sahara central (22-12, encargo sahara-pueblo): casas de patio, calles por su superficie de OSM y árboles en las avenidas.
+  const lineasCalle = [], avenidas = [];
   if (rasgos) {
     const lineas = [];
     for (const f of rasgos) {
@@ -192,6 +214,7 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
       let fuera = true;
       for (const r of g) for (const [px, py] of r) if (px > -WW && px < 2 * WW && py > -WW && py < 2 * WW) fuera = false;
       if (fuera) continue;
+      if (f.capa === 'libre') { if (ksar) rellenarId(libre, WW, WW, g, 1); continue; }
       if (f.capa === 'building') {
         // Eje del tejado: la arista más larga del anillo exterior (la cumbrera va a lo largo).
         const r0 = g[0];
@@ -215,10 +238,13 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         rellenarId(id, WW, WW, g, edif.length - 1);
         mapeados++;
       } else {
-        const ci = clasesCalle.indexOf(f.p.class) >= 0 ? clasesCalle.indexOf(f.p.class) : clasesCalle.push(f.p.class) - 1;
+        // En el Sahara central la clase lleva su superficie (asfalto o tierra: sueloCalle).
+        const clave = ksar ? `${f.p.class}|${f.p.surface ?? ''}` : f.p.class;
+        const ci = clasesCalle.indexOf(clave) >= 0 ? clasesCalle.indexOf(clave) : clasesCalle.push(clave) - 1;
         // Medina y ksar (terrado): callejones de 3–4 m, no calles de 6,5 m (Tombuctú, ortofoto).
         const estrecha = desiertoT && (f.p.class === 'minor' || f.p.class === 'service' || f.p.class === 'track') ? 0.6 : 1;
         lineas.push({g, ancho: (ANCHO_CALLE[f.p.class] ?? 5) * estrecha, ci: ci + 1});
+        if (ksar && pavimentada(f.p.class, f.p.surface) && f.p.class !== 'motorway') avenidas.push({g, ancho: (ANCHO_CALLE[f.p.class] ?? 5) * estrecha});
         if (f.p.class !== 'track') lineasCalle.push({g});
       }
     }
@@ -325,21 +351,196 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const fs = CIELO / (CIELO + Math.sin(el));
   const SOMBRA = [fs * 0.96, fs, fs * 1.12];
   const pasoX = Math.sin(az), pasoY = -Math.cos(az); // del suelo hacia el sol (y del ráster hacia el sur)
+  // ── Casa de patio del Sahara central (22-12, encargo sahara-pueblo) ──────────────────────────────────────────────
+  // Juez absoluto (lámina docs/img/sahara-ocre.jpg, Satélite z17): el casco de Tamanrasset era un tablero de losas lisas de un
+  // color por lote, más claro que la foto (tejados 0,61 frente a 0,42 de la ortofoto; tejado oscuro 0,13 frente a 0,43). La casa
+  // del Sahara (Tamanrasset, In Salah, Djanet, Sebha en su ortofoto; la casa de patio del ksar y de los barrios nuevos) es un
+  // recinto medianero: crujías de 4–5,5 m a la calle y a un lado (a veces al fondo), una o dos plantas, azotea con pretil y caja
+  // de escalera, y un patio de tierra con algún árbol, cerrado por un muro de 2,8 m; con el sol de la escena el patio y el pie del
+  // pretil quedan en sombra. Todo en metros del mundo y con semillas globales (igual a todos los zooms y en las juntas).
+  const PRETIL = 0.7, MURO = 2.8, P_ARBOL_PATIO = 0.35;
+  const VACIO = {t: 0}, PASILLO = {t: -1}, CP = {t: 0, sem: 0, h: 0, somb: 0, rim: 0, cielo: 1};
+  const rects = [];
+  for (let k = 0; k < 6; k++) rects.push({a0: 0, a1: 0, b0: 0, b1: 0, h: 0});
+  const losa = (r, a0, a1, b0, b1, h) => { r.a0 = a0; r.a1 = a1; r.b0 = b0; r.b1 = b1; r.h = h; return r; };
+  // Tramo [t0, t1] del rayo (a, b) + t·(dA, dB) dentro del rectángulo, o null.
+  const tramo = (a, b, dA, dB, r) => {
+    let t0 = -Infinity, t1 = Infinity;
+    if (Math.abs(dA) < 1e-9) { if (a < r.a0 || a > r.a1) return null; } else { let p = (r.a0 - a) / dA, q = (r.a1 - a) / dA; if (p > q) [p, q] = [q, p]; t0 = Math.max(t0, p); t1 = Math.min(t1, q); }
+    if (Math.abs(dB) < 1e-9) { if (b < r.b0 || b > r.b1) return null; } else { let p = (r.b0 - b) / dB, q = (r.b1 - b) / dB; if (p > q) [p, q] = [q, p]; t0 = Math.max(t0, p); t1 = Math.min(t1, q); }
+    return t1 >= Math.max(0, t0) ? [t0, t1] : null;
+  };
+  const casaPatio = (X, Y) => {
+    const ang = angCalles ?? 0.6 * ruido((Math.floor(X / T14) + 0.5) * T14 / 900 + 11, (Math.floor(Y / T14) + 0.5) * T14 / 900 - 4);
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    let u = X * ca + Y * sa, v = -X * sa + Y * ca;
+    const def = hayCalles ? 2 : 6;
+    u += def * ruido(X / 140, Y / 140 + 3); v += def * ruido(X / 140 + 9, Y / 140);
+    const call = hayCalles ? 0 : 7; // con calles de OSM, medianeras: sin pasillos inventados entre lotes (las calles son las de OSM)
+    const bu = 84, bv = hayCalles ? 40 : 44; // lotes de ~19 m de fondo (Tamanrasset, Djanet: manzanas de 40–60 m)
+    const iu = Math.floor(u / bu), iv = Math.floor(v / bv);
+    const fu = u - iu * bu, fv = v - iv * bv;
+    if (fu < call || fv < call) return hayCalles ? VACIO : PASILLO;
+    const fondo = (bv - call) / 2;
+    const fila = fv - call < fondo ? 0 : 1;
+    const b = fila === 0 ? fv - call : bv - fv; // fondo desde la calle del lote
+    // Lotes de frente desigual (10–20 m): cortes cada 1/5 de la manzana movidos ±3,5 m.
+    const largo = bu - call, nl = 5, Lm = largo / nl, a0 = fu - call;
+    const corte = (k) => (k <= 0 ? 0 : k >= nl ? largo : k * Lm + 7 * (hash3(iu * 13 + k, iv * 7 + fila, 23) - 0.5));
+    let il = Math.min(nl - 1, Math.floor(a0 / Lm));
+    if (a0 < corte(il)) il--; else if (a0 >= corte(il + 1)) il++;
+    const c0 = corte(il), F = corte(il + 1) - c0, a = a0 - c0;
+    const sem = iu * 7919 + iv * 104729 + il * 31 + fila;
+    if (hash3(iu * 31 + il, iv * 17 + fila, 5) < 0.1) return VACIO; // solar sin edificar
+    const hs = (k) => hash3(sem, k, 61);
+    let n = 0, patio = null;
+    const df = Math.min(fondo, 4 + 1.8 * hs(1)), hf = 3.2 + 0.8 * hs(2) + (hs(3) < 0.3 ? 3 : 0);
+    const escalera = hs(11) < 0.45, ea = hs(12) < 0.5 ? 0.6 : F - 3.2;
+    if (escalera && F > 4.5) losa(rects[n++], ea, ea + 2.6, Math.max(0, df - 2.6), df, hf + 2.4);
+    if (F < 8.5 || fondo - df < 3.5 || hs(17) < 0.35) losa(rects[n++], 0, F, 0, fondo, hf); // casa sin patio (o patio cubierto)
+    else {
+      losa(rects[n++], 0, F, 0, df, hf);
+      let pa0 = 0, pa1 = F, pb1 = fondo;
+      if (hs(4) < 0.7) {
+        const wl = Math.min(F - 3.5, 3.5 + 1.5 * hs(5)), hl = 3 + 0.7 * hs(7);
+        if (hs(6) < 0.5) { losa(rects[n++], 0, wl, df, fondo, hl); pa0 = wl; } else { losa(rects[n++], F - wl, F, df, fondo, hl); pa1 = F - wl; }
+      }
+      const db = Math.min(fondo - df - 3, 3.5 + 1.5 * hs(9));
+      if (hs(8) < 0.45 && db > 2) { losa(rects[n++], pa0, pa1, fondo - db, fondo, 3 + 0.7 * hs(10)); pb1 = fondo - db; }
+      patio = [pa0, pa1, df, pb1];
+    }
+    // Dirección del sol en el lote: (a crece con u; b con v en la fila 0 y al revés en la 1).
+    const dA = sunU, dB = fila === 0 ? sunV : -sunV;
+    let propia = null;
+    for (let k = 0; k < n; k++) { const r = rects[k]; if (a >= r.a0 && a < r.a1 && b >= r.b0 && b < r.b1) { propia = r; break; } }
+    CP.sem = sem; CP.rim = 0; CP.somb = 0; CP.cielo = 1;
+    if (propia) {
+      CP.t = 1; CP.h = propia.h;
+      CP.rim = Math.min(a - propia.a0, propia.a1 - a, b - propia.b0, propia.b1 - b) < 0.45 ? 1 : 0;
+    } else {
+      // Árbol del patio (una palmera o un nim): ~1/3 de los patios, copa de 1,6–3 m.
+      const pw = patio[1] - patio[0], ph = patio[3] - patio[2];
+      const ra = Math.min(1.6 + 1.4 * hs(13), 0.45 * Math.min(pw, ph));
+      const ac = patio[0] + pw * (0.3 + 0.4 * hs(14)), bc = patio[2] + ph * (0.3 + 0.4 * hs(15));
+      if (hs(16) < P_ARBOL_PATIO && ra > 1 && Math.hypot(a - ac, b - bc) < ra) { CP.t = 3; CP.h = 5.5; return CP; }
+      CP.t = 2; CP.h = 0;
+      // Un patio cerrado ve menos cielo: la luz de su sombra es la del cielo que asoma entre los muros (factor de vista de una
+      // zanja de ancho w y muros de ~3,3 m: w / (w + 2h)); por eso los patios estrechos de la ortofoto son lo más negro del casco.
+      const w = Math.min(pw, ph); CP.cielo = w / (w + 6.6);
+    }
+    // Sombra dentro del lote, exacta: el pretil propio, las crujías más altas y, desde el patio, el muro del recinto.
+    const h0 = CP.h;
+    for (let k = 0; k < n && !CP.somb; k++) {
+      const r = rects[k], tr = tramo(a, b, dA, dB, r);
+      if (!tr) continue;
+      if (r === propia) { if (PRETIL > tr[1] * tanEl) CP.somb = 1; } else if (tr[0] >= 0 && r.h + PRETIL - h0 > tr[0] * tanEl) CP.somb = 1;
+    }
+    if (!propia && !CP.somb) {
+      const tl = tramo(a, b, dA, dB, {a0: 0, a1: F, b0: 0, b1: fondo});
+      if (tl && MURO > tl[1] * tanEl) CP.somb = 1;
+    }
+    return CP;
+  };
+  let sunU = 0, sunV = 0;
+  const sunLote = (ang) => { const ca = Math.cos(ang), sa = Math.sin(ang); sunU = pasoX * ca + pasoY * sa; sunV = -pasoX * sa + pasoY * ca; };
+  if (angCalles !== null) sunLote(angCalles);
   // Casas generadas en un pase previo sobre TODO el ráster (con margen): así también proyectan sombra (3–5,5 m).
   const genSem = new Int32Array(WW * WW), genN = new Float32Array(WW * WW * 2), genH = new Float32Array(WW * WW);
+  const genT = ksar ? new Uint8Array(WW * WW) : null, genSomb = ksar ? new Uint8Array(WW * WW) : null, genRim = ksar ? new Uint8Array(WW * WW) : null;
   for (let jj = 0; jj < WW; jj++) for (let ii = 0; ii < WW; ii++) {
     const o = jj * WW + ii;
     if (id[o] || calle[o] > 0.02) continue;
     const ci = Math.max(0, Math.min(255, Math.floor((ii - M) / S))), cj = Math.max(0, Math.min(255, Math.floor((jj - M) / S)));
     if (construido(ci, cj) < 0.05 || densidadOsm(ii, jj) >= 0.02) continue;
+    if (ksar) {
+      if (libre[o]) continue;
+      const X = X0 + (ii - M + 0.5) * mE / S, Y = Y0 + (jj - M + 0.5) * mE / S;
+      if (angCalles === null) sunLote(0.6 * ruido((Math.floor(X / T14) + 0.5) * T14 / 900 + 11, (Math.floor(Y / T14) + 0.5) * T14 / 900 - 4));
+      const cp = casaPatio(X, Y);
+      if (cp.t === -1) genSem[o] = -1;
+      else if (cp.t > 0) { genSem[o] = (cp.sem & 0x3fffffff) + 1; genT[o] = cp.t; genH[o] = cp.h; genSomb[o] = cp.somb ? Math.round(255 * cp.cielo) : 0; genRim[o] = cp.rim; }
+      continue;
+    }
     const cg = casaGen(X0 + (ii - M + 0.5) * mE / S, Y0 + (jj - M + 0.5) * mE / S);
     if (cg.calle) genSem[o] = -1;
     else if (cg.casa) { genSem[o] = (cg.sem & 0x3fffffff) + 1; genN[2 * o] = cg.nx; genN[2 * o + 1] = cg.ny; genH[o] = (azoteaG ? 4.5 + 3 * hash(cg.sem, 41) : 3 + 2.5 * hash(cg.sem, 41)); }
   }
   // Azoteas planas donde la tradición es de terrado (Magreb, Sahel, Oriente Medio: Tombuctú, ortofoto): sin faldones.
   const azotea = lat > 12 && lat < 38 && lon > -18 && lon < 62;
-  const hEn = (o) => (id[o] > 0 ? edif[id[o]].h : genH[o]);
-  const quien = (o) => (id[o] > 0 ? id[o] : genSem[o] > 0 ? -genSem[o] : 0);
+  // Árboles de las avenidas asfaltadas del Sahara central (nims, eucaliptos y palmeras en alcorque a los dos lados: Tamanrasset,
+  // In Salah y Sebha en su ortofoto): uno cada ~8 m de la calle, a 0,6 m del bordillo, con huecos; anclados al mundo (la
+  // posición a lo largo del eje se mide en metros del mundo), así salen iguales en las juntas y a todos los zooms.
+  const arbH = ksar ? new Float32Array(WW * WW) : null;
+  // Edificios de OSM del Sahara central como recintos (22-12): en Tamanrasset el polígono de OSM suele ser la casa entera, con su
+  // patio (en la ortofoto, el 43 % de lo que cae dentro de los polígonos es oscuro: patios y pies de muro en sombra, también
+  // lejos del borde). Donde el polígono da para un patio (más de 2 crujías de 4–5 m), en ~4/5 de las casas el interior a más
+  // de una crujía del borde es patio de tierra, a ras de suelo, y las crujías le echan su sombra.
+  const patioO = ksar ? new Uint8Array(WW * WW) : null;
+  if (ksar && edif.length > 1) {
+    const dE = new Float32Array(WW * WW);
+    for (let o = 0; o < WW * WW; o++) {
+      const e = id[o];
+      if (!e) continue;
+      const i = o % WW, j = (o - i) / WW;
+      dE[o] = i === 0 || j === 0 || i === WW - 1 || j === WW - 1 || id[o - 1] !== e || id[o + 1] !== e || id[o - WW] !== e || id[o + WW] !== e ? 1 : 1e9;
+    }
+    for (let j = 1; j < WW - 1; j++) for (let i = 1; i < WW - 1; i++) { // chamfer 1 / √2 dentro de cada edificio
+      const o = j * WW + i, e = id[o];
+      if (!e) continue;
+      let d = dE[o];
+      if (id[o - 1] === e) d = Math.min(d, dE[o - 1] + 1); if (id[o - WW] === e) d = Math.min(d, dE[o - WW] + 1);
+      if (id[o - WW - 1] === e) d = Math.min(d, dE[o - WW - 1] + 1.414); if (id[o - WW + 1] === e) d = Math.min(d, dE[o - WW + 1] + 1.414);
+      dE[o] = d;
+    }
+    for (let j = WW - 2; j >= 1; j--) for (let i = WW - 2; i >= 1; i--) {
+      const o = j * WW + i, e = id[o];
+      if (!e) continue;
+      let d = dE[o];
+      if (id[o + 1] === e) d = Math.min(d, dE[o + 1] + 1); if (id[o + WW] === e) d = Math.min(d, dE[o + WW] + 1);
+      if (id[o + WW + 1] === e) d = Math.min(d, dE[o + WW + 1] + 1.414); if (id[o + WW - 1] === e) d = Math.min(d, dE[o + WW - 1] + 1.414);
+      dE[o] = d;
+    }
+    const dMax = new Float32Array(edif.length);
+    for (let o = 0; o < WW * WW; o++) if (id[o] && dE[o] < 1e8 && dE[o] > dMax[id[o]]) dMax[id[o]] = dE[o];
+    for (let o = 0; o < WW * WW; o++) {
+      const e = id[o];
+      if (!e) continue;
+      const cruj = (4 + 1.2 * hash(edif[e].sem, 83)) / mpx;
+      if (hash(edif[e].sem, 84) < 0.8 && dMax[e] > cruj + 1.5 / mpx && dE[o] > cruj && dE[o] < 1e8) {
+        const w = 2 * (dMax[e] - cruj) * mpx; // ancho del patio (m)
+        patioO[o] = Math.max(1, Math.round(255 * w / (w + 6.6)));
+      }
+    }
+  }
+  if (ksar) {
+    const PASO = 8, k = mE / S; // metros (del mundo) por px del ráster
+    for (const {g, ancho} of avenidas) for (const l of g) for (let q = 1; q < l.length; q++) {
+      const [ax, ay] = l[q - 1], [bx, by] = l[q];
+      const L = Math.hypot(bx - ax, by - ay);
+      if (L < 1e-6) continue;
+      const ux = (bx - ax) / L, uy = (by - ay) / L;
+      const s0 = ((ax - M) * k + X0) * ux + ((ay - M) * k + Y0) * uy; // posición a lo largo del eje, en metros del mundo
+      for (let n = Math.ceil(s0 / PASO); n * PASO <= s0 + L * k; n++) {
+        const t = (n * PASO - s0) / k;
+        for (const lado of [-1, 1]) {
+          const off = (ancho / 2 + 0.6) / mpx;
+          const tx = ax + ux * t - uy * off * lado, ty = ay + uy * t + ux * off * lado;
+          const wx = Math.round(((tx - M) * k + X0) / 2), wy = Math.round(((ty - M) * k + Y0) / 2);
+          if (hash3(wx, wy, 71) > 0.6) continue;
+          const r = (1.8 + 1.3 * hash3(wx, wy, 72)) / mpx;
+          const x0 = Math.max(0, Math.floor(tx - r)), x1 = Math.min(WW - 1, Math.ceil(tx + r)), y0 = Math.max(0, Math.floor(ty - r)), y1 = Math.min(WW - 1, Math.ceil(ty + r));
+          for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
+            const o = yy * WW + xx;
+            if (id[o] || (genT[o] === 1) || Math.hypot(xx + 0.5 - tx, yy + 0.5 - ty) > r) continue;
+            arbH[o] = 6;
+          }
+        }
+      }
+    }
+  }
+  const hEn = ksar ? (o) => Math.max(id[o] > 0 ? (patioO[o] ? 0 : edif[id[o]].h) : genH[o], arbH[o]) : (o) => (id[o] > 0 ? edif[id[o]].h : genH[o]);
+  const quien = ksar ? (o) => (id[o] > 0 ? (patioO[o] ? 0 : id[o]) : genSem[o] > 0 ? -genSem[o] : arbH[o] > 0 ? 0x7fffffff : 0)
+    : (o) => (id[o] > 0 ? id[o] : genSem[o] > 0 ? -genSem[o] : 0);
   const sueloC = sueloSolar(lon, lat);
   // Copas en los patios según el bosque del entorno (WorldCover): p = 0,08 + 0,37·min(1, f/0,45) (Necoclí, f ≈ 0,6: 45 %, que
   // da el verde del casco de la ortofoto, 0,25; Tombuctú, f ≈ 0: 8 %, algún nim o acacia). Umbral del ruido (desviación ≈ 0,33) por logit/1,7.
@@ -350,10 +551,11 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
   const umbralArbol = (0.33 * Math.log((1 - pArbol) / pArbol)) / 1.7;
   const seco = (lat > 12 && lat < 38 && lon > -18 && lon < 62) || Math.abs(lat) > 23.5;
   const SOLAR_HIERBA = seco ? sueloC.map((v) => v * 0.92) : [114, 124, 84], SOLAR_TRASTOS = sueloC.map((v) => v * 0.72);
-  const callesCol = [null, ...clasesCalle.map((c) => sueloCalle(lon, lat, c))];
+  const callesCol = [null, ...clasesCalle.map((c) => (ksar ? sueloCalle(lon, lat, ...c.split('|')) : sueloCalle(lon, lat, c)))];
   const callePorDefecto = sueloCalle(lon, lat, 'minor');
   const rgba = new Uint8Array(256 * 256 * 4);
   const X0m = X0, Y0m = Y0;
+  const kPretil = Math.ceil(PRETIL / tanEl / mpx) + 1;
   let alguno = false;
   for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
     const c5 = construido(i, j);
@@ -362,12 +564,17 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
       const ii = i * S + (q % S), jj = j * S + Math.floor(q / S);
       const o = (jj + M) * WW + ii + M;
       const X = X0m + (ii + 0.5) * mE / S, Y = Y0m + (jj + 0.5) * mE / S;
-      let col = null, al = 0;
+      let col = null, al = 0, pretilSomb = 0, cielo = 1;
       const eid = id[o];
       const cc = calle[o];
       // Lo que no es casco ni edificio ni calle junto al casco: no se toca (la foto y la cobertura mandan).
       if (!eid && c5 < 0.05 && !(cc > 0 && c5 > 0)) { peso++; continue; }
-      if (eid) {
+      // Espacio libre de OSM (plaza, campo, cementerio) en el Sahara central: la foto revelada, sin solar ni casas pintados.
+      if (ksar && libre[o] && !eid && cc <= 0.02) { peso++; continue; }
+      if (eid && ksar && patioO[o]) {
+        const e = edif[eid], k = (0.8 + 0.2 * hash(e.sem, 5)) * (1 + 0.1 * ruido(X / 2.5, Y / 2.5 + 7));
+        col = [sueloC[0] * k, sueloC[1] * k, sueloC[2] * k]; al = 0.92;
+      } else if (eid) {
         const e = edif[eid];
         const m = material(e.sem);
         // Lado del faldón: signo del producto cruz respecto a la cumbrera que pasa por el centroide.
@@ -378,6 +585,16 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         // Grano de la chapa (óxido, remiendos de 1–2 m) y borde del tejado algo más oscuro (alero).
         const gr = 1 + 0.07 * ruido(X / 1.6 + e.sem % 97, Y / 1.6) + 0.05 * ruido(X / 5 - 3, Y / 5 + e.sem % 53);
         col = [m[0] * f * gr, m[1] * f * gr, m[2] * f * gr]; al = 0.96;
+        if (ksar) {
+          // Azotea con pretil: borde algo más oscuro y la sombra del pretil (0,7 m) al pie del lado del sol.
+          const fuera = (q) => id[q] !== eid || patioO[q];
+          if (fuera(o - 1) || fuera(o + 1) || fuera(o - WW) || fuera(o + WW)) col = col.map((v) => v * 0.9);
+          for (let st = 1; st <= kPretil; st++) {
+            const xx = ii + M + Math.round(pasoX * st), yy = jj + M + Math.round(pasoY * st);
+            if (xx < 0 || yy < 0 || xx >= WW || yy >= WW) break;
+            if (id[yy * WW + xx] !== eid || patioO[yy * WW + xx]) { if ((st - 0.5) * mpx < PRETIL / tanEl) pretilSomb = 1; break; }
+          }
+        }
       } else if (cc > 0.02) {
         const cs = callesCol[clsCalle[o]] ?? callePorDefecto;
         const gr = 1 + 0.06 * ruido(X / 2.2, Y / 2.2 + 5) + 0.05 * ruido(X / 9 + 2, Y / 9);
@@ -388,6 +605,14 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
         }
       }
       const gs = genSem[o];
+      if (!col && ksar && gs > 0) {
+        const t = genT[o];
+        const gr = 1 + 0.07 * ruido(X / 1.6 + gs % 97, Y / 1.6) + 0.05 * ruido(X / 5 - 3, Y / 5 + gs % 53);
+        if (t === 1) { const m = material(gs - 1), k = gr * (genRim[o] ? 0.9 : 1); col = [m[0] * k, m[1] * k, m[2] * k]; al = 0.95 * Math.min(1, c5 * 1.5); }
+        else if (t === 2) { const k = (0.8 + 0.2 * hash(gs, 5)) * (1 + 0.1 * ruido(X / 2.5, Y / 2.5 + 7)); col = [sueloC[0] * k, sueloC[1] * k, sueloC[2] * k]; al = 0.9 * Math.min(1, c5 * 1.5); }
+        else { const L = 0.62 + 0.38 * dosel(X, Y, sol); col = [62 * L, 84 * L, 46 * L]; al = 0.92 * Math.min(1, c5 * 1.5); }
+        if (genSomb[o]) { pretilSomb = 1; cielo = genSomb[o] / 255; }
+      }
       if (!col && gs === -1) { const cs = callePorDefecto; const gr = 1 + 0.06 * ruido(X / 2.2, Y / 2.2 + 5); col = [cs[0] * gr, cs[1] * gr, cs[2] * gr]; al = 0.85 * Math.min(1, c5 * 1.5); }
       else if (!col && gs > 0) {
         const m = material(gs - 1);
@@ -411,17 +636,20 @@ export const pintarTejido = ({z, x, y, rasgos, construido, lista, sol = {az: 250
           col = [sc[0] * gr, sc[1] * gr, sc[2] * gr]; al = 0.75 * Math.min(1, c5 * 2);
         }
       }
+      // Copa de un árbol de avenida (Sahara central) sobre la calle o la acera.
+      if (ksar && arbH[o] > 0 && !eid && !(gs > 0 && genT[o] === 1)) { const L = 0.62 + 0.38 * dosel(X, Y, sol); col = [62 * L, 84 * L, 46 * L]; al = Math.max(al, 0.92); }
       // Sombra proyectada sobre lo que no es tejado (o sobre un tejado más bajo).
       const h0 = hEn(o), yo = quien(o);
-      let somb = 0;
-      for (let st = 1; st <= M; st++) {
+      let somb = pretilSomb;
+      for (let st = 1; st <= M && !somb; st++) {
         const xx = ii + M + Math.round(pasoX * st), yy = jj + M + Math.round(pasoY * st);
         if (xx < 0 || yy < 0 || xx >= WW || yy >= WW) break;
         const hh = hEn(yy * WW + xx) - h0;
         if (hh <= 0) { if (st * mpx * tanEl > 30) break; continue; }
         if (hh > st * mpx * tanEl && quien(yy * WW + xx) !== yo) { somb = 1; break; }
       }
-      if (somb) col = [col[0] * SOMBRA[0], col[1] * SOMBRA[1], col[2] * SOMBRA[2]], al = Math.max(al, 0.8);
+      if (ksar && somb && eid && patioO[o]) cielo = patioO[o] / 255;
+      if (somb) col = [col[0] * SOMBRA[0] * cielo, col[1] * SOMBRA[1] * cielo, col[2] * SOMBRA[2] * cielo], al = Math.max(al, 0.8);
       r += col[0] * al; g += col[1] * al; b += col[2] * al; a += al; peso++;
     }
     if (!a) continue;

@@ -13,6 +13,7 @@ for (let x = Math.floor(tx(lon0)); x <= Math.floor(tx(lon1)); x++) for (let y = 
   const r = await rasgosOsm(x, y);
   if (!r) continue;
   for (const f of r) {
+    if (f.capa === 'libre') continue; // espacios libres (solo para el tejido del Sahara central)
     const anillos = f.g.map((a) => a.map(([u, v]) => [aLon(x + u), aLat(y + v)]));
     const k = JSON.stringify(anillos[0][0]) + f.capa + anillos[0].length;
     if (vistos.has(k)) continue; vistos.add(k);

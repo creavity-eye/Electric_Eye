@@ -147,9 +147,13 @@ v = mc.medir(sys.argv[2], (0, 768), (0, 768)); print(json.dumps({k: v[k] for k i
   const mena = tr.tejadosRegion(3.06, 36.75); // Argel: sigue en el Magreb de azoteas encaladas
   comprobar(!Object.keys(mena).some((k) => k in mezcla), `Argel sigue con la mezcla de «mena» (${Object.keys(mena).join(', ')}: la paleta del Sahara central no sale de su caja)`);
   const pt = await import(join(CODIGO, 'servidor/pueblo-teselas.mjs'));
-  comprobar(JSON.stringify(pt.sueloCalle(5.523, 22.785, 'residential')) === JSON.stringify(paleta.calle_rgb)
-    && JSON.stringify(pt.sueloSolar(5.523, 22.785)) === JSON.stringify(paleta.solar_rgb),
-  `calles y solares de Tamanrasset = la media medida (calle ${paleta.calle_rgb}, solar ${paleta.solar_rgb})`);
+  // Calles por su superficie de OSM (22-12, encargo sahara-pueblo): asfalto y tierra medidos por separado en las ortofotos
+  // (execution/medir_pueblo.py calles); sin etiqueta, asfaltadas las troncales (primary…tertiary) y de tierra las demás.
+  const ig = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  comprobar(ig(pt.sueloCalle(5.523, 22.785, 'minor'), paleta.calle_tierra_rgb) && ig(pt.sueloCalle(5.523, 22.785, 'primary'), paleta.calle_asfalto_rgb)
+    && ig(pt.sueloCalle(5.523, 22.785, 'minor', 'paved'), paleta.calle_asfalto_rgb) && ig(pt.sueloCalle(5.523, 22.785, 'primary', 'unpaved'), paleta.calle_tierra_rgb)
+    && ig(pt.sueloSolar(5.523, 22.785), paleta.solar_rgb),
+  `calles y solares de Tamanrasset = la media medida (asfalto ${paleta.calle_asfalto_rgb}, tierra ${paleta.calle_tierra_rgb}, solar ${paleta.solar_rgb})`);
 }
 
 // 4. Casco de Tamanrasset con el revelado, como en Satélite (z17 ≈ la resolución de la ortofoto).
