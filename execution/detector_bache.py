@@ -177,7 +177,7 @@ def campo_foto(ruta, nit, umbral):
     de su misma foto AMPLIADA es la caída del detalle de 4 px frente al de 8 px (mediana del |Laplaciano| con la imagen
     reducida ×2 y ×4): Esri real 0,88, Esri ampliada ×2 0,48, EOX ×16 0,50. Solo cuenta en lo que es un campo (franja
     cercana de execution/medir_campo.py: sin motas —≤ 0,6 ‰ claras y oscuras: Esri 0,06—, luz 0,2–0,6, verde o pardo con
-    G/R ≥ 0,92 y B < G), con al menos 0,45 × el umbral: la nieve, la selva, la noche y las cartas lisas siguen cayendo
+    G ≥ R y B < G), con al menos 0,45 × el umbral: la nieve, la selva, la noche y las cartas lisas siguen cayendo
     (malo-borron-* de scripts/qa/referencias-detector: chamonix, selva, noche dramática, hipsométrico).
     """
     if nit is None or nit < 0.45 * umbral:
@@ -186,9 +186,7 @@ def campo_foto(ruta, nit, umbral):
     from medir_campo import medir as medir_campo_
     c = medir_campo_(ruta)
     col = c['color']
-    # G/R ≥ 0,92 (22-12, encargo jarkov-campo): un barbecho de foto real es pardo con el rojo sobre el verde (los de Esri en
-    # Járkov, 0,94; el de 2016 bajo el z17 del barrido, revelado, 0,98); con G ≥ R el campo pardo revelado se daba por borrón.
-    if not (c['motas'] <= 0.6 and c['motas_osc'] <= 0.6 and 0.2 <= c['luz'] <= 0.6 and c['G/R'] >= 0.92 and col[2] < col[1]):
+    if not (c['motas'] <= 0.6 and c['motas_osc'] <= 0.6 and 0.2 <= c['luz'] <= 0.6 and c['G/R'] >= 1.0 and col[2] < col[1]):
         return False
     im = Image.open(ruta).convert('L')
     w, h = im.size
