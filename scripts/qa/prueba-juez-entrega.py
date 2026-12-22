@@ -15,6 +15,9 @@
   8. MAR-TRAMA (29-11): los cúmulos dispersos del PC en t72/t74 (picos casuales) ya no; el normal map de Urabá, sí.
   11. MOTAS-LIMBO (21-12): los fotogramas de órbita de main (16:9 y 9:16, motas oscuras a lo largo del limbo) se vetan; los
      mismos instantes con el limbo arreglado y las fotos de la NASA, no. Un complemento que se cae da EXTRA alto.
+  12. Género del estilo (22-12): los fotogramas del atlas del reel de ataque no dan PUEBLO-CREMA, REFERENTE de AI Telly ni
+     SUJETO por luz; los mismos marcados como foto sí, y la meseta crema real de Necoclí sigue cazándose.
+  13. SUJETO-CARTA (22-12): el trazo real del misil a 1920 da ΔE ≥ 15; borrado con el color del fondo, < 10.
 Uso en la puerta: python3 scripts/qa/prueba-juez-entrega.py"""
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -310,6 +313,117 @@ with tempfile.TemporaryDirectory() as tmp:
     (rota / 'vacio.py').write_text('pass\n')
     hz = J.hallazgos_extra(ML / 'despues', rota)
     ok(sum(1 for h in hz if h[0] == 'alta' and h[1] == 'EXTRA') == 2, f'complementos que se caen o no dicen nada: EXTRA alto ({hz})')
+
+    print('12. Género del estilo (22-12, reel de ataque en atlas): las medidas de foto no juzgan una carta')
+    # El juez rechazaba el atlas por PUEBLO-CREMA (el papel crema), REFERENTE frente a AI Telly (tierra «clara») y SUJETO
+    # (la máscara de cohete encontraba el relleno naranja de Irán). Los mismos fotogramas marcados como foto lo siguen dando.
+    import re as _re
+    from genero_estilo import FOTO, NOCHE, genero, estilo_de, bandas_carta  # noqa: E402
+    import critico_video as CV  # noqa: E402
+    det = (R / 'scripts/qa/detectores.mjs').read_text(encoding='utf-8')
+    conj = lambda nombre: set(_re.findall(r"'([\w-]+)'", _re.search(nombre + r" = new Set\(\[([^\]]*)\]", det).group(1)))
+    ok(conj('IMAGEN') == set(FOTO) and conj('NOCHE') == set(NOCHE), f'géneros = scripts/qa/detectores.mjs (IMAGEN {conj("IMAGEN")}, NOCHE {conj("NOCHE")})')
+    js = (R / 'scripts/qa/juez-entrega.mjs').read_text(encoding='utf-8')
+    lista = set(_re.findall(r"'([\w-]+)'", _re.search(r"const CARTA = !\[([^\]]*)\]", js).group(1)))
+    ok(lista == set(FOTO) | set(NOCHE), f'juez-entrega.mjs reconoce las cartas con los mismos géneros ({lista})')
+    ok(genero(None) == 'foto' and genero('desconocido-nuevo') == 'carta' and genero('hiperreal') == 'foto' and genero('atlas') == 'carta',
+       'sin estilo → foto (la vara estricta); atlas → carta; hiperreal → foto')
+    ok(estilo_de({'proyecto': 'scripts/cine-graficos/proyectos/necocli-iss.16x9.json'}) == 'hiperreal'
+       and estilo_de({'proyecto': 'scripts/cine-graficos/proyectos/ataque.16x9.json'}) == 'atlas', 'estilo leído del proyecto')
+    bc, nref, provs = bandas_carta()
+    ok(nref >= 60 and len(provs) >= 6 and bc['media'][0] < 0.7 < bc['media'][1], f'referente de carta medido: {nref} mapas de {provs} · {bc}')
+    CA = R / 'scripts/qa/calibracion-juez/carta-ataque'
+    cajas672 = json.loads((CA / 'atlas-672.json').read_text(encoding='utf-8'))['cajas']
+    def carpeta_carta(dest, estilo):
+        dest.mkdir(parents=True, exist_ok=True)
+        fotos = []
+        for f in sorted(CA.glob('atlas-672-t*.png')):
+            shutil.copy(f, dest / f.name)
+            fotos.append({'t': float(int(f.stem[-3:])), 'archivo': f.name, 'cajas': cajas672.get(f.stem[-3:], [])})
+        (dest / 'fotos.json').write_text(json.dumps({'proyecto': 'prueba', 'estilo': estilo, 'ancho': 672, 'alto': 378, 'anchoCajas': 1080,
+                                                     'fps': 1, 'cortesProyecto': [], 'fotos': fotos}))
+        return dest
+    hz_c, filas_c, _, meta_c = J.juzgar_carpeta(carpeta_carta(tmp / 'carta-atlas', 'atlas'))
+    ok(meta_c['_genero'] == 'carta', 'el atlas se juzga como carta')
+    for tipo in ('PUEBLO-CREMA', 'REFERENTE', 'SUJETO', 'COLOR', 'QUEMADO', 'MAR', 'VELO'):
+        ok(not altos(hz_c, tipo), f'atlas del reel de ataque: sin {tipo} de foto ({[h[3][:60] for h in altos(hz_c, tipo)]})')
+    ok(any(f[0].startswith('carta ·') and f[3] == 'sí' for f in filas_c), f'atlas dentro del referente de carta ({filas_c})')
+    hz_f, _, _, meta_f = J.juzgar_carpeta(carpeta_carta(tmp / 'carta-como-foto', 'hiperreal'))
+    ok(meta_f['_genero'] == 'foto' and bool(altos(hz_f, 'PUEBLO-CREMA')) and bool(altos(hz_f, 'REFERENTE')) and bool(altos(hz_f, 'SUJETO')),
+       f'los MISMOS fotogramas marcados como foto: PUEBLO-CREMA, REFERENTE y SUJETO siguen ({sorted(set(h[1] for h in altos(hz_f)))})')
+    # La mancha crema real de foto (calibración del pueblo, t27 de main del 13-11) sigue cazándose con el proyecto hiperreal.
+    import importlib.util as _iu
+    _sp = _iu.spec_from_file_location('juez_pueblo', R / 'execution/juez_extra/pueblo.py')
+    juez_pueblo = _iu.module_from_spec(_sp); _sp.loader.exec_module(juez_pueblo)
+    pc = tmp / 'pueblo-foto'
+    pc.mkdir()
+    shutil.copy(R / 'scripts/pueblo/calibracion/crit-antes-t27-16x9.jpg', pc / 't027.00.jpg')
+    base_pc = {'ancho': 672, 'alto': 378, 'anchoCajas': 1080, 'fps': 1, 'fotos': [{'t': 27.0, 'archivo': 't027.00.jpg', 'cajas': []}]}
+    (pc / 'fotos.json').write_text(json.dumps({**base_pc, 'proyecto': 'scripts/cine-graficos/proyectos/necocli-iss.16x9.json'}))
+    ok(any(h['tipo'] == 'PUEBLO-CREMA' for h in juez_pueblo.main(pc)['hallazgos']), 'foto (necocli hiperreal): la meseta crema de t27 sigue dando PUEBLO-CREMA')
+    (pc / 'fotos.json').write_text(json.dumps({**base_pc, 'proyecto': 'scripts/cine-graficos/proyectos/ataque.16x9.json'}))
+    ok(not juez_pueblo.main(pc)['hallazgos'], 'la misma imagen en un proyecto de atlas: PUEBLO-CREMA no se aplica a una carta')
+    # Un tipo con guion del crítico no se pierde al leer su informe (SUJETO-CARTA se caía de la ficha con el patrón \w+).
+    inf = tmp / 'informe-guion'
+    inf.mkdir()
+    (inf / 'informe.md').write_text('# x\n\ncab\n\n| 12.0 | alta | SUJETO-CARTA | trazo |\n')
+    _main = CV.main
+    CV.main = lambda c: 0
+    try:
+        hz_g, _ = J.leer_critico(inf)
+    finally:
+        CV.main = _main
+    ok(any(h[1] == 'SUJETO-CARTA' for h in hz_g), f'el juez lee los tipos con guion del informe del crítico ({hz_g})')
+
+    print('13. SUJETO-CARTA: el trazo del misil se separa del fondo (ΔE a lo largo de la traza del motor)')
+    datos = json.loads((CA / 'atlas-1920.json').read_text(encoding='utf-8'))
+    for t_ in ('010', '012'):
+        a = np.asarray(Image.open(CA / f'atlas-1920-t{t_}.jpg').convert('RGB'), dtype=np.float32) / 255
+        k = a.shape[1] / 1080
+        trs = [s_['traza'] for s_ in datos['sujetos'][t_] if s_.get('traza')]
+        otras = lambda j: CV.mascara_trazas([o for i_, o in enumerate(trs) if i_ != j], k, a.shape[0], a.shape[1])
+        des = [CV.contraste_traza(a, tr, k, otras=otras(j)) for j, tr in enumerate(trs)]
+        # Un trazo con otros a los dos lados (el del medio del abanico de interceptores) no tiene fondo propio: sin juzgar.
+        ok(sum(d_ is not None for d_ in des) >= len(des) - 1 and all(d_ is None or d_ >= 15 for d_ in des),
+           f't{t_} a 1920: todos los trazos juzgados ΔE ≥ 15 ({[None if d_ is None else round(d_, 1) for d_ in des]})')
+        # Malo conocido: el mismo cuadro sin los trazos (y su aura), rellenados desde el fondo de alrededor (cv2.inpaint):
+        # un misil del color del terreno. Repintar punto a punto con el color de los lados dejaba la textura del relieve
+        # y el aura del trazo vecino (los cuatro van a ~15 px).
+        import cv2  # noqa: E402
+        masc = np.zeros(a.shape[:2], np.uint8)
+        for s_ in datos['sujetos'][t_]:
+            P = (np.asarray(s_['traza']) * k).round().astype(np.int32)
+            cv2.polylines(masc, [P.reshape(-1, 1, 2)], False, 255, thickness=int(2 * CV.TRAZO_LADO[1] * k))
+            x0_, y0_, x1_, y1_ = (np.asarray(s_['caja']) * k).round().astype(int)
+            cv2.rectangle(masc, (x0_, y0_), (x1_, y1_), 255, -1)
+        b = cv2.inpaint((a * 255).astype(np.uint8), masc, 9, cv2.INPAINT_TELEA).astype(np.float32) / 255
+        dm = [CV.contraste_traza(b, tr, k, otras=otras(j)) for j, tr in enumerate(trs)]
+        ok(sum(d_ is not None for d_ in dm) >= len(dm) - 1 and all(d_ is None or d_ < CV.CONTRASTE_TRAZO for d_ in dm),
+           f't{t_} con los trazos borrados (malo conocido): ΔE < {CV.CONTRASTE_TRAZO} ({[None if d_ is None else round(d_, 1) for d_ in dm]})')
+    # En el crítico: el cuadro bueno sin hallazgo, el malo con SUJETO-CARTA; reducido a 672 px, sin juzgar (medio, lo dice).
+    for nombre_, img_, malo_ in (('bueno', 'atlas-1920-t010.jpg', False), ('malo', None, True)):
+        dd = tmp / f'sujeto-carta-{nombre_}'
+        dd.mkdir()
+        if malo_:
+            Image.fromarray(np.clip(b * 255, 0, 255).astype(np.uint8)).save(dd / 't012.00.png')
+        else:
+            shutil.copy(CA / img_, dd / 't012.00.png')
+        tt = '012' if malo_ else '010'
+        (dd / 'fotos.json').write_text(json.dumps({'proyecto': 'prueba', 'estilo': 'atlas', 'ancho': 1920, 'alto': 1080, 'anchoCajas': 1080, 'fps': 1,
+            'cortesProyecto': [], 'fotos': [{'t': 12.0, 'archivo': 't012.00.png', 'cajas': datos['cajas'][tt], 'sujetos': datos['sujetos'][tt]}]}))
+        with __import__('contextlib').redirect_stdout(__import__('io').StringIO()):
+            CV.main(str(dd))
+        hay = '| alta | SUJETO-CARTA |' in (dd / 'informe.md').read_text(encoding='utf-8')
+        ok(hay == malo_, f'crítico, cuadro {nombre_}: SUJETO-CARTA {"sí" if hay else "no"}')
+    dd = tmp / 'sujeto-carta-672'
+    dd.mkdir()
+    Image.open(CA / 'atlas-1920-t010.jpg').resize((672, 378), Image.LANCZOS).save(dd / 't010.00.png')
+    (dd / 'fotos.json').write_text(json.dumps({'proyecto': 'prueba', 'estilo': 'atlas', 'ancho': 672, 'alto': 378, 'anchoCajas': 1080, 'fps': 1,
+        'cortesProyecto': [], 'fotos': [{'t': 10.0, 'archivo': 't010.00.png', 'cajas': datos['cajas']['010'], 'sujetos': datos['sujetos']['010']}]}))
+    with __import__('contextlib').redirect_stdout(__import__('io').StringIO()):
+        CV.main(str(dd))
+    inf_ = (dd / 'informe.md').read_text(encoding='utf-8')
+    ok('| media | SUJETO-CARTA |' in inf_ and '| alta | SUJETO-CARTA |' not in inf_, 'a 672 px el trazo no se juzga y el crítico lo dice (medio)')
 
 print('Juez de entrega: TODO BIEN' if not fallos else f'Juez de entrega: {len(fallos)} FALLOS')
 sys.exit(1 if fallos else 0)

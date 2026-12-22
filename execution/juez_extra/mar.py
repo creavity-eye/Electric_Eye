@@ -14,12 +14,17 @@ import io, json, sys, contextlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from genero_estilo import genero_de  # noqa: E402
 
 
 def main(carpeta):
     from medir_mar import medir
     d = Path(carpeta)
     meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8')) if (d / 'fotos.json').exists() else None
+    # Medida de foto aérea (ortofoto, Sentinel-2): en una carta no se aplica (22-12, el papel crema del atlas daba «casco de
+    # pueblo liso» y su agua de tinta plana «mar gris»; execution/genero_estilo.py).
+    if genero_de(meta or {}, d) == 'carta':
+        return {'hallazgos': [], 'sin_juzgar': 'carta'}
     fotos = ([(f['t'], d / f['archivo'], f.get('cajas', []) + f.get('sujetos', [])) for f in meta['fotos']] if meta
              else [(float(i), p, []) for i, p in enumerate(sorted(d.glob('t*.png')))])
     ancho_cajas = (meta or {}).get('anchoCajas') or 1080

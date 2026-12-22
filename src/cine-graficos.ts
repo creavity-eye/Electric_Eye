@@ -123,6 +123,11 @@ export type Guia = {
   fin: [number, number];
   /** Cuadrante elegido: +1/−1 en x (derecha/izquierda) y en y (abajo/arriba). */
   lado: [number, number];
+  /** Largo de la diagonal elegido (px de 1080) y si sale del propio punto (no del borde de la caja del objeto). */
+  largo?: number;
+  desdeBase?: boolean;
+  /** Sentido de la horizontal (+1 hacia la derecha del codo, −1 a la izquierda). */
+  hx?: number;
 };
 
 const chocan = (a: Caja, b: Caja, m = 0) => a[0] < b[2] + m && a[2] + m > b[0] && a[1] < b[3] + m && a[3] + m > b[1];
@@ -145,17 +150,25 @@ export const segmentoCruza = (a: readonly [number, number], b: readonly [number,
 };
 
 export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number, alto: number, zona: Caja,
-  obstaculos: readonly Caja[], u: number, opc: {preferido?: [number, number]; libre?: (c: Caja) => boolean} = {}): Guia | null => {
+  obstaculos: readonly Caja[], u: number,
+  opc: {preferido?: [number, number]; largo?: number; desdeBase?: boolean; hx?: number; solo?: boolean; libre?: (c: Caja) => boolean} = {}): Guia | null => {
   const cx = (zona[0] + zona[2]) / 2;
   const ladosX = punto[0] <= cx ? [1, -1] : [-1, 1];
   // Cuadrantes en orden: el del fotograma anterior primero (el rótulo no salta de lado mientras la cámara se mueve).
-  const cuadrantes: [number, number][] = [-1, 1].flatMap((ly) => ladosX.map((lx) => [lx, ly] as [number, number]));
+  // `solo`: únicamente el preferido (22-12, reel de ataque 9:16 t13 → t14: «Arrow 3» saltaba de arriba a la derecha a abajo a
+  // la izquierda, 573 px, porque con el preferido sin sitio a 70 px probaba los otros cuadrantes antes que el preferido a 110).
+  const cuadrantes: [number, number][] = [-1, 1].flatMap((ly) => ladosX.map((lx) => [lx, ly] as [number, number]))
+    .filter((q) => !opc.solo || !opc.preferido || (q[0] === opc.preferido[0] && q[1] === opc.preferido[1]));
   if (opc.preferido) cuadrantes.sort((a, b) => Number(b[0] === opc.preferido![0] && b[1] === opc.preferido![1]) - Number(a[0] === opc.preferido![0] && a[1] === opc.preferido![1]));
   const margen = 10 * u;
   const dentro = (q: readonly [number, number], o: Caja) => q[0] > o[0] && q[0] < o[2] && q[1] > o[1] && q[1] < o[3];
+  // Largos de la diagonal: con el anterior primero, el rótulo tampoco se desliza por ella de un fotograma a otro.
+  const LARGOS = [70, 110, 160, 220, 320, 450, 600];
+  const largos = opc.largo != null && LARGOS.includes(opc.largo) ? [opc.largo, ...LARGOS.filter((l) => l !== opc.largo)] : LARGOS;
   // Primero la diagonal desde el borde de la caja del objeto; si no cabe (9:16 estrecho, Necoclí: el cohete arriba y la
   // telemetría abajo), desde el propio punto hacia un lado y arriba, por el hueco junto a la base del objeto.
-  for (const desdeBase of [false, true]) for (const largo of [70, 110, 160, 220, 320, 450, 600]) {
+  // Con `hx`, primero con la horizontal hacia el mismo lado en todos los largos (darle la vuelta mueve el texto su ancho).
+  for (const mismoHx of opc.hx ? [true, false] : [false]) for (const desdeBase of opc.desdeBase ? [true, false] : [false, true]) for (const largo of largos) {
     for (const [lx, ly] of cuadrantes) {
       if (desdeBase && ly > 0) continue;
       // La diagonal sale del borde de la caja del objeto en ese cuadrante (no del centro: así no lo cruza entero).
@@ -165,6 +178,7 @@ export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number
       const codo: [number, number] = [bx + lx * d * 0.7, by + ly * d * 0.7];
       // La horizontal sigue hacia fuera; si el texto no cabe (9:16 estrecho), vuelve por encima/debajo del objeto.
       for (const hx of [lx, -lx]) {
+        if (mismoHx && hx !== opc.hx) continue;
         const fin: [number, number] = [codo[0] + hx * ancho, codo[1]];
         const x0 = Math.min(codo[0], fin[0]);
         // Texto encima de la horizontal (sobre la línea, como el referente).
@@ -176,7 +190,7 @@ export const colocarGuia = (punto: [number, number], objeto: Caja, ancho: number
         // plataforma atravesaba la telemetría de la nave).
         if (obstaculos.some((o) => !dentro(punto, o) && (segmentoCruza(punto, codo, o) || segmentoCruza(codo, fin, o)))) continue;
         if (opc.libre && !opc.libre(caja)) continue;
-        return {caja, punto, codo, fin, lado: [lx, ly]};
+        return {caja, punto, codo, fin, lado: [lx, ly], largo, desdeBase, hx};
       }
     }
   }

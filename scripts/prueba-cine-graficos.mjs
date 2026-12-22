@@ -91,6 +91,31 @@ for (const [i, c] of casosGuia.entries()) {
 }
 ok(colocarGuia([50, 50], [0, 0, 1000, 1000], 300, 40, [0, 0, 1000, 1000], [], 1) === null, 'guía sin sitio → null (no tapa el objeto)');
 
+// 3b. Un rótulo con guía no salta de cuadrante mientras quepa en el suyo (22-12, reel de ataque 9:16 t13 → t14: «Arrow 3»
+//     pasó de arriba a la derecha a abajo a la izquierda, 573 px, porque con su cuadrante ocupado a 70 px se probaban los
+//     otros cuadrantes antes que el suyo a 110). Malo conocido: la búsqueda de antes (preferido solo dentro de cada largo).
+{
+  const zona = [120, 470, 960, 1050], p = [540, 760], u = 1;
+  const objeto = [p[0] - 70, p[1] - 126, p[0] + 70, p[1] + 25];
+  const g0 = colocarGuia(p, objeto, 180, 50, zona, [], u);
+  ok(g0, 'guía 3b: sin sitio la primera vez');
+  if (g0) {
+    // Algo ocupa justo donde estaba (un rótulo del mapa, otra guía): a 70 px ya no cabe, a 110 sí.
+    const obst = [[g0.caja[0] + 40, g0.caja[3] - 6, g0.caja[2], g0.caja[3] + 4]];
+    const ant = {preferido: g0.lado, largo: g0.largo, desdeBase: g0.desdeBase, hx: g0.hx};
+    const g1 = colocarGuia(p, objeto, 180, 50, zona, obst, u, {...ant, solo: true});
+    ok(g1 && g1.lado[0] === g0.lado[0] && g1.lado[1] === g0.lado[1] && g1.hx === g0.hx, `guía 3b: cambia de cuadrante o de lado teniendo sitio en el suyo (${g0.lado}/${g0.hx} → ${g1?.lado}/${g1?.hx})`);
+    const malo = colocarGuia(p, objeto, 180, 50, zona, obst, u, {preferido: g0.lado});
+    const c = (g) => [(g.caja[0] + g.caja[2]) / 2, (g.caja[1] + g.caja[3]) / 2];
+    const salto = (g) => Math.hypot(...c(g).map((v, i) => v - c(g0)[i]));
+    ok(malo && salto(malo) > 50, `guía 3b: el malo conocido (búsqueda de antes) ya no salta > 50 px (${malo && salto(malo).toFixed(0)}): la prueba no mide nada`);
+    if (g1) ok(salto(g1) <= 50, `guía 3b: el rótulo salta ${salto(g1).toFixed(0)} px (> 50, TEXTO-SALTO del juez)`);
+    // Y sin el obstáculo vuelve a su sitio exacto (el largo anterior va primero).
+    const g2 = colocarGuia(p, objeto, 180, 50, zona, [], u, {...ant, solo: true});
+    ok(g2 && salto(g2) < 1e-6, 'guía 3b: sin obstáculo no vuelve a su sitio');
+  }
+}
+
 // 4. Ritmo.
 const r1 = medirRitmo([{t0: 0, dur: 4}, {t0: 4, dur: 12}, {t0: 16, dur: 3}], [1, 5]);
 ok(r1.avisos.some((a) => /16 s|sin evento/.test(a.es) && /no event/.test(a.en)), 'plano de 12 s con hueco de 11 s sin aviso');

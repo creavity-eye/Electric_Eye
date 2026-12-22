@@ -32,7 +32,7 @@ import {opcionesDeEstilo, type Proyecto} from './proyecto';
 import {asegurarCaptura} from './captura-siempre';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
 import {fijarPresupuestoTrozos} from './trozos';
-import {placasPisanTexto} from './reel';
+import {pasosIntermedios, placasPisanTexto} from './reel';
 
 export type Progreso = (hecho: number, total: number, fase: string) => void;
 
@@ -906,7 +906,8 @@ export const capturarPNG = async (p: Proyecto, t: number, anchoCss: number, vist
 /**
  * Varios fotogramas sueltos con un solo mapa (revisión: scripts/juez-reel.mjs). Por cada segundo, la imagen (JPEG, o
  * nada con conImagen = false) y las cajas de texto pintadas (window.eeTextosReel). Mucho más rápido que un capturarPNG
- * por fotograma, que monta y desmonta el mapa cada vez.
+ * por fotograma, que monta y desmonta el mapa cada vez. Entre dos tiempos separados más de PASO_CONTINUO dibuja sin
+ * guardar los intermedios (pasosIntermedios), como corre el vídeo.
  */
 export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: number, conImagen = true,
   cajas: () => unknown = () => null): Promise<{t: number; url: string | null; cajas: unknown}[]> => {
@@ -914,8 +915,14 @@ export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: n
   const res: {t: number; url: string | null; cajas: unknown}[] = [];
   try {
     await r.iniciar();
-    await r.fotograma(tiempos[0] ?? 0); // calentamiento
+    // Calentamiento: el segundo de antes, como cada pieza del render (src/exportar.ts pieza, `calentar`). El crítico pide los
+    // fotogramas en tandas de 12 (scripts/qa/critico-video.mjs): calentando en el mismo instante, cada tanda empezaba con
+    // un salto de 1 s y la leyenda viva se rehacía (reel de ataque 9:16 t12, «Israel» bajaba 64 px solo en el crítico).
+    let antes = Math.max(0, (tiempos[0] ?? 0) - 1);
+    await r.fotograma(antes);
     for (const t of tiempos) {
+      for (const ti of pasosIntermedios(antes, t)) await r.fotograma(ti);
+      antes = t;
       await r.fotograma(t);
       // Pruebas (scripts/prueba-video-idiomas.mjs): mirar el mapa de cada fotograma (los rótulos que pinta MapLibre).
       (window as unknown as {eeMapaFotograma?: (m: unknown, t: number) => void}).eeMapaFotograma?.(r.mapa, t);
@@ -1170,14 +1177,14 @@ const controlCalidad = (p: Proyecto, cortes: number[]) => {
  * de cada segundo entero (el que saca `ffmpeg -vf fps=1`) con las mismas funciones que el crítico (src/reel.ts, px de un
  * cuadro de 1080 de ancho) y el servidor las deja en informe.json → `cajas` (execution/juez_entrega.py --cajas).
  */
-export type CajasSegundo = {t: number; cajas: {caja: number[]; texto: string; tipo?: string}[]; sujetos: {caja: number[]; texto: string}[]};
+export type CajasSegundo = {t: number; cajas: {caja: number[]; texto: string; tipo?: string}[]; sujetos: {caja: number[]; texto: string; traza?: number[][]}[]};
 export const cajasDelFotograma = (t: number): CajasSegundo => {
-  const g = globalThis as unknown as {eeTextosReel?: () => {caja?: number[]; texto?: string; tipo?: string}[]; eeSujetosReel?: () => {caja?: number[]; texto?: string}[]};
+  const g = globalThis as unknown as {eeTextosReel?: () => {caja?: number[]; texto?: string; tipo?: string}[]; eeSujetosReel?: () => {caja?: number[]; texto?: string; traza?: number[][]}[]};
   const textos = (g.eeTextosReel?.() ?? []).filter((c) => c?.caja && String(c.texto ?? '').trim());
   const sujetos = (g.eeSujetosReel?.() ?? []).filter((c) => c?.caja);
   return {t: +t.toFixed(3),
     cajas: textos.map((c) => ({caja: c.caja!, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})})),
-    sujetos: sujetos.map((c) => ({caja: c.caja!, texto: String(c.texto ?? '').slice(0, 40)}))};
+    sujetos: sujetos.map((c) => ({caja: c.caja!, texto: String(c.texto ?? '').slice(0, 40), ...(c.traza?.length ? {traza: c.traza} : {})}))};
 };
 
 const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, hastaF: number, fuente: {add: (t: number, d: number) => Promise<void>},

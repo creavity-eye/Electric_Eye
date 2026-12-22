@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fraccionACentro, sitioPlaca} from '../src/placa-mision.ts';
-import {anotarPlaca, anotarSujeto, cerrarOverlay, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, zonasFotograma} from '../src/reel.ts';
+import {anotarPlaca, anotarSujeto, avanzarLeyenda, cerrarOverlay, PASO_CONTINUO, pasosIntermedios, SALTO_LEYENDA, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, yRanuraLeyenda, zonasFotograma} from '../src/reel.ts';
 import {planMision} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -129,6 +129,70 @@ for (const f of ['16x9', '9x16']) {
   const cierre = p.elementos.find((e) => e.id === 'cg-cierre');
   ok(cierre.desde >= contacto, `${f}: «${cierre.texto}» entra a ${cierre.desde} s, antes del contacto (${contacto.toFixed(1)} s)`);
   ok(p.duracion - contacto >= 3, `${f}: el vídeo acaba ${(p.duracion - contacto).toFixed(1)} s después del contacto (< 3 s de cierre)`);
+}
+
+// 2e) Sujetos con trazo (22-12, misiles del reel de ataque): la traza sale en eeSujetosReel en px de 1080, como la caja.
+{
+  const W = 1080, H = 1920;
+  zonasFotograma.length = 0;
+  textosFotograma.length = 0;
+  const m = {};
+  anotarSujeto(m, 'misil · Fateh', [0.4, 0.4, 0.44, 0.42], 8, [[0.1, 0.9], [0.3, 0.5], [0.42, 0.41]]);
+  cerrarOverlay(8, W, H);
+  const s = globalThis.eeSujetosReel();
+  ok(s.length === 1 && s[0].traza?.length === 3, `la traza del misil no sale en los sujetos (${JSON.stringify(s)})`);
+  ok(s[0] && Math.abs(s[0].traza[1][0] - 0.3 * 1080) < 0.2 && Math.abs(s[0].traza[1][1] - 0.5 * 1920) < 0.2, `traza fuera de px de 1080 (${s[0]?.traza})`);
+  anotarSujeto(m, '', null, 8);
+}
+
+// 2f) Leyenda viva (22-12, juez de entrega del reel de ataque 9:16 t11 → t12): al salir una pastilla, las demás se
+//     quedan en su hueco («Israel» bajaba 64 px al irse «Irán»). Malo conocido: la pila recolocada por orden.
+{
+  const iran = {texto: 'Irán', color: '#E29D64', op: 1, relevante: true, area: 1};
+  const israel = {texto: 'Israel', color: '#7FA7C9', op: 1, relevante: true, area: 1};
+  const huecos = [];
+  for (let t = 5; t <= 14; t += 1 / 30) {
+    const cand = t < 11 ? [iran, israel] : [israel];
+    const items = avanzarLeyenda(t, cand, []);
+    const it = items.find((x) => x.texto === 'Israel');
+    if (it && t > 6) huecos.push({t, y: yRanuraLeyenda(it.ranura, 1), pila: items.filter((x) => x.texto !== 'Israel' && x.orden < it.orden && x.tOut == null).length});
+  }
+  const ys = new Set(huecos.map((h) => h.y));
+  ok(huecos.length > 100 && ys.size === 1, `«Israel» cambia de hueco al salir «Irán» (${[...ys]})`);
+  // Con la pila recolocada (y por el número de pastillas vivas debajo), «Israel» bajaría un hueco: el malo conocido.
+  const pila = new Set(huecos.map((h) => yRanuraLeyenda(h.pila, 1)));
+  ok(pila.size === 2 && Math.max(...pila) - Math.min(...pila) === 64, `el malo conocido (pila recolocada) no salta 64 px (${[...pila]})`);
+}
+
+// 2g) El crítico (src/exportar.ts capturarVarios) dibuja a 1 fps: con los pasos intermedios la leyenda corre como en el
+//     vídeo; sin ellos (malo conocido, lo que veía el juez el 22-12) la pila se rehace cada segundo y «Israel» salta.
+{
+  ok(PASO_CONTINUO < SALTO_LEYENDA, `PASO_CONTINUO ${PASO_CONTINUO} no es menor que el salto de la leyenda ${SALTO_LEYENDA}`);
+  const pi = pasosIntermedios(3, 4);
+  ok(pi.length >= 1 && [3, ...pi, 4].every((v, i, a) => i === 0 || v - a[i - 1] <= PASO_CONTINUO + 1e-9), `pasos intermedios de 3 a 4: ${pi}`);
+  ok(!pasosIntermedios(3, 3.4).length && !pasosIntermedios(4, 3).length, 'pasos intermedios donde no hacen falta');
+  const iran = {texto: 'Irán', color: '#E29D64', op: 1, relevante: true, area: 1};
+  const israel = {texto: 'Israel', color: '#7FA7C9', op: 1, relevante: true, area: 1};
+  const muestrear = (intermedios) => {
+    avanzarLeyenda(-5, [], []); // salto: leyenda vacía
+    const ys = [];
+    let antes = 0;
+    for (let t = 0; t <= 14; t++) {
+      if (intermedios) for (const ti of pasosIntermedios(antes, t)) avanzarLeyenda(ti, ti < 11 ? (ti >= 5 ? [iran, israel] : [iran]) : [israel], []);
+      antes = t;
+      const it = avanzarLeyenda(t, t < 11 ? (t >= 5 ? [iran, israel] : [iran]) : [israel], []).find((x) => x.texto === 'Israel');
+      if (it && t >= 7) ys.push(yRanuraLeyenda(it.ranura, 1));
+    }
+    return new Set(ys);
+  };
+  ok(muestrear(true).size === 1, `a 1 fps con pasos intermedios «Israel» cambia de hueco (${[...muestrear(true)]})`);
+  ok(muestrear(false).size === 2, 'a 1 fps sin pasos intermedios la leyenda ya no se rehace: el malo conocido no mide nada');
+  // El crítico pide los fotogramas en tandas de 12, cada una con su capturarVarios: calienta el segundo de antes y dibuja
+  // los intermedios (si calentase en el mismo instante, cada tanda empezaría con un salto de 1 s).
+  const exp = readFileSync(join(RAIZ, 'src/exportar.ts'), 'utf8');
+  const cv = exp.slice(exp.indexOf('export const capturarVarios'), exp.indexOf('export const capturarHoja'));
+  ok(/let antes = Math\.max\(0, \(tiempos\[0\] \?\? 0\) - 1\);\s*await r\.fotograma\(antes\);/.test(cv) && /pasosIntermedios\(antes, t\)/.test(cv),
+    'capturarVarios no calienta el segundo de antes con pasos intermedios');
 }
 
 console.log(fallos ? `prueba-placas-texto: ${fallos} fallo(s) de ${n}` : `Placas de telemetría sin pisar textos: ${n} comprobaciones, todo bien`);

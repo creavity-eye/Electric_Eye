@@ -11,7 +11,7 @@
 //   node scripts/qa/juez-entrega.mjs [<proyecto.json>] --mp4=ruta.mp4      (fotogramas del MP4; el proyecto da tamaño/fps/duración)
 // Salida: <salida>/ficha.md (tablas + «APROBADO / RECHAZADO: motivos») y <salida>/hoja.jpg. Sale con 1 si RECHAZADO.
 import {spawnSync} from 'node:child_process';
-import {existsSync, mkdirSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -32,6 +32,11 @@ let carpeta = op('carpeta', '');
 if (proyecto && !carpeta && !mp4) {
   carpeta = join(SAL, 'fotogramas');
   const extra = ['puerto', 'dist', 'fps', 'escala', 'desde', 'hasta'].filter((k) => op(k, null) != null).map((k) => `--${k}=${op(k)}`);
+  // Una carta se juzga a la resolución de entrega (22-12): su sujeto es un trazo de 1,8 px que reducido a 0,35 se funde
+  // con el fondo (execution/critico_video.py, TRAZO_ANCHO_MIN). Los estilos de foto siguen a 0,35, como siempre.
+  const estilo = (() => { try { return JSON.parse(readFileSync(resolve(proyecto), 'utf8')).estilo; } catch { return null; } })();
+  const CARTA = !['hiperreal', 'satelite', 'tierra', 'luces', 'noche', 'noche-dramatica', undefined, null].includes(estilo);
+  if (CARTA && op('escala', null) == null) extra.push('--escala=1');
   console.log(`Juez: renderizo ${proyecto} con el crítico de vídeo (${extra.join(' ') || 'valores por defecto'})…`);
   // El crítico sale con 1 si tiene hallazgos altos: no es un error aquí, el juez los recoge de su informe.
   spawnSync('node', [join(RAIZ, 'scripts/qa/critico-video.mjs'), proyecto, `--salida=${carpeta}`, ...extra], {stdio: 'inherit', cwd: RAIZ});

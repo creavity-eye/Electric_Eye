@@ -1954,8 +1954,8 @@ const pintarTituloPaso = (ctx: CanvasRenderingContext2D, w: number, h: number, e
   if (op > 0.3) anotarTexto({tipo: 'titulo', texto: `${cabeza} · ${sub}`, caja, px: fC / k}, w);
 };
 
-/** Último cuadrante de cada rótulo con guía (no salta de lado al moverse la cámara). */
-const ladoGuia = new Map<string, [number, number]>();
+/** Último cuadrante (y largo de la diagonal) de cada rótulo con guía (no salta de lado al moverse la cámara). */
+const ladoGuia = new Map<string, {lado: [number, number]; largo?: number; desdeBase?: boolean; hx?: number; desvio?: [number, number]}>();
 /** Rótulos con guía del último fotograma (pruebas: scripts/prueba-cine-graficos.mjs). */
 export const guiasFotograma: (Guia & {id: string; texto: string; objeto: Caja; vehiculos: Caja[]; evitar?: Caja[]})[] = [];
 
@@ -2028,11 +2028,27 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
     // Primero un sitio sin rótulos del mapa debajo; si no hay, basta con no tapar el objeto ni otro texto del overlay.
     // Si en una línea no cabe (9:16 estrecho: Necoclí, el cohete en medio y la telemetría debajo), en dos líneas
     // equilibradas, más estrecho, junto al objeto.
+    // Un rótulo que ya está en pantalla se queda en su cuadrante mientras quepa en él (aunque ahora pise un rótulo del
+    // mapa: lleva su halo oscuro); solo si no cabe, cambia de lado (22-12, «Arrow 3» saltaba 573 px en 9:16 t13 → t14).
     const buscar = (ls: string[]) => {
       const an = Math.max(...ls.map((x) => ctx.measureText(x).width)) + 8 * u, al = tam * 1.15 * ls.length;
-      return colocarGuia(f, objeto, an, al, zona, obst, u, {preferido: ladoGuia.get(e.id),
-        libre: opts.rotulosEn ? (c) => !opts.rotulosEn!(c[0] / w, c[1] / h, c[2] / w, c[3] / h) : undefined})
-        ?? colocarGuia(f, objeto, an, al, zona, obst, u, {preferido: ladoGuia.get(e.id)});
+      const ant = ladoGuia.get(e.id);
+      const libre = opts.rotulosEn ? (c: Caja) => !opts.rotulosEn!(c[0] / w, c[1] / h, c[2] / w, c[3] / h) : undefined;
+      const base = {preferido: ant?.lado, largo: ant?.largo, desdeBase: ant?.desdeBase, hx: ant?.hx};
+      const quieto = ant ? colocarGuia(f, objeto, an, al, zona, obst, u, {...base, solo: true, libre})
+        ?? colocarGuia(f, objeto, an, al, zona, obst, u, {...base, solo: true}) : null;
+      if (quieto) return quieto;
+      // Si tiene que cambiar de cuadrante, al que menos lo mueve respecto a su punto (no al primero de la lista).
+      if (ant?.desvio) {
+        const cands = ([[1, -1], [-1, -1], [1, 1], [-1, 1]] as [number, number][])
+          .map((q) => colocarGuia(f, objeto, an, al, zona, obst, u, {preferido: q, solo: true, libre})
+            ?? colocarGuia(f, objeto, an, al, zona, obst, u, {preferido: q, solo: true}))
+          .filter((x): x is NonNullable<typeof x> => Boolean(x));
+        const salto = (g: NonNullable<ReturnType<typeof colocarGuia>>) => Math.hypot((g.caja[0] + g.caja[2]) / 2 - f[0] - ant.desvio![0], (g.caja[1] + g.caja[3]) / 2 - f[1] - ant.desvio![1]);
+        if (cands.length) return cands.sort((a, b) => salto(a) - salto(b))[0];
+      }
+      return colocarGuia(f, objeto, an, al, zona, obst, u, {...base, libre})
+        ?? colocarGuia(f, objeto, an, al, zona, obst, u, base);
     };
     let lineas = [texto];
     let g = buscar(lineas);
@@ -2047,7 +2063,8 @@ const pintarGuias = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Pro
       g = buscar(lineas);
     }
     if (!g) { ctx.restore(); continue; }
-    ladoGuia.set(e.id, g.lado);
+    ladoGuia.set(e.id, {lado: g.lado, largo: g.largo, desdeBase: g.desdeBase, hx: g.hx,
+      desvio: [(g.caja[0] + g.caja[2]) / 2 - f[0], (g.caja[1] + g.caja[3]) / 2 - f[1]]});
     // Lo que esquivó (telemetría, leyenda, botones, otros textos): la prueba comprueba que no lo pisa.
     const evitar = obst.map((c) => [...c] as Caja);
     obst.push(g.caja);
