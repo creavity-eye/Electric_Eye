@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fraccionACentro, sitioPlaca} from '../src/placa-mision.ts';
-import {anotarPlaca, anotarSujeto, avanzarLeyenda, cerrarOverlay, PASO_CONTINUO, pasosIntermedios, SALTO_LEYENDA, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, yRanuraLeyenda, zonasFotograma} from '../src/reel.ts';
+import {anotarPlaca, anotarSujeto, avanzarLeyenda, cerrarOverlay, HUECO_CONTINUO, PASO_CONTINUO, pasosIntermedios, SALTO_LEYENDA, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, yRanuraLeyenda, zonasFotograma} from '../src/reel.ts';
 import {planMision} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -171,6 +171,16 @@ for (const f of ['16x9', '9x16']) {
   const pi = pasosIntermedios(3, 4);
   ok(pi.length >= 1 && [3, ...pi, 4].every((v, i, a) => i === 0 || v - a[i - 1] <= PASO_CONTINUO + 1e-9), `pasos intermedios de 3 a 4: ${pi}`);
   ok(!pasosIntermedios(3, 3.4).length && !pasosIntermedios(4, 3).length, 'pasos intermedios donde no hacen falta');
+  ok(!pasosIntermedios(4, 32).length && HUECO_CONTINUO < 2, 'fotogramas sueltos de una prueba (t 4 → 32) se rellenan con intermedios');
+  // Otro vídeo empieza con la leyenda vacía aunque su primer instante caiga a < 0,6 s del último dibujado; el mismo vídeo
+  // (las tandas del crítico, cada una con su Renderizador) la conserva.
+  avanzarLeyenda(8.2, [{texto: 'Irán', color: '#E29D64', op: 1, relevante: true, area: 1}], [], 'plantilla-ataque|1080x1920|es');
+  ok(avanzarLeyenda(8.5, [], [], 'plantilla-ataque|1080x1920|es').length === 1, 'el mismo vídeo pierde su leyenda viva');
+  ok(!avanzarLeyenda(8.6, [], [], 'sitio-cairo|1080x1920|en').length, 'la leyenda viva de un vídeo pasa al siguiente');
+  ok(/avanzarLeyenda\(t, cand, cortesDe\(p\.camara\), `\$\{p\.id\}/.test(readFileSync(join(RAIZ, 'src/overlay.ts'), 'utf8')), 'el overlay no da la clave del vídeo a la leyenda');
+  const pv = pasosIntermedios(3, 4, PASO_CONTINUO, 1 / 30);
+  ok(Math.abs(pv.at(-1) - (4 - 1 / 30)) < 1e-5 && [3, ...pv].every((v, i, a) => i === 0 || v - a[i - 1] <= PASO_CONTINUO + 1e-9),
+    `con el fotograma previo, el último intermedio es t − 1/fps (${pv})`);
   const iran = {texto: 'Irán', color: '#E29D64', op: 1, relevante: true, area: 1};
   const israel = {texto: 'Israel', color: '#7FA7C9', op: 1, relevante: true, area: 1};
   const muestrear = (intermedios) => {
@@ -191,7 +201,7 @@ for (const f of ['16x9', '9x16']) {
   // los intermedios (si calentase en el mismo instante, cada tanda empezaría con un salto de 1 s).
   const exp = readFileSync(join(RAIZ, 'src/exportar.ts'), 'utf8');
   const cv = exp.slice(exp.indexOf('export const capturarVarios'), exp.indexOf('export const capturarHoja'));
-  ok(/let antes = Math\.max\(0, \(tiempos\[0\] \?\? 0\) - 1\);\s*await r\.fotograma\(antes\);/.test(cv) && /pasosIntermedios\(antes, t\)/.test(cv),
+  ok(/let antes = Math\.max\(0, \(tiempos\[0\] \?\? 0\) - 1\);\s*await r\.fotograma\(antes\);/.test(cv) && /pasosIntermedios\(antes, t, undefined, 1 \/ Math\.max\(1, p\.fps\)\)/.test(cv),
     'capturarVarios no calienta el segundo de antes con pasos intermedios');
 }
 

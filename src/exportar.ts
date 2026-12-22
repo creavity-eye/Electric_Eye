@@ -921,7 +921,7 @@ export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: n
     let antes = Math.max(0, (tiempos[0] ?? 0) - 1);
     await r.fotograma(antes);
     for (const t of tiempos) {
-      for (const ti of pasosIntermedios(antes, t)) await r.fotograma(ti);
+      for (const ti of pasosIntermedios(antes, t, undefined, 1 / Math.max(1, p.fps))) await r.fotograma(ti);
       antes = t;
       await r.fotograma(t);
       // Pruebas (scripts/prueba-video-idiomas.mjs): mirar el mapa de cada fotograma (los rótulos que pinta MapLibre).

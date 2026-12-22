@@ -1284,7 +1284,7 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       if (!cand.some((x) => x.texto === f.texto)) cand.push({texto: f.texto, color: f.color, op, area: 1, relevante: op > 0.5,
         tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
     }
-    const items = avanzarLeyenda(t, cand, cortesDe(p.camara));
+    const items = avanzarLeyenda(t, cand, cortesDe(p.camara), `${p.id}|${w}x${h}|${p.opciones.idioma ?? ''}`);
     // En vertical el gráfico de barras ocupa el mismo hueco que la leyenda (abajo a la izquierda): mientras se ve, la
     // leyenda se aparta (caso real, 19-10: «Patriotas» y «PPE» sobre las barras de escaños de las elecciones europeas).
     const graficoEnPantalla = p.elementos.some((e) => !e.oculto && e.tipo === 'grafico' &&

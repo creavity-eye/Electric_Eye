@@ -113,8 +113,11 @@ const anclasTexto = new Map<string, {caja: Caja; t: number; w: number; h: number
  * crítico daba «TODO BIEN»): el vehículo y la torre, no la mesa, la losa, el vapor ni las nubes, que ocupan medio cuadro y
  * se pueden tapar sin perder la lectura.
  */
+// Los misiles (src/capa-ataques.ts) no apartan los títulos: cruzan el cuadro en menos de un segundo y el título se ancla
+// a su plano; esquivando la cabeza del misil al entrar, «PASO 2» del reel de ataque 9:16 subía a y 268, fuera de la caja de
+// la rejilla (scripts/prueba-cine-graficos.mjs). Que un texto no tape el trazo lo juzga el crítico (TEXTO sobre sujetos).
 export const sujetosQueNoSeTapan = (t: number, w: number, h: number): Caja[] => sujetosEn(t)
-  .filter((s) => !/nube|vapor|mesa|losa|penacho/i.test(s.nombre))
+  .filter((s) => !/nube|vapor|mesa|losa|penacho|^misil|^interceptor/i.test(s.nombre))
   .map((s) => [s.caja[0] * w, s.caja[1] * h, s.caja[2] * w, s.caja[3] * h] as Caja);
 
 export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number,
@@ -217,7 +220,7 @@ export const LEYENDA_VIVA = {
 export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number};
 /** `ranura`: hueco de la pila (0 = el de abajo) donde entró y en el que se queda hasta salir. */
 type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number};
-const viva = {t: -1, items: new Map<string, Viva>(), n: 0};
+const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: ''};
 
 /**
  * Estado de la leyenda viva en el segundo t. El render va fotograma a fotograma: el estado avanza con t y se recalcula
@@ -226,9 +229,15 @@ const viva = {t: -1, items: new Map<string, Viva>(), n: 0};
  */
 /** Un paso de tiempo mayor que este (s) es saltar en la línea de tiempo: la leyenda viva se rehace desde cero. */
 export const SALTO_LEYENDA = 0.6;
-export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[]) => {
+/**
+ * `clave`: de qué vídeo es (id, formato e idioma). La leyenda viva es estado del módulo: sin ella, un proyecto heredaba las
+ * pastillas del anterior si su primer instante caía a < 0,6 s del último dibujado (cazador rápido, 22-12: «Irán» de
+ * plantilla-ataque-9x16 en sitio-cairo-9x16-en). Un Renderizador nuevo del MISMO vídeo (las tandas del crítico) la conserva.
+ */
+export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[], clave = '') => {
   const V = LEYENDA_VIVA;
-  const salto = t < viva.t - 1e-4 || t - viva.t > SALTO_LEYENDA;
+  const salto = t < viva.t - 1e-4 || t - viva.t > SALTO_LEYENDA || clave !== viva.clave;
+  viva.clave = clave;
   if (salto) { viva.items.clear(); viva.n = 0; }
   viva.t = t;
   const corte = cortes.find((c) => c > t + 1e-6) ?? Infinity;
@@ -271,12 +280,26 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
  * la pila de la leyenda se rehacía cada segundo y «Israel» bajaba 64 px aunque en el vídeo se quede en su hueco).
  */
 export const PASO_CONTINUO = 0.5;
+/**
+ * Hueco máximo (s) que capturarVarios rellena con intermedios: el muestreo del crítico (1 fps) y sus tandas. Más allá son
+ * fotogramas sueltos de una prueba (t 0, 4 y 32) y se dibujan como siempre, saltando: rellenar 28 s serían 56 fotogramas.
+ */
+export const HUECO_CONTINUO = 1.5;
 
-/** Instantes intermedios que se dibujan (sin guardar) entre `antes` y `t` para que el paso no pase de PASO_CONTINUO. */
-export const pasosIntermedios = (antes: number, t: number, paso = PASO_CONTINUO): number[] => {
-  if (!(t > antes)) return [];
-  const n = Math.ceil((t - antes) / paso - 1e-9);
-  return Array.from({length: Math.max(0, n - 1)}, (_, i) => +(antes + ((i + 1) * (t - antes)) / n).toFixed(6));
+/**
+ * Instantes intermedios que se dibujan (sin guardar) entre `antes` y `t` para que el paso no pase de PASO_CONTINUO. Con
+ * `previo` (1/fps del vídeo) el último es el fotograma de justo antes de `t`, como en el vídeo: lo que una capa decide con
+ * el fotograma anterior (los rótulos del mapa que se apartan de las tarjetas y títulos, src/capas.ts) usa así un cuadro
+ * casi igual al de `t` (con el intermedio a mitad de camino, una tarjeta que entraba en esos 0,5 s tapaba nombres del mapa:
+ * prueba-video-idiomas, «SUECIA bajo la tarjeta»).
+ */
+export const pasosIntermedios = (antes: number, t: number, paso = PASO_CONTINUO, previo = 0): number[] => {
+  if (!(t > antes) || t - antes > HUECO_CONTINUO + 1e-6) return [];
+  const fin = previo > 0 && t - previo > antes + 1e-6 ? t - previo : t;
+  const n = Math.ceil((fin - antes) / paso - 1e-9);
+  const out = Array.from({length: Math.max(0, n - 1)}, (_, i) => +(antes + ((i + 1) * (fin - antes)) / n).toFixed(6));
+  if (fin < t) out.push(+fin.toFixed(6));
+  return out;
 };
 
 /** Fondo (y, px del cuadro) de la pastilla de la leyenda viva en su hueco: solo depende del hueco, nunca de las demás. */
