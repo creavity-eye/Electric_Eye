@@ -76,7 +76,8 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
 - **D (noche, solo cuando el usuario lo pide):** todas las tareas en paralelo, despertador horario y reanudación
   automática tras agotarse los créditos. Ver la skill.
 
-## Despertador activo: `trig_012SrMLUMZFVXZd2djpk4YnT` (cada hora, desde el 23-12 12:14 UTC)
+## Despertador activo
+`trig_012SrMLUMZFVXZd2djpk4YnT` (cada hora, desde el 23-12 12:14 UTC; fase 2 · Three.js).
 Modo día y noche (20-10): despertador cada hora. Tope 80 % semanal y 1 agente hasta el sábado 24-10 08:00 Bogotá; ese día se quema lo que quede. Plan: docs/noche/plan-semana.md.
 ## Noche 26→27-10 · Fase 1 (plan: docs/noche/plan-noche-2026-10-27.md)
 Despertador activo: ninguno (el de la fusión 29, trig_01S1sWHatbboJUE2p1MUmP77, borrado el 30-11 al subir e81647803)
