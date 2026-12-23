@@ -137,8 +137,11 @@ export const iluminarNube = (P: BocanadaLuz[], op: OpcionesLuzNube, salida: LuzB
         // Respecto a la misma bocanada sola al sol (su propia densidad también la sombrea en la rejilla: τ ≈ 0,6·a).
         const v0 = Math.exp(-transSol * 0.6 * Math.min(1, b.a) * ext);
         const c0 = 0.25 + 0.75 * v0;
-        b.c.setRGB(ar * Math.min(1, rr / (colSol.r * v0 + colCielo.r * c0)), ag * Math.min(1, gg / (colSol.g * v0 + colCielo.g * c0)),
-          ab * Math.min(1, bb / (colSol.b * v0 + colCielo.b * c0)));
+        // Ese sombreador ya pone su cara en sombra (luz del cielo incluida): la sombra de la nube no baja de 0,6 (si no,
+        // la nube de un Falcon 9 salía pizarra azul oscura frente al gris medio de las fotos de sus despegues).
+        const rel = (x: number, y: number) => 0.6 + 0.4 * Math.min(1, x / y);
+        b.c.setRGB(ar * rel(rr, colSol.r * v0 + colCielo.r * c0), ag * rel(gg, colSol.g * v0 + colCielo.g * c0),
+          ab * rel(bb, colSol.b * v0 + colCielo.b * c0));
       }
       else b.c.setRGB(ar * rr, ag * gg, ab * bb);
     }
