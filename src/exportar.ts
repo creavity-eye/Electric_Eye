@@ -1043,6 +1043,9 @@ export const planesObturador = async (p: Proyecto, tiempos: number[], anchoCss: 
       previo = t;
       await r.fotograma(t);
       const plan = r.planMovimiento(t);
+      // Los textos del instante (cajas en px del lienzo): el relleno del acumulador no los toca.
+      const textos = ((globalThis as unknown as {eeTextosReel?: () => {caja?: number[]}[]}).eeTextosReel?.() ?? [])
+        .filter((c) => c?.caja?.length === 4).map((c) => c.caja as [number, number, number, number]);
       res.push({t, px: plan.px, n: plan.n, partes: plan.partes.map((q) => ({nombre: q.nombre, px: Math.round(q.px * 100) / 100}))});
     }
     return res;
@@ -1344,6 +1347,9 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
       // dibujarlo), no del fotograma anterior. Si hay movimiento, las demás muestras y la media en coma flotante.
       await r.fotograma(t);
       const plan = r.planMovimiento(t);
+      // Los textos del instante (cajas en px del lienzo): el relleno del acumulador no los toca.
+      const textos = ((globalThis as unknown as {eeTextosReel?: () => {caja?: number[]}[]}).eeTextosReel?.() ?? [])
+        .filter((c) => c?.caja?.length === 4).map((c) => c.caja as [number, number, number, number]);
       registro.push({i, t, n: plan.n, px: +plan.px.toFixed(2), partes: plan.partes.map((x) => ({nombre: x.nombre, px: +x.px.toFixed(2)}))});
       anotar(`subfotogramas=${plan.n}`, 0);
       if (plan.n > 1) {
@@ -1368,7 +1374,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
         }
         const img = lctx.createImageData(p.ancho, p.alto);
         // Con el tope de vistas, el hueco entre copias se rellena en lo que se mueve (src/obturador.ts, acumulador).
-        acum!.resolver(img.data, p.ancho, plan.px / plan.n);
+        acum!.resolver(img.data, p.ancho, plan.px / plan.n, textos);
         lctx.putImageData(img, 0, 0);
       }
     } else {

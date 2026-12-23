@@ -116,6 +116,15 @@ ok(errViejo > 0.5, `malo conocido: el lienzo de 8 bits con globalAlpha se pasa (
   ok(rizo(con) <= rizo(sin) / 2 && rizo(con) <= 5, `con relleno el rizado baja a ${rizo(con)} niveles (≤ 5 y ≤ la mitad)`);
   ok(texto(con) === 0, `lo quieto (un texto de 2 px) queda idéntico con relleno (difiere ${texto(con)})`);
   ok(a15.resolver(undefined, AW, PASO_MAX_PX).every((v, i) => v === sin[i]), 'sin tope (paso ≤ 1,5 px) el relleno no toca nada');
+  // Un texto translúcido sobre lo que se mueve (la línea de fuentes del pie sobre el mapa): su caja no se rellena.
+  const translucido = media(Array.from({length: n}, (_, k) => {
+    const v = vistaA(((k + 0.5) / n - 0.5) * D);
+    for (let y = 12; y < 18; y++) for (let x = 30; x < 170; x++) if ((x >> 1) % 2) { const i = (y * AW + x) * 4; v.set([0.6 * 250 + 0.4 * v[i], 0.6 * 250 + 0.4 * v[i], 0.6 * 250 + 0.4 * v[i]], i); }
+    return v;
+  }));
+  const igual = (a, b) => { for (let y = 12; y < 18; y++) for (let x = 30; x < 170; x++) if (a[(y * AW + x) * 4] !== b[(y * AW + x) * 4]) return false; return true; };
+  ok(igual(translucido.resolver(undefined, AW, D / n, [[30, 12, 170, 18]]), translucido.resolver()) && !igual(translucido.resolver(undefined, AW, D / n), translucido.resolver()),
+    'un texto translúcido sobre lo que se mueve queda nítido dentro de su caja (sin la caja, se emborronaría)');
 }
 
 // ── 3. Largo de la estela frente al vídeo real ───────────────────────────────────────────────────────────────────────

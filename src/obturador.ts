@@ -100,9 +100,10 @@ export const acumulador = (largo: number) => {
      * dos vistas seguidas) mayor que PASO_MAX_PX —el tope N_MAX no llegó a una estela continua: 101 px con 15 vistas son 15
      * copias a 6,7 px, una trama fina sobre la estela—, lo que se mueve (la luz del píxel cambia ≥ 4 niveles entre vistas)
      * rellena el hueco entre copias con una gaussiana de σ = paso/√12 (la desviación de la caja de un paso que representa
-     * cada vista); lo quieto (textos, cifras, la torre en el centro de un acercamiento) queda nítido.
+     * cada vista); lo quieto (la torre en el centro de un acercamiento) queda nítido, y los textos (`quietas`, cajas en px:
+     * un texto translúcido sobre un mapa que se mueve cambia de luz aunque él no se mueva) no se tocan.
      */
-    resolver(destino?: Uint8ClampedArray, ancho = 0, paso = 0) {
+    resolver(destino?: Uint8ClampedArray, ancho = 0, paso = 0, quietas: [number, number, number, number][] = []) {
       const out = destino ?? new Uint8ClampedArray(largo);
       const k = 1 / Math.max(1, n);
       if (!(paso > PASO_MAX_PX) || !(ancho > 0) || n < 2) {
@@ -111,9 +112,15 @@ export const acumulador = (largo: number) => {
       }
       const media = new Float32Array(largo);
       for (let i = 0; i < largo; i++) media[i] = suma[i] * k;
-      const borrosa = desenfoqueGauss(media, ancho, largo / 4 / ancho, paso / Math.sqrt(12));
+      const alto = largo / 4 / ancho;
+      const borrosa = desenfoqueGauss(media, ancho, alto, paso / Math.sqrt(12));
+      const quieto = new Uint8Array(pxs);
+      for (const [x0, y0, x1, y1] of quietas) {
+        for (let y = Math.max(0, Math.floor(y0) - 2); y < Math.min(alto, Math.ceil(y1) + 2); y++)
+          quieto.fill(1, y * ancho + Math.max(0, Math.floor(x0) - 2), y * ancho + Math.min(ancho, Math.ceil(x1) + 2));
+      }
       for (let j = 0, i = 0; j < pxs; j++, i += 4) {
-        const r = lMax[j] - lMin[j];
+        const r = quieto[j] ? 0 : lMax[j] - lMin[j];
         const m = r <= 4 ? 0 : r >= 16 ? 1 : ((r - 4) / 12) ** 2 * (3 - 2 * ((r - 4) / 12));
         for (let c = 0; c < 4; c++) out[i + c] = Math.round(media[i + c] + m * (borrosa[i + c] - media[i + c]));
       }
