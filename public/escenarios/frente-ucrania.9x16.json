@@ -436,7 +436,7 @@
   },
   {
    "id": "e011s",
-   "desde": 1.6,
+   "desde": 3,
    "hasta": 11.5,
    "oculto": false,
    "tipo": "pais",

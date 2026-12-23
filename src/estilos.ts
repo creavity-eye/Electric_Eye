@@ -6,6 +6,7 @@ import type {
   StyleSpecification,
 } from 'maplibre-gl';
 import type {EstiloId, OpcionesEstilo, PresetEstilo} from './proyecto';
+import {mezclaEscalones} from './geo';
 import {FUENTE_GEBCO, ID_GEBCO_DATOS, ID_GEBCO_TIERRA, SOL} from './agua-viva';
 import {TINTAS_MAR, tintasMar} from './tintas-mar';
 import {solMapa} from './sol-mapa';
@@ -476,9 +477,16 @@ let terrazasActivas: (string | number)[] = TERRAZAS_ATLAS;
 export const juegoAtlasDe = (o: {paletaAtlas?: string}) => PALETAS_ATLAS[o.paletaAtlas ?? 'crema'] ?? PALETAS_ATLAS.crema;
 
 export const TERRAZAS_TEMATICA = ['#C3D2CD', 200, '#B3CCCC', 2000, '#A9C6C8'];
-/** Expresión de color de las terrazas del atlas (normal o temática). */
-export const colorTerrazas = (tematica = false) =>
-  ['step', ['get', 'prof'], ...(tematica ? TERRAZAS_TEMATICA : terrazasActivas)] as unknown as ExpressionSpecification;
+/**
+ * Expresión de color de las terrazas del atlas: normal (0), temática (1) o mezcla de las dos (0–1, con la opacidad de la
+ * capa que entra). 23-12, crítico de los reels de la galería (ormuz-flota 9:16 t1,25 y bloqueo-taiwan t29,25): el mar
+ * cambiaba de golpe al mar temático en el primer fotograma de la capa de rutas, aunque la capa entrase con 0,6 s de
+ * fundido; a 1 fps el crítico lo veía como un corte (plano de 1 s). Ahora pasa en ≥ 1,5 s (tematicas.ts haloPaises).
+ */
+export const colorTerrazas = (tematica: boolean | number = false) => {
+  const k = typeof tematica === 'number' ? tematica : tematica ? 1 : 0;
+  return ['step', ['get', 'prof'], ...mezclaEscalones(terrazasActivas, TERRAZAS_TEMATICA, k)] as unknown as ExpressionSpecification;
+};
 
 // Batimetría del atlas (medida): plataforma gris verdosa, talud verde agua, fondo azul petróleo.
 const RAMPA_BATIMETRIA: [number, string][] = [

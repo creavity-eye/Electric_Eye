@@ -79,10 +79,13 @@ try {
       for (const c of cajas) {
         const [x0, y0, x1, y1] = c.caja;
         // La fuente va arriba a la izquierda, sobre la cabecera: su límite de arriba es la zona segura oficial (TikTok, 240).
-        const arriba = c.tipo === 'fuente' ? 240 : 290;
+        // Con fecha, la fuente y la fecha van en un solo membrete (src/overlay.ts pintarFuenteReel, 23-12): su caja empieza
+        // donde la fuente y su letra más pequeña es la de la fuente.
+        const arriba = c.tipo === 'fuente' || c.membrete ? 240 : 290;
         if (x0 < 119.5 || x1 > 960.5 || y0 < arriba - 0.5 || y1 > 1248.5) fallos.push(`${donde}: «${c.texto}» (${c.tipo}) fuera de la caja segura [${c.caja}]`);
         if (x1 > 780.5 && y1 > 840) fallos.push(`${donde}: «${c.texto}» invade la banda de botones`);
         const minimo = {rotulo: 40, cartela: 40, leyenda: 34, fuente: 22, fecha: 40, titulo: 40}[c.tipo] ?? 30;
+        if (c.membrete && !(c.pxFuente >= 22 - 0.5)) fallos.push(`${donde}: la fuente del membrete «${c.texto}» a ${c.pxFuente} px (< 22)`);
         if (c.px < minimo - 0.5) fallos.push(`${donde}: «${c.texto}» a ${c.px.toFixed(1)} px (< ${minimo})`);
       }
       for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) {
@@ -101,6 +104,9 @@ try {
       for (const c of pastillas) {
         const [x0, y0, x1, y1] = c.caja.map((v) => Math.round(v));
         if (x0 !== 120 || x1 > 780 || y0 < 1054 || y1 > 1236) fallos.push(`${donde}: pastilla «${c.texto}» fuera de su zona [${x0},${y0},${x1},${y1}]`);
+        // El texto entero cabe en su pastilla (23-12: «Instalaciones atacadas (jun. 20» de iran salía recortado): el motor
+        // anota el ancho de la línea más larga (anchoTexto) y la pastilla lo envuelve con su marca y sus márgenes.
+        if (!(c.anchoTexto > 0) || 120 + 56 + c.anchoTexto > x1 + 0.5) fallos.push(`${donde}: pastilla «${c.texto}» con el texto cortado (${c.anchoTexto?.toFixed?.(0)} px en [${x0}–${x1}])`);
       }
       if (pastillas.length > 3) fallos.push(`${donde}: ${pastillas.length} pastillas de leyenda a la vez (> 3)`);
       console.log(`${donde}: ${cajas.length} textos (${mapa} de mapa)`);

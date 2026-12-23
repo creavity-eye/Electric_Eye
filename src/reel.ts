@@ -65,8 +65,8 @@ export const mismaFamilia = (a: string, b: string) => {
 
 /** `ids`: elementos del proyecto que producen la entrada; su presencia en el encuadre decide si se pinta (overlay.ts). */
 /** `cubre`: la entrada es de una capa que tapa todo el mapa (la época de la capa histórica): siempre en cuadro. */
-/** `fija`: fila de una leyenda que el autor escribió en el proyecto (`entradas`), no derivada por el motor: no cede al tope
- * de textos del reel (TEXTOS_REEL_MAX). */
+/** `fija`: fila de una leyenda que el autor escribió en el proyecto (`entradas`), no derivada por el motor. Cumple el tope
+ * de textos del reel (TEXTOS_REEL_MAX) como las demás: cede su sitio cuando ya se leyó (23-12). */
 export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]; cubre?: boolean; fija?: boolean};
 
 /**
@@ -74,6 +74,14 @@ export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caj
  * (window.eeTextosReel en render.ts) y el revisor. Se vacía al empezar cada fotograma.
  */
 export type CajaTexto = {tipo: 'fecha' | 'titulo' | 'leyenda' | 'fuente' | 'rotulo' | 'cartela' | 'cifra' | 'placa'; texto: string; caja: [number, number, number, number]; px: number; recortado?: boolean;
+  /** Leyenda en dos líneas (ajusteLeyenda). */
+  lineas?: number;
+  /** Fecha con la línea de fuente en su franja de encima: un solo bloque (overlay.ts, pintarFuenteReel). */
+  membrete?: boolean;
+  /** Membrete: cuerpo (px de 1080) de la línea de fuente. */
+  pxFuente?: number;
+  /** Leyenda: ancho (px de 1080) de su línea más larga, para comprobar que cabe entera en su pastilla. */
+  anchoTexto?: number;
   /** Rótulos: px (de 1080) entre el centro de la caja y su punto en el mapa (el juez mide si queda lejos de su ficha). */
   desvio?: number};
 export const textosFotograma: CajaTexto[] = [];
@@ -219,13 +227,56 @@ export const LEYENDA_VIVA = {
   alto: 54, hueco: 10, base: 1236, x: 120, xMax: 780,
 } as const;
 
+/**
+ * Cómo cabe el texto de una pastilla de la leyenda viva (23-12, hojas de los reels de la galería: «Instalaciones atacadas
+ * (jun. 20» de iran y «China: piezas del cerco (esquen» de bloqueo-taiwan salían cortados por el tope de x 780). Ningún
+ * texto se recorta: primero se aprieta el cuerpo (36 → 34 px, el mínimo legible de comprobar-reel) y el espaciado; si aun
+ * así no cabe, va en dos líneas de 34 px (la pastilla ocupa dos huecos de la pila). `medir(texto, px, espaciado)` da el
+ * ancho en px de 1080 con la letra de la leyenda (Inter 600). Es una función pura y sin cierres (la prueba
+ * scripts/prueba-leyenda-cabe.mjs la lleva al navegador con su toString y mide con la letra real).
+ */
+export const ajusteLeyenda = (texto: string, medir: (texto: string, px: number, espaciado: number) => number,
+  hueco = 780 - 120 - (16 * 2 + 26 + 14)) => {
+  const pasos: [number, number][] = [[36, 0.6], [35, 0.6], [34, 0.6], [34, 0.3], [34, 0]];
+  for (const [px, esp] of pasos) {
+    const ancho = medir(texto, px, esp);
+    if (ancho <= hueco) return {px, espaciado: esp, lineas: [texto], ancho};
+  }
+  // Dos líneas: el corte entre palabras que deja la línea más larga más corta (y la de arriba no más corta que la de abajo
+  // si da igual), a 34 px con el espaciado más apretado que quepa.
+  const palabras = texto.split(/\s+/).filter(Boolean);
+  let mejor: {px: number; espaciado: number; lineas: string[]; ancho: number} | null = null;
+  for (const esp of [0.3, 0]) {
+    for (let i = 1; i < palabras.length; i++) {
+      const a = palabras.slice(0, i).join(' '), b = palabras.slice(i).join(' ');
+      const ancho = Math.max(medir(a, 34, esp), medir(b, 34, esp));
+      if (!mejor || ancho < mejor.ancho - 0.5) mejor = {px: 34, espaciado: esp, lineas: [a, b], ancho};
+    }
+    if (mejor && mejor.ancho <= hueco) return mejor;
+  }
+  return mejor ?? {px: 34, espaciado: 0, lineas: [texto], ancho: medir(texto, 34, 0)};
+};
+/** Medidor del ajuste con el lienzo (px de 1080: el lienzo se mide a su escala y se divide). */
+export const medidorLeyenda = (ctx: CanvasRenderingContext2D, w: number) => (texto: string, px: number, espaciado: number) => {
+  const s = w / 1080;
+  ctx.save();
+  ctx.font = `600 ${Math.round(px * s)}px ${INTER}`;
+  ctx.letterSpacing = `${espaciado * s}px`;
+  const a = ctx.measureText(texto).width / s;
+  ctx.restore();
+  return a;
+};
+
 /** Candidata a la leyenda en un fotograma: `relevante` = lo que explica se ve ahora en el encuadre. */
-export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number};
+/** `lineas`: 2 si el texto solo cabe en dos líneas (ajusteLeyenda): la pastilla ocupa dos huecos de la pila. */
+export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number; lineas?: number;
+  /** Segundo en que entró lo más nuevo que explica (el último elemento suyo en aparecer): lo nuevo del plano pasa primero. */
+  reciente?: number};
 /** `ranura`: hueco de la pila (0 = el de abajo) donde entró y en el que se queda hasta salir. `previa`: entró al rehacer la
  * leyenda tras un salto (se da por ya leída). `cedida`: salió para dejar sitio (tope de textos); no vuelve hasta terminar de salir. */
-type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number; previa?: boolean; cedida?: boolean; fija?: boolean};
+type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number; lineas: number; previa?: boolean; cedida?: boolean; fija?: boolean};
 /** `dadas`: entradas que ya estuvieron en pantalla en este vídeo (su información ya se dio). */
-const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: '', dadas: new Set<string>()};
+const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: '', dadas: new Set<string>(), salidas: new Map<string, number>()};
 
 /**
  * Bloques de texto a la vez en un reel (23-12, juez de entrega del reel «ataque» 9:16 t10–11: «PASO 2», el rótulo «Cúpula de
@@ -233,7 +284,8 @@ const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: '', dadas: new
  * (execution/critico_video.py). La leyenda viva que deriva el motor (bandos y países en pantalla) cede: solo enseña las
  * pastillas que caben junto a los demás textos del fotograma (textosNoLeyendaProximos) y, si una entrada nueva no cabe, sale
  * la que lleva más tiempo leída (su información ya se dio). Las filas de una leyenda que el autor puso en el proyecto
- * (`fija`) no ceden: son información que él decidió dar en ese tramo. Prueba: scripts/prueba-placas-texto.mjs (densidad del reel).
+ * (`fija`) cumplen el mismo tope una vez leídas (23-12: exentas, iran 9:16 daba 7 bloques); lo que trae el plano de nuevo
+ * (`reciente`, el último elemento de la entrada en aparecer) entra primero. Prueba: scripts/prueba-placas-texto.mjs (densidad del reel).
  */
 export const TEXTOS_REEL_MAX = 4;
 /**
@@ -243,13 +295,17 @@ export const TEXTOS_REEL_MAX = 4;
  */
 export const textosNoLeyenda = (p: {fuente?: string; elementos: {tipo: string; oculto?: boolean; desde: number; hasta: number | null; fundido: number; texto?: string}[]},
   t: number, cortes: number[]) => {
-  let n = p.fuente ? 1 : 0;
+  // La fuente y la fecha de arriba a la izquierda son un membrete (un bloque, overlay.ts pintarFuenteReel); una fecha sin
+  // fuente también es un bloque (antes no se contaba y el crítico sí la contaba).
+  let cabecera = Boolean(p.fuente);
+  let n = 0;
   for (const e of p.elementos) {
     if (e.oculto) continue;
+    if (e.tipo === 'fecha' && !cabecera && visibilidad(t, e.desde, e.hasta, e.fundido) > 0) cabecera = true;
     const conTexto = e.tipo === 'titulo' || e.tipo === 'cifra' || ((e.tipo === 'texto' || e.tipo === 'pin') && Boolean(e.texto?.trim()));
     if (conTexto && visibilidad(t, ...vidaEnPlanos(e, cortes), e.fundido) > 0) n++;
   }
-  return n;
+  return n + (cabecera ? 1 : 0);
 };
 /**
  * Lo mismo, lo más alto en los próximos `ventana` s: una pastilla que entra ahora debe caber mientras se lee (si no, entraba
@@ -280,20 +336,38 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
   const tope = Math.max(0, Math.min(V.maximo, maximo));
   const salto = t < viva.t - 1e-4 || t - viva.t > SALTO_LEYENDA || clave !== viva.clave;
   viva.clave = clave;
-  if (salto) { viva.items.clear(); viva.n = 0; viva.dadas.clear(); }
+  if (salto) { viva.items.clear(); viva.n = 0; viva.dadas.clear(); viva.salidas.clear(); }
   viva.t = t;
   const corte = cortes.find((c) => c > t + 1e-6) ?? Infinity;
   const vivos = () => [...viva.items.values()].filter((x) => x.tOut == null);
   const leidaYa = (x: Viva) => x.previa || t - x.tIn >= Math.max(V.minimo, lecturaLeyenda(x.texto));
   /** La viva que lleva más tiempo leída (la primera en ceder su sitio), o nada si ninguna terminó de leerse. */
-  const masLeida = () => vivos().filter((x) => !x.fija && leidaYa(x)).sort((a, b) => a.tIn - b.tIn)[0];
+  // Las filas del autor (`fija`) también ceden una vez leídas (23-12: con ellas fuera del tope, iran 9:16 llegaba a 7 bloques
+  // en t21–24 y t35–36); lo que el plano trae de nuevo (`reciente`) pasa primero, así la fila que explica lo que entra
+  // («Israel, EE. UU. y sus bases» con su flecha en t29) desplaza a la que ya se leyó («Instalaciones atacadas»).
+  const masLeida = () => vivos().filter((x) => leidaYa(x)).sort((a, b) => a.tIn - b.tIn)[0];
   // Las que entran en el mismo fotograma lo hacen escalonadas (0,12 s), de abajo arriba.
   // Las que ya terminaron de salir dejan su hueco antes de que entren las nuevas (si no, una entrada que esperaba el hueco de
   // la que cedió perdía un paso, y a los pasos de 0,5 s del crítico ya no le daba tiempo a leerse antes del corte).
   for (const it of [...viva.items.values()]) if (it.tOut != null && t - it.tOut > V.sale) viva.items.delete(it.texto);
   let escalon = 0;
   // Lo que aún no se dio pasa primero (con el tope de textos, la que cedió su sitio a una nueva no se lo vuelve a quitar).
-  const orden = [...cand.filter((c) => !viva.dadas.has(c.texto)), ...cand.filter((c) => viva.dadas.has(c.texto))];
+  // Lo que entró a menos de 1 s de diferencia es lo mismo de nuevo: entre ellas pasa la que más se ve (iran 9:16 t33: la
+  // flota de EE. UU. entra a 32,5 s y el misil iraní a 32,6; la fila de la flota, con el doble de área, va primero).
+  const porReciente = (xs: CandidataLeyenda[]) => {
+    const o = xs.map((c, i) => ({c, i})).sort((a, b) => (b.c.reciente ?? 0) - (a.c.reciente ?? 0) || a.i - b.i);
+    const grupos: (typeof o)[] = [];
+    for (const x of o) {
+      const g = grupos.at(-1);
+      if (g && (g[0].c.reciente ?? 0) - (x.c.reciente ?? 0) < 1) g.push(x);
+      else grupos.push([x]);
+    }
+    return grupos.flatMap((g) => g.sort((a, b) => (b.c.area ?? 0) - (a.c.area ?? 0) || a.i - b.i)).map((x) => x.c);
+  };
+  // Las que ya se dieron vuelven, si hay sitio, por lo que más se ve (iran 9:16 t32: tras el corte de 31 s, la fila de la
+  // flota, el 20 % del cuadro, antes que la de Irán, que el relleno repetido en el corte hacía «nueva»).
+  const porArea = (xs: CandidataLeyenda[]) => xs.map((c, i) => ({c, i})).sort((a, b) => (b.c.area ?? 0) - (a.c.area ?? 0) || a.i - b.i).map((x) => x.c);
+  const orden = [...porReciente(cand.filter((c) => !viva.dadas.has(c.texto))), ...porArea(cand.filter((c) => viva.dadas.has(c.texto)))];
   for (const c of orden) {
     const it = viva.items.get(c.texto);
     if (c.relevante) {
@@ -304,28 +378,34 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
       if (!salto && corte - t < Math.max(V.finPlano, lee)) continue;
       // Sin sitio (tope de textos del fotograma): una entrada que aún no se dio desplaza a la que lleva más tiempo leída;
       // una que ya se dio espera (no se turnan dos que ya se leyeron).
-      if (vivos().length >= (c.fija ? V.maximo : tope)) {
-        const cede = !salto && !viva.dadas.has(c.texto) ? masLeida() : undefined;
-        if (cede) Object.assign(cede, {tOut: t, cedida: true});
+      const lin = Math.max(1, Math.min(2, c.lineas ?? 1));
+      if (vivos().length >= tope) {
+        // Una que ya se dio vuelve a desplazar si el plano trae algo suyo nuevo desde que salió (23-12, iran 9:16 t32: la
+        // fila «Israel, EE. UU. y sus bases» salió en el corte de 31 s con su flecha y la flota entra a los 32 s).
+        const nueva = !viva.dadas.has(c.texto) || (c.reciente ?? -Infinity) > (viva.salidas.get(c.texto) ?? Infinity);
+        const cede = !salto && nueva ? masLeida() : undefined;
+        if (cede) { Object.assign(cede, {tOut: t, cedida: true}); viva.salidas.set(cede.texto, t); }
         continue;
       }
       if (it) viva.items.delete(c.texto);
       // El hueco libre más bajo de la pila (22-12): las demás no se mueven. Si los libres quedan por encima de la zona (una
       // que sale aún ocupa el suyo), espera a que termine de salir.
-      const ocupadas = new Set([...viva.items.values()].map((x) => x.ranura));
+      const ocupadas = new Set([...viva.items.values()].flatMap((x) => Array.from({length: x.lineas}, (_, k) => x.ranura + k)));
       let ranura = 0;
-      while (ocupadas.has(ranura)) ranura++;
-      if (ranura >= (c.fija ? V.maximo : tope)) continue;
-      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++, ranura,
+      while (Array.from({length: lin}, (_, k) => ranura + k).some((r) => ocupadas.has(r))) ranura++;
+      // Una de dos líneas ocupa dos huecos de la zona (como mucho V.maximo) y cuenta como un bloque de texto.
+      if (ranura + lin - 1 >= Math.min(V.maximo, tope + lin - 1)) continue;
+      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++, ranura, lineas: lin,
         ...(salto ? {previa: true} : {}), ...(c.fija ? {fija: true} : {})});
       viva.dadas.add(c.texto);
     }
   }
   // Si el tope baja (entra un título o un rótulo), salen las que ya se leyeron, de la más antigua a la más nueva.
-  for (let n = vivos().filter((x) => !x.fija).length; n > tope; n--) {
+  for (let n = vivos().length; n > tope; n--) {
     const cede = masLeida();
     if (!cede) break;
     Object.assign(cede, {tOut: t, cedida: true});
+    viva.salidas.set(cede.texto, t);
   }
   for (const it of viva.items.values()) {
     if (it.tOut != null) { if (t - it.tOut > V.sale) viva.items.delete(it.texto); continue; }
@@ -333,7 +413,7 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
     const leida = t - it.tIn >= Math.max(V.minimo, lecturaLeyenda(it.texto));
     // En un corte, lo que ya no se ve sale aunque no haya pasado el rebote.
     const cortado = cortes.some((c) => c > it.visto && c <= t);
-    if (!sigue && leida && (t - it.visto >= V.rebote || cortado)) it.tOut = t;
+    if (!sigue && leida && (t - it.visto >= V.rebote || cortado)) { it.tOut = t; viva.salidas.set(it.texto, t); }
   }
   return [...viva.items.values()].sort((a, b) => a.orden - b.orden);
 };
@@ -388,10 +468,8 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
   const V = LEYENDA_VIVA;
   const s = w / 1080;
   const alto = V.alto * s;
-  const tam = LETRA_REEL.leyenda;
+  const medir = medidorLeyenda(ctx, w);
   ctx.save();
-  ctx.font = `600 ${Math.round(tam * s)}px ${INTER}`;
-  ctx.letterSpacing = `${0.6 * s}px`;
   ctx.textBaseline = 'middle';
   let caja: [number, number, number, number] | null = null;
   for (const it of items) {
@@ -400,17 +478,28 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
     // Presencia: la pastilla entra y sale en su hueco (ni empuja ni cede sitio a las demás).
     const peso = suave(kIn * 1.4) * (1 - suave(kOut));
     if (peso <= 0.001) continue;
+    // Cuerpo, espaciado y líneas que caben (ajusteLeyenda): nunca se recorta el texto.
+    const aj = ajusteLeyenda(it.texto, medir);
+    const lineas = it.lineas >= 2 && aj.lineas.length === 2 ? aj.lineas : [it.texto];
+    const px = lineas.length === 2 ? aj.px : (aj.lineas.length === 1 ? aj.px : 34);
+    const esp = lineas.length === 2 || aj.lineas.length === 1 ? aj.espaciado : 0;
+    ctx.font = `600 ${Math.round(px * s)}px ${INTER}`;
+    ctx.letterSpacing = `${esp * s}px`;
     const y = yRanuraLeyenda(it.ranura, s);
     const muestraA = it.tOut == null ? rebota(kIn / 0.55) : 1 - suave((kOut - 0.45) / 0.55);
-    const despliegue = it.tOut == null ? salida((kIn - 0.25) / 0.75) : 1 - suave(kOut / 0.7);
-    const texto = it.tOut == null ? suave((kIn - 0.4) / 0.6) : 1 - suave(kOut / 0.45);
+    // Al salir, el texto se va antes de que la pastilla se repliegue (si no, se veía cortado por ella: «Israel, EE. UU. y
+    // sus base» en iran t37); al entrar, la pastilla se despliega y el texto asoma detrás de su borde.
+    const despliegue = it.tOut == null ? salida((kIn - 0.25) / 0.75) : 1 - suave((kOut - 0.3) / 0.6);
+    const texto = it.tOut == null ? suave((kIn - 0.4) / 0.6) : 1 - suave(kOut / 0.3);
     const pad = 16 * s;
     const lado = 26 * s;
     const sep = 14 * s;
-    const anchoMax = Math.min(ctx.measureText(it.texto).width + pad * 2 + lado + sep, (V.xMax - V.x) * s);
+    const anchoTexto = Math.max(...lineas.map((l) => ctx.measureText(l).width));
+    const anchoMax = anchoTexto + pad * 2 + lado + sep;
+    const altoP = lineas.length === 2 ? alto * 2 + V.hueco * s : alto;
     const x0 = V.x * s;
     const y1 = y;
-    const y0 = y1 - alto;
+    const y0 = y1 - altoP;
     const cy = (y0 + y1) / 2;
     const ancho = alto + (anchoMax - alto) * despliegue;
     // Placa: tinta del estilo con filete claro y sombra corta (se lee sobre mar, papel o relieve).
@@ -421,7 +510,7 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
     ctx.shadowOffsetY = 4 * s;
     ctx.fillStyle = tinta(0.84);
     ctx.beginPath();
-    ctx.roundRect(x0, y0, ancho, alto, alto / 2);
+    ctx.roundRect(x0, y0, ancho, altoP, alto / 2);
     ctx.fill();
     ctx.shadowColor = 'transparent';
     ctx.strokeStyle = FILO;
@@ -444,17 +533,20 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
     if (texto > 0.01) {
       ctx.save();
       ctx.beginPath();
-      // El texto asoma por detrás de la muestra (nunca la pisa) y la pastilla lo recorta mientras se despliega.
+      // El texto asoma por detrás de la muestra (nunca la pisa) y la pastilla lo recorta mientras se despliega; desplegada,
+      // el recorte queda a medio relleno del borde y el texto entero dentro (antes se comía sus 2 últimos px).
       const xt = mx + lado / 2 + sep * 0.5;
-      ctx.rect(xt, y0, Math.max(0, x0 + ancho - alto / 3 - xt), alto);
+      ctx.rect(xt, y0, Math.max(0, x0 + ancho - pad / 2 - xt), altoP);
       ctx.clip();
       ctx.globalAlpha = texto;
       ctx.fillStyle = CREMA;
-      ctx.fillText(it.texto, mx + lado / 2 + sep - (1 - texto) * 18 * s, cy + 1.5 * s);
+      const inter = px * 1.12 * s;
+      lineas.forEach((l, i) => ctx.fillText(l, mx + lado / 2 + sep - (1 - texto) * 18 * s, cy + 1.5 * s + (i - (lineas.length - 1) / 2) * inter));
       ctx.restore();
     }
     if (texto > 0.5 && despliegue > 0.98) {
-      anotarTexto({tipo: 'leyenda', texto: it.texto, caja: [x0, y0, x0 + anchoMax, y1], px: tam}, w);
+      anotarTexto({tipo: 'leyenda', texto: it.texto, caja: [x0, y0, x0 + anchoMax, y1], px, anchoTexto: +((anchoTexto * 1080) / w).toFixed(1),
+        ...(lineas.length === 2 ? {lineas: 2} : {})}, w);
     }
     caja = caja ? [x0, Math.min(caja[1], y0), Math.max(caja[2], x0 + ancho), Math.max(caja[3], y1)] : [x0, y0, x0 + ancho, y1];
   }

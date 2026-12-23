@@ -165,14 +165,20 @@ export const pintarEncima = <S extends {color: string; op: number; desde?: numbe
  * Visibilidad de un relleno (país, época) que entra o sale justo en un corte de cámara: el corte ya es el cambio de
  * imagen, así que entra o sale de golpe con él. Con fundido, el país salía y el nuevo entraba a medias tras el corte y
  * el mapa se veía vacío medio segundo (la URSS de 1960 → Rusia de 1994 en «La Guerra Fría, 1991», segundo 28).
+ * El fotograma del corte (t = c) ya es del plano nuevo (23-12, crítico de bloqueo-taiwan 9:16 t6 y ormuz-flota t17: China
+ * en rojo sobre el primer fotograma del plano de Fujian, que se iba en el siguiente, e Irán que faltaba en el primero del
+ * suyo: un destello de un fotograma que a 1 fps el crítico veía como un plano de 1 s). Lo que sale en un corte ya no se
+ * ve en t = c y lo que entra en él ya se ve entero, aunque su desde/hasta caiga a ±0,15 s del corte.
  */
 export const visibilidadConCortes = (t: number, desde: number, hasta: number | null, fundido: number, cortes: number[]) => {
-  const enCorte = (x: number) => cortes.some((c) => Math.abs(c - x) < 0.15);
-  const fe = enCorte(desde) ? 1e-4 : Math.max(1e-4, fundido);
-  const fs = hasta != null && enCorte(hasta) ? 1e-4 : Math.max(1e-4, fundido);
-  if (t < desde) return 0;
-  const entra = Math.min(1, (t - desde) / fe);
-  const sale = hasta == null ? 1 : Math.min(1, Math.max(0, (hasta + fs - t) / fs));
+  const corteDe = (x: number) => cortes.find((c) => Math.abs(c - x) < 0.15);
+  const ce = corteDe(desde), cs = hasta == null ? undefined : corteDe(hasta);
+  if (ce != null && t < ce) return 0;
+  if (cs != null && t >= cs - 1e-6) return 0;
+  if (t < desde && ce == null) return 0;
+  const entra = ce != null ? 1 : Math.min(1, (t - desde) / Math.max(1e-4, fundido));
+  const f = Math.max(1e-4, fundido);
+  const sale = hasta == null || cs != null ? 1 : Math.min(1, Math.max(0, (hasta + f - t) / f));
   return Math.min(entra, sale);
 };
 
@@ -266,4 +272,29 @@ export const puntoEnLinea = (linea: LonLat[], f: number, lateralKm = 0): {en: Lo
     y += (-dx / largo) * s;
   }
   return {en: deMerc([x, y]), rumbo: (grad(Math.atan2(dx, dy)) + 360) % 360};
+};
+
+/**
+ * Mezcla de dos escalas por escalones (`step` de MapLibre: color, corte, color, corte…) con el peso k (0 = a, 1 = b):
+ * los cortes de las dos y, en cada tramo, el color de cada una mezclado. Las terrazas del mar del atlas pasan así al mar
+ * temático con el fundido de la capa que entra (estilos.ts colorTerrazas), no de golpe en su primer fotograma.
+ */
+export const mezclaEscalones = (a: (string | number)[], b: (string | number)[], k: number): (string | number)[] => {
+  const w = Math.max(0, Math.min(1, k));
+  if (w <= 0) return a;
+  if (w >= 1) return b;
+  const color = (arr: (string | number)[], prof: number) => {
+    let c = arr[0] as string;
+    for (let i = 1; i + 1 < arr.length; i += 2) if (prof >= (arr[i] as number)) c = arr[i + 1] as string;
+    return c;
+  };
+  const rgb = (h: string) => { const v = parseInt(h.replace('#', '').slice(0, 6), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+  const mezcla = (x: string, y: string) => {
+    const [p, q] = [rgb(x), rgb(y)];
+    return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * w).toString(16).padStart(2, '0')).join('');
+  };
+  const cortes = [...new Set([...a, ...b].filter((x): x is number => typeof x === 'number'))].sort((x, y) => x - y);
+  const out: (string | number)[] = [mezcla(color(a, -Infinity), color(b, -Infinity))];
+  for (const m of cortes) out.push(m, mezcla(color(a, m), color(b, m)));
+  return out;
 };

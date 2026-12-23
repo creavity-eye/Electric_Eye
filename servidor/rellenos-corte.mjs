@@ -1,0 +1,41 @@
+// Rellenos (países, territorios) que entran en los últimos 1,6 s de un plano de un reel: el mapa cambia de color a la vez
+// que la cámara corta (23-12, crítico de la galería: ormuz-flota 9:16 t2, los 6 Estados del Golfo de 1,4 a 3,0 justo antes
+// del corte de 3 s, y China en bloqueo-taiwan, de 1,7 a 2,3; a 1 fps el cambio de un tercio del cuadro se leía como un
+// corte y dejaba un plano de 1 s). El grupo entra con el corte y conserva su escalonado (el primero, de golpe con el corte:
+// src/geo.ts visibilidadConCortes). No se mueve si ya salía antes de 1,5 s después del corte ni si el movimiento trae
+// avisos nuevos (`avisos(p)`: la cámara del reel centra en cada plano lo que estrena; segunda-guerra-mundial y corea-fuego
+// 9:16 dejaban su plano 1 sin la zona que encuadra).
+// Lo usan scripts/escenarios/generar.mjs y, sobre las fichas ya hechas, scripts/escenarios/rellenos-corte.mjs.
+import {planosDe} from './direccion.mjs';
+
+export const MARGEN_RELLENO = 1.6;
+
+/** Grupos de rellenos pegados al corte: [{corte, ids}] (también lo usa la prueba). */
+export const rellenosPegados = (p) => {
+  const cs = planosDe(p.camara ?? []).slice(1).map((pl) => pl[0].t);
+  const grupos = [];
+  for (const c of cs) {
+    const ids = (p.elementos ?? []).filter((e) => (e.tipo === 'pais' || e.tipo === 'territorio') && !e.oculto &&
+      e.desde >= c - MARGEN_RELLENO - 1e-6 && e.desde < c - 0.15 && (e.hasta == null || e.hasta >= c + 1.5) &&
+      !cs.some((x) => x < c && x > e.desde)).map((e) => e.id);
+    if (ids.length) grupos.push({corte: c, ids});
+  }
+  return grupos;
+};
+
+/** Mueve cada grupo al corte si no trae avisos nuevos. Devuelve {elementos, movidos, quedan}. */
+export const rellenosConElCorte = (p, {avisos = () => []} = {}) => {
+  let elementos = p.elementos;
+  let movidos = 0;
+  const quedan = [];
+  for (const g of rellenosPegados(p)) {
+    const antes = new Set(avisos({...p, elementos}));
+    const d = g.corte - Math.min(...elementos.filter((e) => g.ids.includes(e.id)).map((e) => e.desde));
+    const nuevos = elementos.map((e) => (g.ids.includes(e.id) ? {...e, desde: +(e.desde + d).toFixed(2)} : e));
+    if (avisos({...p, elementos: nuevos}).every((a) => antes.has(a))) {
+      elementos = nuevos;
+      movidos += g.ids.length;
+    } else quedan.push(g);
+  }
+  return {elementos, movidos, quedan};
+};

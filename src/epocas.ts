@@ -275,8 +275,10 @@ export const epocasEn = (p: Proyecto, t: number): Capa[] => {
     // Una época que empieza en el segundo 0 ya está puesta (no se funde desde el mapa de hoy); solo se va con su fundido.
     // En un corte de cámara cambia de golpe con el corte (geo.ts, visibilidadConCortes).
     const cortes = cortesDe(p.camara);
-    const fs = e.hasta != null && cortes.some((c) => Math.abs(c - (e.hasta as number)) < 0.15) ? 1e-4 : Math.max(1e-4, e.fundido);
-    const sale = e.hasta == null ? 1 : Math.min(1, Math.max(0, (e.hasta + fs - t) / fs));
+    // Si sale en un corte, el fotograma del corte ya es del plano nuevo (geo.ts, visibilidadConCortes).
+    const cs = e.hasta == null ? undefined : cortes.find((c) => Math.abs(c - (e.hasta as number)) < 0.15);
+    const fs = Math.max(1e-4, e.fundido);
+    const sale = e.hasta == null ? 1 : cs != null ? (t < cs - 1e-6 ? 1 : 0) : Math.min(1, Math.max(0, (e.hasta + fs - t) / fs));
     const w = e.desde <= 0 ? sale : visibilidadConCortes(t, e.desde, e.hasta, e.fundido, cortes);
     if (w <= 0) continue;
     const s = capas.reduce((a, c) => a + c.peso, 0);
@@ -1281,7 +1283,14 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
       // La placa sale con el primer texto y solo se funde al entrar o salir; el número se cruza encima.
       const opPlaca = Math.min(1, pedidos.filter((q) => q.posicion === x.posicion).reduce((a, q) => a + q.op, 0));
       ctx.globalAlpha = opPlaca * 0.94;
-      placa(ctx, px, py, ancho, alto, u);
+      // Reel con línea de fuente: la fecha de arriba a la izquierda y la fuente son UN membrete (overlay.ts,
+      // pintarFuenteReel): la fuente se pinta en una franja pegada encima y la esquina de arriba a la izquierda va recta.
+      if (reel && izq && arriba && p.fuente) {
+        ctx.fillStyle = 'rgba(19,20,23,0.82)';
+        ctx.beginPath();
+        ctx.roundRect(px, py, ancho, alto, [0, 6 * u, 6 * u, 6 * u]);
+        ctx.fill();
+      } else placa(ctx, px, py, ancho, alto, u);
       if (opPlaca > 0.3) apoyo.panel?.(`la fecha ${x.posicion}`, [px, py, px + ancho, py + alto]);
       ctx.globalAlpha = x.op;
       ctx.fillStyle = '#F3ECE0';

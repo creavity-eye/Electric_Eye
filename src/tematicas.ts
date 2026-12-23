@@ -6,7 +6,7 @@ import type {ExpressionSpecification, GeoJSONSource, LayerSpecification, FilterS
 import polygonClipping, {type MultiPolygon, type Polygon as PolyClip} from 'polygon-clipping';
 import {cortesDe, vistaEn} from './camara';
 import {colorTerrazas, FUENTE_SERIFA_CURSIVA, FUENTE_TIMES_CURSIVA, haloHistoriaAtlas, opacidadHistoriaAtlas, opacidadPaisAtlas} from './estilos';
-import {densificar, vidaEnPlanos, visibilidad} from './geo';
+import {densificar, vidaEnPlanos, visibilidad, visibilidadConCortes} from './geo';
 import {silueta} from './iconos';
 import {dibujarBandera, hayBandera} from './banderas';
 import {anioAnim, brilloPieza, pRetiro, normalizarAnim, progresoGlobal, progresoPieza, puestos, saltoPunto, tramoPieza, ventanaDe, type AnimCapa} from './anim-capas';
@@ -1553,7 +1553,16 @@ const haloPaises = (map: MapLibre, p: Proyecto, t: number) => {
     if (JSON.stringify(map.getPaintProperty(id, 'text-opacity')) !== JSON.stringify(op)) pintar(map, id, 'text-opacity', op);
   }
   if (map.getLayer('mar-terrazas')) {
-    const mar = colorTerrazas(vivas.length > 0);
+    // El mar es el fondo de todo el cuadro: su cambio al temático se leía como un corte (23-12, bloqueo-taiwan 9:16 t29,
+    // la capa de rutas a 0,5 s del corte de 28,5: dos fotogramas seguidos con el 70 % del cuadro distinto). Si la capa
+    // entra en los primeros 1,6 s de un plano (o del vídeo), el mar ya es temático desde el corte; si no, cambia en 1,5 s
+    // como mínimo (con los 0,6 s de la capa seguía viéndose de golpe), en pasos de 5 %.
+    const cortesMar = [0, ...cortesDe(p.camara)];
+    const k = Math.round(Math.max(0, ...p.elementos.filter((e): e is ElemCapa => e.tipo === 'capa' && !e.oculto).map((e) => {
+      const c = cortesMar.filter((x) => x <= e.desde + 1e-6 && e.desde - x <= 1.6).pop();
+      return c != null ? visibilidadConCortes(t, c, e.hasta, Math.max(1.5, e.fundido), cortesMar) : visibilidad(t, e.desde, e.hasta, Math.max(1.5, e.fundido));
+    })) * 20) / 20;
+    const mar = colorTerrazas(k);
     if (JSON.stringify(map.getPaintProperty('mar-terrazas', 'fill-color')) !== JSON.stringify(mar)) pintar(map, 'mar-terrazas', 'fill-color', mar);
   }
 };

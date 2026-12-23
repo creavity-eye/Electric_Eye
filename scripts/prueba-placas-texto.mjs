@@ -206,13 +206,38 @@ for (const f of ['16x9', '9x16']) {
     }
     ok(vistoT10, 'a los pasos del crítico «Israel» no entra en t10 tras ceder «Irán» su hueco');
   }
-  // Las filas de una leyenda que puso el autor (`fija`, escenario «iran» t35: «Israel, EE. UU. y sus bases» con la flota en
-  // pantalla, scripts/comprobar-leyenda-viva.mjs) no ceden al tope: con sitio para 0 pastillas siguen saliendo.
+  // Las filas de una leyenda que puso el autor (`fija`) cumplen el tope una vez leídas (23-12: exentas, el escenario «iran»
+  // 9:16 llegaba a 7 bloques en t21–24 y t35–36) y lo nuevo del plano (`reciente`) pasa primero: en t35, con sitio para
+  // una pastilla, «Israel, EE. UU. y sus bases» (la flota entra a los 32 s) y no «Irán y su red de aliados» (desde 0,8 s).
+  // Malo conocido: sin `reciente`, el orden de la leyenda deja a Irán.
   {
+    const filaIran = {...iran, texto: 'Irán y su red de aliados', fija: true, reciente: 0.8};
+    const filaIsrael = {...israel, texto: 'Israel, EE. UU. y sus bases', fija: true, reciente: 32};
     avanzarLeyenda(-5, [], [], 'fija');
-    const filas = [{...iran, fija: true}, {...israel, texto: 'Israel, EE. UU. y sus bases', fija: true}];
-    const items = avanzarLeyenda(35, filas, [], 'fija-2', 0);
-    ok(items.filter((x) => x.tOut == null).length === 2, `las filas de la leyenda del autor ceden al tope (${items.map((x) => x.texto)})`);
+    const salto = avanzarLeyenda(35, [filaIran, filaIsrael], [], 'fija-2', 1).filter((x) => x.tOut == null).map((x) => x.texto);
+    ok(salto.length === 1 && salto[0] === filaIsrael.texto, `con sitio para una, la fila nueva del plano no pasa primero (${salto})`);
+    avanzarLeyenda(-5, [], [], 'fija');
+    const sinReciente = avanzarLeyenda(35, [{...filaIran, reciente: undefined}, {...filaIsrael, reciente: undefined}], [], 'fija-3', 1).filter((x) => x.tOut == null).map((x) => x.texto);
+    ok(sinReciente[0] === filaIran.texto, `el malo conocido (sin «reciente») ya no deja a Irán (${sinReciente})`);
+    // Seguido: Irán en pantalla desde t2 con sitio para 3; en t10 el tope baja a 1 y entra Israel: Irán (leída) cede.
+    avanzarLeyenda(-5, [], [], 'fija');
+    let fin = [];
+    for (let t = 2; t <= 13; t += 1 / 30) {
+      const c = t < 10 ? [filaIran] : [filaIran, {...filaIsrael, reciente: 10}];
+      fin = avanzarLeyenda(t, c, [], 'fija-4', t < 10 ? 3 : 1);
+    }
+    const vivas = fin.filter((x) => x.tOut == null).map((x) => x.texto);
+    ok(vivas.length === 1 && vivas[0] === filaIsrael.texto, `la fila del autor ya leída no cede a la nueva con el tope (${vivas})`);
+    // La que ya se dio vuelve si el plano trae algo suyo nuevo (iran 9:16: Israel sale en el corte de 31 s con su flecha,
+    // la flota entra a los 32 s y el tope deja una): desplaza a Irán. Malo conocido (las dadas siempre esperan): Irán.
+    avanzarLeyenda(-5, [], [], 'fija');
+    for (let t = 26; t <= 34.5; t += 1 / 30) {
+      const israelVe = t < 30.9 || t >= 32;
+      const c = [{...filaIran, reciente: t >= 31 ? 31 : 0.8}, {...filaIsrael, relevante: israelVe, reciente: t >= 32 ? 32 : 27}];
+      fin = avanzarLeyenda(t, c, [31], 'fija-5', t < 31 ? 3 : 1);
+    }
+    const vuelve = fin.filter((x) => x.tOut == null).map((x) => x.texto);
+    ok(vuelve.length === 1 && vuelve[0] === filaIsrael.texto, `la fila ya dada no vuelve cuando el plano trae algo suyo nuevo (${vuelve})`);
   }
   ok(pastillasQueCaben(4) === 0 && pastillasQueCaben(1) === 3 && pastillasQueCaben(2) === 2, 'pastillasQueCaben no sigue el tope de 4');
   ok(/pastillasQueCaben\(textosNoLeyendaProximos\(p, t, cortesDe\(p\.camara\)\)\)/.test(readFileSync(join(RAIZ, 'src/overlay.ts'), 'utf8')),

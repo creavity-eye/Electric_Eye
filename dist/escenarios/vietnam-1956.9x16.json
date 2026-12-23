@@ -599,7 +599,7 @@
   },
   {
    "id": "e00mo",
-   "desde": 1.6,
+   "desde": 3,
    "hasta": 12.4,
    "oculto": false,
    "tipo": "pais",
@@ -615,7 +615,7 @@
   },
   {
    "id": "e00mp",
-   "desde": 2,
+   "desde": 3.4,
    "hasta": 12.4,
    "oculto": false,
    "tipo": "pais",

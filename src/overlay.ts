@@ -28,7 +28,7 @@ import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, avanzarLeyenda, cerrarOverlay, colocarEnZonaSegura, pastillasQueCaben, reservarZona, textosNoLeyendaProximos, sujetosQueNoSeTapan, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {ajusteLeyenda, anotarTexto, avanzarLeyenda, medidorLeyenda, cerrarOverlay, colocarEnZonaSegura, pastillasQueCaben, reservarZona, textosNoLeyendaProximos, sujetosQueNoSeTapan, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
@@ -1258,14 +1258,14 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
 
   // Leyenda de las capas temáticas (áreas, calor, burbujas, flujos, líneas, puertos): todas las visibles en un panel, en la esquina con
   // menos datos debajo (si el que llama sabe medirlo) y sin moverse después.
-  const leyendas: {ley: Leyenda; op: number}[] = [];
+  const leyendas: {ley: Leyenda; op: number; desde: number}[] = [];
   for (const e of p.elementos) {
     if (e.oculto || e.tipo !== 'capa') continue;
     const tituloAbajo = Math.max(0, ...p.elementos.filter((x) => x.tipo === 'titulo' && !x.oculto && x.posicion === 'abajo')
       .map((x) => visibilidad(t, x.desde, x.hasta, x.fundido)));
     const op = visibilidad(t, ...vidaEnPlanos(e, cortesDe(p.camara)), e.fundido) * e.opacidad * (reel ? 1 : 1 - tituloAbajo) * (tapa > 0.5 ? 0 : 1);
     const ley = op > 0 && capaEnPantalla(e.id) ? leyendaDe(e, p) : null;
-    if (ley) leyendas.push({ley, op});
+    if (ley) leyendas.push({ley, op, desde: e.desde});
   }
   if (reel) {
     // Leyenda viva (src/reel.ts): cada entrada solo está si lo que la produce se ve en el encuadre (≥ 1,2 % del cuadro, o
@@ -1285,13 +1285,19 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       for (const [c, v] of pres.porColor) if (mismoColor(c, x.color)) a += v;
       return a;
     };
+    // Lo más nuevo que explica cada entrada (el último de sus elementos en entrar, ya en pantalla) y en cuántas líneas cabe
+    // su texto (ajusteLeyenda): lo nuevo del plano pasa primero y uno largo ocupa dos huecos, nunca se recorta.
+    const desdeDe = new Map(p.elementos.map((e) => [e.id, e.desde]));
+    const reciente = (ids?: string[]) => Math.max(0, ...(ids ?? []).map((id) => desdeDe.get(id) ?? 0).filter((d) => d <= t + 1e-6));
+    const medir = medidorLeyenda(ctx, w);
+    const lineasDe = (texto: string) => ajusteLeyenda(texto, medir).lineas.length;
     const cand: CandidataLeyenda[] = entradasReel.map((x) => {
       const area = x.cubre ? 1 : areaDe(x);
-      return {...x, area, relevante: x.op > 0.5 && area >= 0.012};
+      return {...x, area, relevante: x.op > 0.5 && area >= 0.012, reciente: reciente(x.ids), lineas: lineasDe(x.texto)};
     });
-    for (const {ley, op} of leyendas.filter((l) => !l.ley.compacta)) for (const f of ley.filas) {
+    for (const {ley, op, desde} of leyendas.filter((l) => !l.ley.compacta)) for (const f of ley.filas) {
       if (!cand.some((x) => x.texto === f.texto)) cand.push({texto: f.texto, color: f.color, op, area: 1, relevante: op > 0.5,
-        tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
+        tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja', reciente: desde, lineas: lineasDe(f.texto)});
     }
     // Densidad de texto del reel (23-12): las pastillas caben junto a los demás textos del fotograma, hasta TEXTOS_REEL_MAX.
     const items = avanzarLeyenda(t, cand, cortesDe(p.camara), `${p.id}|${w}x${h}|${p.opciones.idioma ?? ''}`, pastillasQueCaben(textosNoLeyendaProximos(p, t, cortesDe(p.camara))));
@@ -2290,7 +2296,7 @@ const pintarTituloReel = (
 const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: string, placa = false) => {
   const s = w / 1080;
   const tam = LETRA_REEL.fuente * s;
-  const anchoMax = (REJILLA.botones.x0 - REJILLA.caja.x0) * s;
+  const anchoMax = (REJILLA.botones.x0 - REJILLA.caja.x0 - (placa ? 20 : 0)) * s;
   ctx.save();
   ctx.font = `500 ${Math.round(tam)}px ${SANS}`;
   ctx.letterSpacing = '0px';
@@ -2303,12 +2309,28 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   const y = (REJILLA.fuente.y1 + 2) * s - tam * 1.25;
   ctx.textBaseline = 'top';
   const ancho = ctx.measureText(linea).width;
-  if (placa) {
+  // Membrete (23-12, crítico de los reels de la galería en 9:16: la fecha y la fuente contaban como dos de los 4 bloques de
+  // texto, y con tres rótulos y una pastilla iran llegaba a 6–7). Con la fecha arriba a la izquierda (src/epocas.ts), la
+  // fuente va en una franja de la misma tinta pegada encima de su placa: un solo bloque que se lee de un vistazo, como la
+  // fecha y su pie en un periódico. La caja de la fecha se amplía con la de la fuente (un bloque en el crítico).
+  const iFecha = placa ? textosFotograma.findIndex((c) => c.tipo === 'fecha' && Math.abs(c.caja[0] - REJILLA.caja.x0) < 2 && Math.abs(c.caja[1] - 296) < 4) : -1;
+  // Con placa, la placa empieza en el borde de la caja (x 120, el de la fecha) y el texto 10 px dentro, con fecha o sin ella
+  // (si no, el texto saltaba 10 px al entrar la fecha).
+  const xt = placa ? x + 10 * s : x;
+  if (iFecha >= 0) {
+    const fecha = textosFotograma[iFecha];
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(19,20,23,0.82)';
+    ctx.beginPath();
+    ctx.roundRect(x, y - 6 * s, ancho + 20 * s, 296 * s - (y - 6 * s), [6 * s, 6 * s, Math.max(0, ancho + 20 * s - (fecha.caja[2] - fecha.caja[0]) * s) > 1 ? 6 * s : 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  } else if (placa) {
     // Hiperreal: el relieve nítido y con luz de arriba se comía la línea; va en una placa oscura como la del año.
     ctx.globalAlpha = 1;
     ctx.fillStyle = LG.tinta(0.62);
     ctx.beginPath();
-    ctx.roundRect(x - 10 * s, y - 6 * s, ancho + 20 * s, tam * 1.25 + 10 * s, 6 * s);
+    ctx.roundRect(x, y - 6 * s, ancho + 20 * s, tam * 1.25 + 10 * s, 6 * s);
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
   } else {
@@ -2316,8 +2338,12 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
     ctx.shadowBlur = 3 * s;
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
   }
-  ctx.fillText(linea, x, y);
-  anotarTexto({tipo: 'fuente', texto: linea, caja: [x, y, x + ancho, y + tam * 1.25], px: LETRA_REEL.fuente}, w);
+  ctx.fillText(linea, xt, y);
+  if (iFecha >= 0) {
+    const f = textosFotograma[iFecha];
+    const k = 1080 / w;
+    textosFotograma[iFecha] = {...f, texto: `${f.texto} · ${linea}`, caja: [f.caja[0], +((y - 6 * s) * k).toFixed(1), Math.max(f.caja[2], +((x + ancho + 20 * s) * k).toFixed(1)), f.caja[3]], membrete: true, pxFuente: LETRA_REEL.fuente};
+  } else anotarTexto({tipo: 'fuente', texto: linea, caja: [xt, y, xt + ancho, y + tam * 1.25], px: LETRA_REEL.fuente}, w);
   ctx.restore();
 };
 

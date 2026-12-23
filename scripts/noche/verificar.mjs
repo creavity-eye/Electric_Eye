@@ -66,6 +66,11 @@ const pasos = [
   // Placas de telemetría (WebGL) frente a títulos, cifras y paneles (13-11, 9:16 t 14–17 s: «PASO 2» encima de
   // «STARSHIP · ASCENSO»): nunca se pisan, salen en las cajas del fotograma y el crítico ve el choque.
   ['Placas de telemetría: nunca pisan títulos ni cifras y salen en las cajas del fotograma', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-placas-texto.mjs']],
+  // Reels 9:16 de la galería (23-12): ninguna pastilla de la leyenda viva sale con el texto cortado (letra real, ES y EN,
+  // a 1080 y a la escala del crítico) y los cortes que el crítico veía (bloqueo-taiwan t6/t29, ormuz-flota t2/t17):
+  // fotograma del corte del plano nuevo, rellenos que no entran pegados a un corte y mar temático con fundido.
+  ['Leyenda viva: ningún texto de pastilla se corta (ES y EN)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-leyenda-cabe.mjs']],
+  ['Galería 9:16: el fotograma del corte es del plano nuevo y nada cambia el cuadro pegado a un corte', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cortes-galeria.mjs']],
   ['Crítico de vídeo: TEXTO ve una placa de telemetría pisada por el título (9:16 t14–17) y no marca la versión arreglada', 'python3', ['scripts/critico/prueba-critico-rotulos.py']],
   ['Crítico de vídeo: TEXTO caza la cifra que tapa el cohete y la torre o va pegada al título (9:16 t3, 14-11) y no marca el arreglo', 'python3', ['scripts/critico/prueba-critico-texto-sujeto.py']],
   // Llegada a órbita y acoplamiento (concepto): fases NASA presentes y en orden, escala real, sin interpenetración, ES/EN.

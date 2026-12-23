@@ -549,7 +549,7 @@
   },
   {
    "id": "e00yk",
-   "desde": 1.7,
+   "desde": 3,
    "hasta": 6,
    "oculto": false,
    "tipo": "pais",

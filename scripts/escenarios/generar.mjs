@@ -20,6 +20,7 @@ import {conZonaEpoca} from '../../servidor/zona-epoca.mjs';
 import {duracionPropuesta, revisarPlanosTexto, textoDeLectura} from '../../servidor/lectura.mjs';
 import {normalizar, recortarVidas} from '../../servidor/vida-guion.mjs';
 import {ajustarLectura, sinFallosNuevos} from '../../servidor/legibilidad.mjs';
+import {rellenosConElCorte} from '../../servidor/rellenos-corte.mjs';
 const {revisarProyecto} = await import('../../servidor/mcp.mjs');
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -467,6 +468,9 @@ for (const esc of ESCENARIOS) {
           elementos: p.elementos, estilo: p.estilo, opciones: p.opciones});
         p.camara = a2.camara.map((k, i) => ({...k, id: `k${i}`}));
       }
+      // Rellenos que entran en los últimos 1,6 s de un plano: entran con el corte (servidor/rellenos-corte.mjs), salvo si
+      // eso trae avisos de cámara nuevos.
+      p.elementos = rellenosConElCorte(p, {avisos: (q) => avisosReel(q, {lugarPais: lugar})}).elementos;
       // Rótulos y cortes: el pintor recorta la vida de un elemento al corte si acaba menos de 1 s después de él, y retrasa
       // su entrada al corte si entra menos de 1 s antes (src/geo.ts, vidaEnPlanos). Con los cortes del reel eso dejaba
       // rótulos con menos tiempo del que tardan en leerse (juez de calidad, 19-10: HIMARS en Frente de Ucrania 9:16 se veía

@@ -39,14 +39,24 @@ try {
       console.log(`leyenda fuera de cuadro t=${t}: «Rusia» ${hay ? 'sí' : 'no'} (debe: ${debe ? 'sí' : 'no'})`);
     }
   }
-  // Irán a 35 s: fichas azul oscuro de EE. UU. (#1F4B8E, bando «Israel, EE. UU. y sus bases») en el Golfo; la fila azul
-  // de la leyenda hecha a mano (#4F7DBA) debe estar por ellas (identidad, o misma familia de color).
+  // Irán, plano de la flota (31–33,8 s): fichas azul oscuro de EE. UU. (#1F4B8E, bando «Israel, EE. UU. y sus bases») en el
+  // Golfo; la fila azul de la leyenda hecha a mano (#4F7DBA) debe estar por ellas (identidad, o misma familia de color).
+  // Desde el 23-12 el 9:16 no pasa de 4 bloques de texto (src/reel.ts TEXTOS_REEL_MAX: con el membrete y los rótulos
+  // V FLOTA y AL UDEID cabe UNA pastilla) y las filas del autor ceden una vez leídas: en el vídeo seguido la fila azul sale
+  // con su flecha y su flota (29–31 s) y, tras el corte de 31 s, la única pastilla es la de Irán (lo que más se ve; la
+  // flota la nombran sus rótulos). Se exige la fila azul ≥ 1 s con sus fichas en pantalla y nunca más de 0,5 s sin pastilla.
   {
     const p = JSON.parse(readFileSync('public/escenarios/iran.9x16.json', 'utf8'));
-    const cajas = await pag.evaluate(async ([p, t]) => { await window.eeFoto(p, 304, t); return window.eeTextosReel(); }, [p, 35]);
-    const hay = cajas.some((c) => c.tipo === 'leyenda' && /^Israel, EE\. UU\./.test(c.texto));
-    if (!hay) fallos.push('Irán t=35: falta la pastilla «Israel, EE. UU. y sus bases» con sus fichas en pantalla');
-    console.log(`Irán t=35: «Israel, EE. UU. y sus bases» ${hay ? 'sí' : 'no'} (debe: sí)`);
+    // Seguido desde 24 s (como en el vídeo: lo ya leído en los planos de antes cuenta).
+    const ts = Array.from({length: 25}, (_, i) => 24 + i * 0.5);
+    const r = await pag.evaluate(async ([p, ts]) => (await window.eeFotos(p, 304, ts, false))
+      .map((x) => ({t: x.t, ley: (x.cajas ?? []).filter((c) => c.tipo === 'leyenda').map((c) => c.texto)})), [p, ts]);
+    const conIsrael = r.filter((x) => x.t >= 28.5 && x.ley.some((t) => /^Israel, EE\. UU\./.test(t))).length;
+    if (conIsrael < 3) fallos.push(`Irán 28,5–36 s: la pastilla «Israel, EE. UU. y sus bases» sale en ${conIsrael} fotogramas con su flota en pantalla (debe ≥ 3, 1 s)`);
+    // Un relevo de pastillas deja medio segundo sin una entera (la que entra aún se despliega); más, no.
+    const vacios = r.filter((x, i) => x.t >= 32 && !x.ley.length && i > 0 && !r[i - 1].ley.length).map((x) => x.t);
+    if (vacios.length) fallos.push(`Irán: más de 0,5 s sin ninguna pastilla en ${vacios.join(', ')} s con la flota y las dianas en pantalla`);
+    console.log(`Irán 24–36 s: ${r.map((x) => `${x.t}:${x.ley.map((t) => t.split(' ')[0]).join('+') || '—'}`).join(' ')} (Israel en ${conIsrael} fotogramas desde 28,5 s)`);
   }
   await nav.close();
   console.log(fallos.length ? `\n${fallos.length} fallos:\n  ${fallos.join('\n  ')}` : '\nleyenda viva: nada fuera de cuadro');

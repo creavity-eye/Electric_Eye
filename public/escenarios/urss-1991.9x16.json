@@ -742,7 +742,7 @@
   },
   {
    "id": "e00wi",
-   "desde": 1.4,
+   "desde": 3,
    "hasta": 28.4,
    "oculto": false,
    "tipo": "pais",
@@ -758,7 +758,7 @@
   },
   {
    "id": "e00wj",
-   "desde": 1.44,
+   "desde": 3.04,
    "hasta": 28.4,
    "oculto": false,
    "tipo": "pais",
@@ -774,7 +774,7 @@
   },
   {
    "id": "e00wk",
-   "desde": 1.48,
+   "desde": 3.08,
    "hasta": 28.4,
    "oculto": false,
    "tipo": "pais",
@@ -790,7 +790,7 @@
   },
   {
    "id": "e00wl",
-   "desde": 1.52,
+   "desde": 3.12,
    "hasta": 28.4,
    "oculto": false,
    "tipo": "pais",
