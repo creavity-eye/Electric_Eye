@@ -32,9 +32,12 @@ const ok = (c, m) => { console.log(c ? 'ok   ' : 'FALLO', m); if (!c) fallos++; 
     await build({entryPoints: [ruta], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent'});
     const L = await import(`${out}?${Date.now()}`);
     const srgb = (c) => { const h = c.getHex(); return {r: (h >> 16) / 255, b: (h & 255) / 255}; };
-    const d = Object.fromEntries(Object.entries(L.luzPiezas(1)).map(([k, v]) => [k, v.getHex ? srgb(v) : v]));
+    // Con el cielo físico (src/cielo-fisico.ts, 23-12) el color sale de la elevación: calidez 1 es todo sol ≤ 10° y su
+    // inversa da el borde (10°, sol de ~4000 K: R/B 1,20 en sRGB, como una cámara con balance de día). El sol más bajo del
+    // mapa es 6° (solMapa); ahí se exige el sol cálido. Las fotos de referencia (referencias/cielo/) dan 1,78 a 2,8°.
+    const d = Object.fromEntries(Object.entries(L.luzPiezas(1, 6)).map(([k, v]) => [k, v.getHex ? srgb(v) : v]));
     const m = Object.fromEntries(Object.entries(L.luzPiezas(0.3)).map(([k, v]) => [k, v.getHex ? srgb(v) : v]));
-    ok(d.sol.r / d.sol.b >= 1.25 && d.cielo.b > d.cielo.r, `sol bajo: sol cálido R/B ${(d.sol.r / d.sol.b).toFixed(2)}, cielo frío (B ${d.cielo.b.toFixed(2)} > R ${d.cielo.r.toFixed(2)})`);
+    ok(d.sol.r / d.sol.b >= 1.25 && d.cielo.b > d.cielo.r, `sol bajo (6°): sol cálido R/B ${(d.sol.r / d.sol.b).toFixed(2)}, cielo frío (B ${d.cielo.b.toFixed(2)} > R ${d.cielo.r.toFixed(2)})`);
     ok(m.sol.r / m.sol.b < 1.25, `sol alto: luz casi neutra (R/B ${(m.sol.r / m.sol.b).toFixed(2)})`);
   }
 }
