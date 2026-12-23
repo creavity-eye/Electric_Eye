@@ -96,6 +96,11 @@ const pasos = [
   ['Coste con la misma imagen: saltos exactos en bocanadas, llama y agua (lo que no se ve no se calcula)', 'node', ['scripts/prueba-coste-exacto.mjs']],
   ['Llamas de cohete naturales e incandescentes: telemetría de imagen calibrada con los IFT-3/IFT-5 (borde vivo, núcleo blanco, se enfría, parpadea, alumbra la nube)', 'node', ['scripts/prueba-llama-natural.mjs']],
   ['Blancos fílmicos: lo que emite (núcleo de llama, alfa 250) llega a blanco con hombro de techo 1,0; la tierra conserva su techo 0,875 (FS = GPU = CPU)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-blancos-filmicos.mjs']],
+  // Partículas suaves (src/particulas-suaves.ts, 23-12): la nube del despegue y el humo de un impacto se funden con el suelo,
+  // la mesa y la fachada (corte recto en el contacto en el rango del IFT-5 real; main, el malo conocido, se sale), sin
+  // partículas el mismo fotograma byte a byte y el despegue del banco de llamas ≤ +5 % de coste.
+  ['Humo suave contra suelo, mesa y fachadas (contacto sin corte recto, sin humo idéntico, coste ≤ +5 %)', 'node', ['scripts/prueba-humo-suave.mjs', `--puerto=${PUERTO_BASE + 16760}`],
+    {solo: /(particul|efectos|mision-starship|capa-ataques|luz-piezas3d|detector_bache|humo|three|package-lock)/i}],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,

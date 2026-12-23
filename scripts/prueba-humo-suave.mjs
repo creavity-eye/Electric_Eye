@@ -6,8 +6,8 @@
 // se ensancha y se aclara sobre el suelo. En el banco (scripts/humo-suave-banco: suelo que escribe profundidad como el
 // relieve de MapLibre, la torre y la mesa, una manzana con su fachada), la versión de main («antes», servida con
 // LLAMAS_ANTES) y la de ahora en el MISMO navegador:
-//  1. Calibración: execution/detector_bache.py (contacto_recto: corte recto y abrupto con la nube encima) da 0,03–0,17 a
-//     los referentes reales del despegue (rango del real, con holgura ≤ BORDE_MAX).
+//  1. Calibración: execution/detector_bache.py (contacto_recto: corte recto y abrupto con la nube encima) da 0,03–0,18 a
+//     los referentes reales (despegue del IFT-5, polvo de un mortero y cortina de humo de DVIDS; rango del real ≤ BORDE_MAX).
 //  2. La nube del despegue (caja del sujeto «nube del despegue» que anota el motor) y el humo de un impacto contra una
 //     fachada: el corte recto del contacto (medido contra el mismo fotograma sin partículas) queda en el rango del real;
 //     con main (malo conocido) se sale.
@@ -55,14 +55,16 @@ const medir = (lista) => {
 
 // ── 1. Referentes reales ────────────────────────────────────────────────────────────────────────────────────────
 const REFS = ['referencias/llamas/despegue-nube-ift5.jpg', 'referencias/llamas/despegue-columna-ift5.jpg',
-  ...[1, 6, 12, 18, 24].map((i) => `referencias/llamas/serie-ift5-despegue/f${String(i).padStart(2, '0')}.jpg`)];
+  ...[1, 6, 12, 18, 24].map((i) => `referencias/llamas/serie-ift5-despegue/f${String(i).padStart(2, '0')}.jpg`),
+  // DVIDS (dominio público, referencias/humo/FUENTES.md): el polvo de un disparo y una cortina de humo sobre el suelo.
+  'referencias/humo/dvids-mortero-t12.jpg', 'referencias/humo/dvids-vado-t14.jpg', 'referencias/humo/dvids-vado-t18.jpg'];
 {
   const r = spawnSync('python3', ['-c', `
 import sys, json; sys.path.insert(0, 'execution')
 import detector_bache as D
 print(json.dumps([D.contacto_recto(f, lados=1) for f in sys.argv[1:]]))`, ...REFS], {cwd: RAIZ, encoding: 'utf8'});
   const v = JSON.parse(r.stdout.trim());
-  ok(v.every((x) => x <= BORDE_MAX), `referentes reales (IFT-5): borde recto ${v.join(' · ')} ≤ ${BORDE_MAX}`);
+  ok(v.every((x) => x <= BORDE_MAX), `referentes reales (IFT-5 y DVIDS): corte recto ${v.join(' · ')} ≤ ${BORDE_MAX}`);
 }
 
 // ── 2–4. Banco: antes (main) y ahora ─────────────────────────────────────────────────────────────────────────────
