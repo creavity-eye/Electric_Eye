@@ -123,8 +123,8 @@ ok(errViejo > 0.5, `malo conocido: el lienzo de 8 bits con globalAlpha se pasa (
     return v;
   }));
   const igual = (a, b) => { for (let y = 12; y < 18; y++) for (let x = 30; x < 170; x++) if (a[(y * AW + x) * 4] !== b[(y * AW + x) * 4]) return false; return true; };
-  ok(igual(translucido.resolver(undefined, AW, D / n, [[30, 12, 170, 18]]), translucido.resolver()) && !igual(translucido.resolver(undefined, AW, D / n), translucido.resolver()),
-    'un texto translúcido sobre lo que se mueve queda nítido dentro de su caja (sin la caja, se emborronaría)');
+  ok(igual(translucido.resolver(undefined, AW, D / n, [[30, 12, 170, 18]]), translucido.resolver()) && igual(translucido.resolver(undefined, AW, D / n), translucido.resolver()),
+    'un texto translúcido sobre lo que se mueve queda nítido, con su caja y sin ella (la línea de fuentes del pie no la anota)');
 }
 
 // ── 3. Largo de la estela frente al vídeo real ───────────────────────────────────────────────────────────────────────

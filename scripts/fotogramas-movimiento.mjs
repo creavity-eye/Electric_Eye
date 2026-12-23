@@ -50,6 +50,7 @@ try {
       const a0 = Date.now();
       await pag.evaluate(([q2]) => window.eePerfilVideo(q2, 960), [p]);
       const plan = await pag.evaluate(() => window.eeObturador ?? []);
+      if (process.env.EE_DEPURA) console.log('textos tras el vídeo:', await pag.evaluate(() => JSON.stringify([typeof window.eeTextosReel, window.eeTextosReel?.()?.slice(0, 3)])));
       planes[`${modo}-${f}`] = {plan, s: (Date.now() - a0) / 1000};
       console.log(`${modo} f${f}: ${((Date.now() - a0) / 1000).toFixed(0)} s`, JSON.stringify(plan.at(-1) ?? null));
       await pag.close();

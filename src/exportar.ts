@@ -1043,10 +1043,6 @@ export const planesObturador = async (p: Proyecto, tiempos: number[], anchoCss: 
       previo = t;
       await r.fotograma(t);
       const plan = r.planMovimiento(t);
-      // Los textos del instante: el relleno del acumulador no los toca (eeTextosReel da px de un cuadro de 1080 de ancho).
-      const kTexto = p.ancho / 1080;
-      const textos = ((globalThis as unknown as {eeTextosReel?: () => {caja?: number[]}[]}).eeTextosReel?.() ?? [])
-        .filter((c) => c?.caja?.length === 4).map((c) => c.caja!.map((v) => v * kTexto) as [number, number, number, number]);
       res.push({t, px: plan.px, n: plan.n, partes: plan.partes.map((q) => ({nombre: q.nombre, px: Math.round(q.px * 100) / 100}))});
     }
     return res;
@@ -1323,7 +1319,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
   const lctx = r.lienzo.getContext('2d')!;
   const antiguo = typeof location !== 'undefined' && new URLSearchParams(location.search).get('obturador') === 'antiguo';
   const limitesPlano = (t: number) => r.limitesPlano(t);
-  const registro = (globalThis as unknown as {eeObturador?: {i: number; t: number; n: number; px: number; partes: {nombre: string; px: number}[]}[]}).eeObturador ??= [];
+  const registro = (globalThis as unknown as {eeObturador?: {i: number; t: number; n: number; px: number; partes: {nombre: string; px: number}[]; textos?: number[][]}[]}).eeObturador ??= [];
   let codificando: Promise<void> | null = null;
   for (let i = desdeF; i < hastaF; i++) {
     if (cancelado()) {
@@ -1352,7 +1348,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
       const kTexto = p.ancho / 1080;
       const textos = ((globalThis as unknown as {eeTextosReel?: () => {caja?: number[]}[]}).eeTextosReel?.() ?? [])
         .filter((c) => c?.caja?.length === 4).map((c) => c.caja!.map((v) => v * kTexto) as [number, number, number, number]);
-      registro.push({i, t, n: plan.n, px: +plan.px.toFixed(2), partes: plan.partes.map((x) => ({nombre: x.nombre, px: +x.px.toFixed(2)}))});
+      registro.push({i, t, n: plan.n, px: +plan.px.toFixed(2), partes: plan.partes.map((x) => ({nombre: x.nombre, px: +x.px.toFixed(2)})), textos});
       anotar(`subfotogramas=${plan.n}`, 0);
       if (plan.n > 1) {
         // Las vistas se quedan dentro del plano del fotograma (no se mezclan dos planos en un corte).

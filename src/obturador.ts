@@ -100,8 +100,9 @@ export const acumulador = (largo: number) => {
      * dos vistas seguidas) mayor que PASO_MAX_PX —el tope N_MAX no llegó a una estela continua: 101 px con 15 vistas son 15
      * copias a 6,7 px, una trama fina sobre la estela—, lo que se mueve (la luz del píxel cambia ≥ 4 niveles entre vistas)
      * rellena el hueco entre copias con una gaussiana de σ = paso/√12 (la desviación de la caja de un paso que representa
-     * cada vista); lo quieto (la torre en el centro de un acercamiento) queda nítido, y los textos (`quietas`, cajas en px:
-     * un texto translúcido sobre un mapa que se mueve cambia de luz aunque él no se mueva) no se tocan.
+     * cada vista); lo quieto (la torre en el centro de un acercamiento) queda nítido, y lo que en la media conserva un borde
+     * fuerte (un texto translúcido sobre un mapa que se mueve cambia de luz aunque él no se mueva; las fuentes del pie no
+     * anotan su caja) o cae en `quietas` (cajas de texto en px) no se toca.
      */
     resolver(destino?: Uint8ClampedArray, ancho = 0, paso = 0, quietas: [number, number, number, number][] = []) {
       const out = destino ?? new Uint8ClampedArray(largo);
@@ -118,6 +119,17 @@ export const acumulador = (largo: number) => {
       for (const [x0, y0, x1, y1] of quietas) {
         for (let y = Math.max(0, Math.floor(y0) - 2); y < Math.min(alto, Math.ceil(y1) + 2); y++)
           quieto.fill(1, y * ancho + Math.max(0, Math.floor(x0) - 2), y * ancho + Math.min(ancho, Math.ceil(x1) + 2));
+      }
+      // Lo nítido en la media es lo que no se mueve (o se mueve menos que un paso): un texto o una línea fija sobre un fondo
+      // que se mueve conserva un borde de ≥ 32 niveles por píxel, mientras que cada copia de un borde que se mueve pesa 1/N.
+      // Se protege con 2 px de margen (el halo del texto).
+      for (let y = 1; y < alto - 1; y++) {
+        for (let x = 1; x < ancho - 1; x++) {
+          const j = y * ancho + x, i = j * 4;
+          const l = (q: number) => media[q] * 0.3 + media[q + 1] * 0.59 + media[q + 2] * 0.11;
+          const g = Math.max(Math.abs(l(i + 4) - l(i - 4)), Math.abs(l(i + ancho * 4) - l(i - ancho * 4))) / 2;
+          if (g >= 32) for (let dy = -2; dy <= 2; dy++) quieto.fill(1, j + dy * ancho - 2, j + dy * ancho + 3);
+        }
       }
       for (let j = 0, i = 0; j < pxs; j++, i += 4) {
         const r = quieto[j] ? 0 : lMax[j] - lMin[j];
