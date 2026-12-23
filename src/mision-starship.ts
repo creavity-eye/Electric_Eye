@@ -38,6 +38,7 @@ import {CLARO, dirSol, distBorde, enClaro} from './claro-plataforma';
 import {precargarAccesos, trazarAcceso, type Via, viasCercanas} from './accesos-osm';
 import {fuerzaSombra, mallaAcceso, sombraCilindro, type TerrenoPlataforma, terrenoPlataforma} from './plataforma-terreno';
 import {despejar, quitarDespeje} from './zonas-despejadas';
+import {declararCajas, declararSuelo, SUAVE_GLSL, suavizarParticulas} from './particulas-suaves';
 import {solEnLugar} from './luz-piezas3d';
 import {SOL_AZIMUT, SOMBRA_POR_ALTURA} from './estelas';
 
@@ -468,12 +469,21 @@ varying vec2 vE;
 varying vec4 vC;
 varying float vVar;
 varying float vSem;
+${SUAVE_GLSL}
+#ifdef SUAVE
+// Partículas suaves (src/particulas-suaves.ts): el punto del cuadro deshecha la proyección y el radio en el marco.
+varying vec4 vSuaveH;
+varying float vSuaveR;
+#endif
 void main() {
   vC = aColor;
   vVar = aTRV.z;
   vSem = fract(aTRV.y * 0.15915 + aTRV.z * 0.37);
   vec4 c = projectionMatrix * modelViewMatrix * vec4(aCentro, 1.0);
   float px = aTRV.x * uFoco / max(c.w, 1e-6);
+  #ifdef SUAVE
+  vSuaveR = length(eeDesproyecta(c + vec4(px / uRes.x * c.w, 0.0, 0.0, 0.0)) - eeDesproyecta(c));
+  #endif
   float cs = cos(aTRV.y);
   float sn = sin(aTRV.y);
   vec2 e = vec2(cs * position.x - sn * position.y, sn * position.x + cs * position.y);
@@ -482,6 +492,10 @@ void main() {
   c.xy += e * px / uRes * c.w;
   if (aColor.a <= 0.002 || c.w <= 0.0) c = vec4(2.0, 2.0, 2.0, 1.0);
   gl_Position = c;
+  #ifdef SUAVE
+  // Las cuatro esquinas tienen la misma w: la interpolación es lineal y el fragmento sale exacto en el plano del cuadro.
+  vSuaveH = uSuaveInv * c;
+  #endif
 }`;
 const BB_FRAG = /* glsl */ `
 uniform sampler2D uMapa;
@@ -499,7 +513,21 @@ ${RUIDO_GLSL}
 // Densidad de la bocanada (DENS_GLSL de src/efectos-ataque.ts, el mismo volumen que particulas()): blando, erosionado por
 // ruido 3D deformado e «hinchado» (lóbulos tipo coliflor), sin el disco de textura que en grupo se leía como mancha plana.
 ${DENS_GLSL}
+${SUAVE_GLSL}
+#ifdef SUAVE
+varying vec4 vSuaveH;
+varying float vSuaveR;
+#endif
 void main() {
+  // Partículas suaves (src/particulas-suaves.ts): se funde con el suelo, el tablero de la mesa y las columnas de la torre en
+  // vez de cortarse en recta; antes que el ruido (donde da 0 no se calcula nada).
+  float suave = 1.0;
+  #ifdef SUAVE
+  suave = eeSuave(vSuaveH.xyz / vSuaveH.w, vSuaveR);
+  if (suave <= 0.0) discard;
+  #endif
+  // Erosión junto a la superficie: los grumos de la bocanada se comen antes que su núcleo (borde de nube, no de regla).
+  float ero = (1.0 - suave) * EE_EROSION;
   if (uVolumen > 0.5) {
     // Volumen con autosombra hacia el sol (crítica del 12-11: la nube del despegue era una mancha blanca plana; en la
     // retransmisión del IFT-5 el vapor tiene cara al sol clara, sombra azulada y grumos).
@@ -508,8 +536,8 @@ void main() {
     vec2 q = rot * (clamp(vUv, 0.0, 1.0) * 2.0 - 1.0);
     float z = vSem * 37.0 + uT * 0.09;
     // Umbral de descarte en densidad (av < 0,003): lo que no llega no calcula el resto del ruido (DENS_GLSL).
-    float d = eeDensHasta(q, z, 0.003 / max(vC.a, 1e-6));
-    float av = vC.a * d;
+    float d = eeDensHasta(q, z, ero + 0.003 / max(vC.a * suave, 1e-6));
+    float av = vC.a * max(d - ero, 0.0) * suave;
     if (av < 0.003) discard;
     vec3 sl = normalize(vec3(uSol, 0.7));
     vec2 ls = rot * sl.xy;
@@ -529,7 +557,7 @@ void main() {
   }
   vec2 uv = (clamp(vUv, 0.0, 1.0) * 0.92 + 0.04 + vec2(mod(vVar, 2.0), floor(vVar / 2.0))) * 0.5;
   vec4 t = texture2D(uMapa, uv);
-  float a = vC.a * t.a;
+  float a = vC.a * max(t.a - ero, 0.0) * suave;
   if (a < 0.003) discard;
   // Pseudo-normal de bola: cara al sol clara, la otra en sombra (el volumen de cada bocanada).
   float r2 = min(dot(vE, vE), 1.0);
@@ -757,6 +785,7 @@ const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
   });
   const malla = new THREE.Mesh(geo, mat);
   malla.frustumCulled = false;
+  suavizarParticulas(malla, mat);
   const P: Bocanada[] = Array.from({length: n}, () => ({p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0, rot: 0, v: 0}));
   const orden = Array.from({length: n}, (_, i) => i);
   const prof = new Float32Array(n);
@@ -1225,6 +1254,8 @@ let numPlataforma = 0;
 export const misionStarship = (o: OpcionesMision): Efecto => {
   const grupo = new THREE.Group();
   grupo.position.copy(o.en);
+  // El suelo de la plataforma (z = 0 del grupo, la losa): la nube, el vapor y las salpicaduras se funden con él.
+  declararSuelo(grupo, 0);
   const k = o.escala;
   const plan = planMision(o.fases);
   const reloj = relojMision(plan);
@@ -1315,6 +1346,16 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     torre.rotation.z = Math.atan2(-Math.cos((rumbo * Math.PI) / 180), -Math.sin((rumbo * Math.PI) / 180));
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
+    // Partículas suaves (src/particulas-suaves.ts): el vapor y el polvo se funden con el tablero de la mesa (marco en cajón
+    // de 30 m, de ALTO_MESA − 4,6 a ALTO_MESA, con el faldón encima) y con las cuatro columnas de la torre (1,4 m, a ±6 m
+    // de su eje en x = 24), las piezas opacas del modelo (src/modelos-nuevos.ts, torreLanzamiento); la celosía y las patas
+    // dejan ver la nube de detrás y no cuentan.
+    const t0 = torre;
+    declararCajas(grupo, [
+      {obj: t0, caja: new THREE.Box3(new THREE.Vector3(-15, -15, ALTO_MESA - 4.6), new THREE.Vector3(15, 15, ALTO_MESA + 1.4))},
+      ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => ({obj: t0,
+        caja: new THREE.Box3(new THREE.Vector3(24 + sx * 6 - 0.7, sy * 6 - 0.7, 0), new THREE.Vector3(24 + sx * 6 + 0.7, sy * 6 + 0.7, 135))})),
+    ]);
     despejar(idDespeje, origen[0], origen[1], torre.rotation.z, Math.hypot(CLARO.a, CLARO.b) + 40, (x, y) => enClaro(x, y, 6));
     // Carretera de acceso hasta la vía REAL de OSM más cercana (src/accesos-osm.ts); solo a escala real y con sitio real.
     if (o.origen && k === 1) {

@@ -15,6 +15,7 @@
 // - Traza en el suelo (proyección del vuelo): discontinua, en el color del bloque del que dispara.
 import * as THREE from 'three';
 import {LLAMA_FRAG, LLAMA_VERT} from './llama-incandescente';
+import {declararSuelo, SUAVE_GLSL, suavizarParticulas} from './particulas-suaves';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {POS_SOL} from './estelas';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, lanzadorCupula, MOTORES_SUPER_HEAVY, pilaStarship, radarCupula, tamir,
@@ -338,6 +339,13 @@ uniform vec4 uFuego;
 varying vec4 vC;
 varying vec3 vSol;
 varying vec4 vFuego;
+${SUAVE_GLSL}
+#ifdef SUAVE
+// Partículas suaves (src/particulas-suaves.ts): el centro en recorte, el medio lado del cuadro en NDC y el radio en el marco.
+varying vec4 vSuaveClip;
+varying vec2 vSuaveMedio;
+varying float vSuaveR;
+#endif
 void main() {
   vC = aColor;
   vSem = aSemilla;
@@ -352,6 +360,12 @@ void main() {
   }
   gl_Position = projectionMatrix * mv;
   gl_PointSize = aColor.a <= 0.002 ? 0.0 : aTam * uFoco / max(gl_Position.w, 0.0001);
+  #ifdef SUAVE
+  vSuaveClip = gl_Position;
+  vSuaveMedio = gl_PointSize / uRes;
+  vSuaveR = gl_PointSize > 0.0 ? length(eeDesproyecta(gl_Position + vec4(vSuaveMedio.x * gl_Position.w, 0.0, 0.0, 0.0))
+    - eeDesproyecta(gl_Position)) : 0.0;
+  #endif
   vSol = vec3(0.0, 0.0, 1.0);
   if (uVolumen > 0.5 && gl_PointSize > 0.0) {
     // El sol en el espacio de la pantalla: se proyecta medio diámetro de la bocanada hacia él; lo que se desplaza en píxeles
@@ -380,9 +394,25 @@ ${RUIDO_GLSL}
 // Densidad de la bocanada (DENS_GLSL): grumos pequeños tipo coliflor como en las explosiones de referencia, docs:
 // referencias/videos/us-space-force, 120–127 s.
 ${DENS_GLSL}
+${SUAVE_GLSL}
+#ifdef SUAVE
+varying vec4 vSuaveClip;
+varying vec2 vSuaveMedio;
+varying float vSuaveR;
+#endif
 void main() {
+  // Partículas suaves (src/particulas-suaves.ts): el punto del cuadro en 3D y su distancia al suelo, a la mesa o a la
+  // fachada de detrás; antes que el ruido (donde da 0 no se calcula nada).
+  float suave = 1.0;
+  #ifdef SUAVE
+  vec2 qs = gl_PointCoord * 2.0 - 1.0;
+  suave = eeSuave(eeDesproyecta(vSuaveClip + vec4(vec2(qs.x, -qs.y) * vSuaveMedio * vSuaveClip.w, 0.0, 0.0)), vSuaveR);
+  if (suave <= 0.0) discard;
+  #endif
+  // Erosión junto a la superficie: los grumos de la bocanada se comen antes que su núcleo (borde de nube, no de regla).
+  float ero = (1.0 - suave) * EE_EROSION;
   vec4 t = texture2D(uMapa, gl_PointCoord);
-  float a = vC.a * t.a;
+  float a = vC.a * max(t.a - ero, 0.0) * suave;
   vec3 c = vC.rgb * t.rgb;
   if (uVolumen > 0.5) {
     // Sombreado propio de cada bocanada (humo con volumen): normal de una esfera blanda más el relieve de los grumos de la
@@ -394,8 +424,9 @@ void main() {
     mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
     vec2 q = rot * q0;
     float z = vSem * 37.0 + uT * 0.11;
-    float d = eeDensHasta(q, z, 0.002);
-    if (d <= 0.002) discard;
+    float d = eeDensHasta(q, z, 0.002 + ero);
+    float de = d - ero;
+    if (de <= 0.002) discard;
     // Relieve de los grumos (gradiente de la densidad) y autosombreado: densidad acumulada hacia el sol.
     vec2 ls = rot * vSol.xy;
     float e = 0.12;
@@ -406,8 +437,8 @@ void main() {
     float sombra = exp(-3.0 * eeDens(q + ls * 0.4, z));
     float dif = clamp((dot(n, normalize(vSol)) + 0.3) / 1.3, 0.0, 1.0) * mix(1.0, sombra, 0.75);
     vec3 luz = mix(vec3(0.22, 0.25, 0.32), vec3(2.6, 2.4, 2.05), pow(dif, 1.25));
-    t = vec4(1.0, 1.0, 1.0, d);
-    a = vC.a * d;
+    t = vec4(1.0, 1.0, 1.0, de);
+    a = vC.a * de * suave;
     // Dispersión hacia delante (Henyey-Greenstein, g = 0,6): con el sol detrás del humo, el borde fino se enciende (filo
     // plateado de las fotos); el núcleo denso no, porque la luz no lo atraviesa.
     vec3 sl = normalize(vSol);
@@ -543,6 +574,8 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volu
       uFuegoI: {value: 0}, uT: TIEMPO_PARTICULAS},
   });
   const puntos = new THREE.Points(geo, mat);
+  // Se funde con el suelo, la mesa o las fachadas que declare su efecto (src/particulas-suaves.ts).
+  suavizarParticulas(puntos, mat);
   /** Ilumina el humo con la llama: centro (espacio del objeto), radio de alcance e intensidad (0 apaga). */
   const fuego = (centro: THREE.Vector3 | null, radio: number, intensidad: number) => {
     const u = mat.uniforms;
@@ -925,6 +958,8 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
   // Radio de la onda: el de mundo, entre IMPACTO_MIN_PX y IMPACTO_MAX_PX en pantalla.
   let escala = escala0;
   grupo.position.copy(en);
+  // El suelo bajo el impacto (z = 0 del grupo): el humo y el polvo se funden con él (src/particulas-suaves.ts).
+  declararSuelo(grupo, 0);
   const pal = PALETA_ATAQUE.impacto;
   const luz = destello(pal.destello, texHalo(), true);
   // Mancha de color bajo el destello (mezcla normal): sin ella el blanco se perdía sobre la tierra clara.
@@ -1086,6 +1121,8 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number,
   // Radio del estallido: el de mundo, con un mínimo de 36 px.
   let escala = escala0;
   grupo.position.copy(en);
+  // El suelo bajo el estallido: los hilos de humo de los restos que caen se funden con él (src/particulas-suaves.ts).
+  declararSuelo(grupo, Math.min(0, suelo - en.z));
   const pal = PALETA_ATAQUE;
   const luz = destello(pal.defensa.nucleo);
   const filo = destello(pal.defensa.brillo);
@@ -1212,6 +1249,7 @@ export const LANZAMIENTO = {despegue: 2.2, separacion: 24, fin: 40};
 export const lanzamientoStarship = (o: OpcionesLanzamiento): Efecto => {
   const grupo = new THREE.Group();
   grupo.position.copy(o.en);
+  declararSuelo(grupo, 0);
   grupo.rotation.z = -(((o.rumbo ?? 90) - 90) * Math.PI) / 180;
   const k = o.escala;
   const local = new THREE.Group(); // en metros

@@ -64,6 +64,12 @@ const marcaEmision = (x: THREE.Material) => {
     emisoras.set(s, m);
   }
   m.uniforms = s.uniforms; // los mismos uniformes (tiempo, opacidad) que el pase de color
+  // Las variantes que el material fija al pintarse (partículas suaves, src/particulas-suaves.ts), también en la marca.
+  if (s.defines?.SUAVE !== m.defines?.SUAVE || s.defines?.SUAVE_CAJAS !== m.defines?.SUAVE_CAJAS
+    || s.defines?.SUAVE_ALTURAS !== m.defines?.SUAVE_ALTURAS) {
+    m.defines = {...s.defines, EMISION_MARCA: ''};
+    m.needsUpdate = true;
+  }
   return m;
 };
 

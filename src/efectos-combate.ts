@@ -18,6 +18,7 @@ import {
   TIEMPO_PARTICULAS,
 } from './efectos-ataque';
 import {lanzadorCupula, radarCupula} from './modelos-nuevos';
+import {declararAlturas, declararSuelo, mapaAlturasEdificios} from './particulas-suaves';
 import {crearPieza} from './modelos3d';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -54,10 +55,15 @@ const HUMO_VIDA = 38;
  *   · 0,3–60 s: llamas en el hueco y columna de humo oscuro que sube y se tuerce con el viento (cizalla con la altura).
  *   · De noche: resplandor naranja sobre la calle y los alrededores (más el de las fachadas, en el sombreador).
  */
-export const impactoUrbano = (g: Golpe, en: THREE.Vector3): Efecto => {
+export const impactoUrbano = (g: Golpe, en: THREE.Vector3, edificios?: {anillos: [number, number][][]; h: number}[]): Efecto => {
   const R = g.radio;
   const grupo = new THREE.Group();
   grupo.position.copy(en);
+  // Partículas suaves (src/particulas-suaves.ts): el humo, el polvo y los escombros se funden con la calle (z = 0, la cota
+  // más baja de la planta del edificio) y con las fachadas de los edificios de alrededor (los de los datos que eligen la
+  // fachada, src/capa-ataques.ts) en vez de cortarse en recta contra ellas.
+  declararSuelo(grupo, 0);
+  if (edificios?.length) declararAlturas(grupo, mapaAlturasEdificios(edificios, -140, -140, 280));
   const base = impacto(V3(), g.t0, R * 2.2);
   grupo.add(base.grupo);
   const pal = PALETA_ATAQUE.impacto;

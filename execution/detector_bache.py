@@ -402,6 +402,74 @@ def mar_abierto(ruta):
     return round(float(((a[..., 2] - a[..., 0] > 0.06) & (lum < 0.45)).mean()), 3)
 
 
+def contacto_recto(ruta, fondo=None, T=24, R=0.6, D=3, lados=4, capa=False, mascara=None):
+    """Corte recto de partículas contra el suelo, la mesa o una fachada (three-humo-suave, 23-12): la bocanada es un cuadro de
+    cara a la cámara y, sin suavizar, la superficie que cruza su plano la corta en una RECTA. Borde recto entre la nube y lo
+    que queda al otro lado: paso de luz ABRUPTO saliendo de la nube (≥ T niveles en 2·D px y ≥ R veces el paso en 6·D px:
+    una base que se funde en un degradado no cuenta), con nube en su lado (con `fondo`, el mismo fotograma sin partículas: la
+    diferencia es la presencia del humo; sin él, nube = clara y poco saturada) y la recta a ±30° del borde: la nube encima
+    del suelo y, con lados=4, también al lado de una fachada (el cuadro girado 90°, 180° y 270°). Hough como en medir(): el
+    tramo recto contiguo más largo (huecos ≤ 3 px) / lado corto del recorte.
+    capa=True: la imagen es SOLO la capa de partículas sobre negro (las superficies que tapan, en la profundidad y negras):
+    la luz es la presencia del humo y el fondo no mete bordes (el horizonte detrás de la nube no es un corte). `mascara`:
+    lo que tapa en blanco sobre negro; a ≤ 4 px de su silueta no cuenta (una pared o la mesa delante del humo lo tapan de
+    verdad, también en la foto; el corte es el de DENTRO de la superficie, donde el cuadro de la bocanada la atraviesa).
+    Calibración (scripts/prueba-humo-suave.mjs): las fotos del despegue del IFT-5 dan poco (la base de la nube real no tiene
+    borde); la nube y el humo de main contra el suelo y la fachada del banco, mucho."""
+    im = np.asarray(Image.open(ruta).convert('RGB'), dtype=np.float32)
+    L = im @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    if capa:
+        S = P = L
+    elif fondo is not None:
+        fb = np.asarray(Image.open(fondo).convert('RGB'), dtype=np.float32)
+        P = np.abs(im - fb).max(axis=2)
+        S = P
+    else:
+        mx, mn = im.max(axis=2), im.min(axis=2)
+        sat = (mx - mn) / np.maximum(mx, 1)
+        S = L
+        P = np.where((sat < 0.25) & (L > 120), L, 0)
+    fuera = np.zeros(L.shape, dtype=bool)
+    if mascara is not None:
+        M = np.asarray(Image.open(mascara).convert('L'), dtype=np.float32) > 128
+        sil = np.zeros_like(M)
+        sil[1:] |= M[1:] != M[:-1]
+        sil[:, 1:] |= M[:, 1:] != M[:, :-1]
+        for _ in range(2 * D + 4):
+            g = sil.copy()
+            g[1:] |= sil[:-1]; g[:-1] |= sil[1:]; g[:, 1:] |= sil[:, :-1]; g[:, :-1] |= sil[:, 1:]
+            sil = g
+        fuera = sil
+    lado = min(L.shape)
+    mejor = 0
+    for k in range(lados):
+        Sk, Pk, Fk = np.rot90(S, k), np.rot90(P, k), np.rot90(fuera, k)
+        h, w = Sk.shape
+        s2 = np.zeros_like(Sk)
+        s8 = np.zeros_like(Sk)
+        s2[D:-D] = Sk[:-2 * D] - Sk[2 * D:]
+        s8[3 * D:-3 * D] = np.abs(Sk[:-6 * D] - Sk[6 * D:])
+        arriba = np.zeros_like(Pk)
+        arriba[D:] = Pk[:-D]
+        ys, xs = np.nonzero((s2 >= T) & (s2 >= R * s8) & (arriba > 20) & ~Fk)
+        if len(xs) < 10:
+            continue
+        diag = int(np.hypot(h, w)) + 1
+        for grados in np.arange(60, 121, 1.5):
+            a = np.deg2rad(grados)
+            rho = np.round((xs * np.cos(a) + ys * np.sin(a)) / 2).astype(int) + diag
+            r = int(np.bincount(rho).argmax())
+            sel = rho == r
+            t = np.sort(-xs[sel] * np.sin(a) + ys[sel] * np.cos(a))
+            largo, ini = 0, t[0] if len(t) else 0
+            for p, q in zip(t[:-1], t[1:]):
+                if q - p > 3:
+                    ini = q
+                largo = max(largo, q - ini)
+            mejor = max(mejor, largo)
+    return round(float(mejor / lado), 3)
+
+
 def noche_sin_luces(ruta):
     """Noche sin luces (estilos luces, noche y noche dramática; --noche, 15-11): cuadro oscuro (mediana de luminancia < 0,2)
     sin luz de ciudad (< 0,5 % de píxeles encendidos y CÁLIDOS: luminancia > 0,3 y rojo > azul + 0,08; los rótulos blancos no

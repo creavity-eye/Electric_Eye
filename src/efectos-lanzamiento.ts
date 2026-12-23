@@ -6,6 +6,7 @@
 //
 // Todo es función del segundo del proyecto (determinista). Marco local en metros, x = dirección del foso de llamas (la
 // plataforma genérica lo tiene hacia +x), z arriba.
+import {declararSuelo} from './particulas-suaves';
 import * as THREE from 'three';
 import {
   azar, clamp01, destello, type Efecto, liberar, lin, penacho, particulas, suave, texBocanada, texHalo,
@@ -110,6 +111,8 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
   const d = datosDespegue(o.vehiculo);
   const grupo = new THREE.Group();
   grupo.position.copy(o.en);
+  // El suelo de la plataforma (z = 0): la nube y el polvo se funden con él (src/particulas-suaves.ts).
+  declararSuelo(grupo, 0);
   grupo.rotation.z = -(((o.foso ?? 0) - 90) * Math.PI) / 180; // +x local = rumbo del foso
   const k = o.escala;
   const local = new THREE.Group();
@@ -293,6 +296,7 @@ export const aterrizajePropulsor = (o: OpcionesAterrizaje): Efecto => {
   if (!f9) throw new Error('Falta Falcon 9 en el catálogo');
   const grupo = new THREE.Group();
   grupo.position.copy(o.en);
+  declararSuelo(grupo, 0);
   const k = o.escala;
   const local = new THREE.Group();
   local.scale.setScalar(k);

@@ -79,7 +79,9 @@ const proyectil = (e: ElemAtaque): THREE.Object3D | undefined => {
 class Espera extends Error {}
 
 /** Punto de impacto (metros respecto al ancla), altura sobre la calle y cota absoluta del suelo bajo el edificio (m). */
-type Ajuste = {x: number; y: number; alto: number; suelo: number};
+/** Edificios alrededor de la fachada (huellas en m respecto a ella, y al norte; altura en m): el humo se funde con ellos. */
+type EdificiosCerca = {anillos: [number, number][][]; h: number}[];
+type Ajuste = {x: number; y: number; alto: number; suelo: number; edificios?: EdificiosCerca};
 
 const hashTexto = (s: string) => {
   let h = 2166136261;
@@ -121,6 +123,7 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
   if (!fs.length) return defecto;
   const kx = 111320 * Math.cos((ll0.lat * Math.PI) / 180), ky = 110540;
   let mejor: {d: number; x: number; y: number; h: number; q: number[][]} | null = null;
+  const cerca: {q: number[][]; h: number}[] = [];
   for (const f of fs) {
     const pr = f.properties as Record<string, unknown>;
     if (pr.hide_3d === true || pr.hide_3d === 'true') continue;
@@ -137,6 +140,7 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
         cx += x; cy += y;
       }
       if (minx > 130 || maxx < -130 || miny > 130 || maxy < -130) continue;
+      cerca.push({q, h: h > 0 ? h : 12});
       cx /= q.length; cy /= q.length;
       let dMin = Infinity, bx = 0, by = 0, dentro = false;
       for (let i = 0, j = q.length - 1; i < q.length; j = i++) {
@@ -169,8 +173,12 @@ const ajustarAEdificio = (map: MapLibre, ancla: MercatorCoordinate, metro: numbe
     for (let i = 0; i < mejor.q.length; i += paso) suelo = Math.min(suelo, cota(p.x + mejor.q[i][0], p.y + mejor.q[i][1]));
   }
   suelo = Math.min(suelo, cota(p.x + mejor.x, p.y + mejor.y));
+  // Los edificios de alrededor respecto a la fachada (el grupo del impacto): las partículas suaves del humo y del polvo se
+  // funden con ellos en vez de cortarse en recta contra su pared (src/particulas-suaves.ts).
+  const mx = mejor.x, my = mejor.y;
+  const edificios = cerca.map((c) => ({h: c.h, anillos: [c.q.map(([x, y]) => [x - mx, y - my] as [number, number])]}));
   // De metros respecto al blanco (ll0) a metros respecto al ancla.
-  return {x: p.x + mejor.x, y: p.y + mejor.y, alto, suelo};
+  return {x: p.x + mejor.x, y: p.y + mejor.y, alto, suelo, edificios};
 };
 
 /**
@@ -211,7 +219,7 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
   switch (e.modo) {
     case 'impacto': {
       const a = ajustar(D, 0);
-      efectos.push(impactoUrbano(golpe(a, inicio), new THREE.Vector3(a.x, a.y, dz(a))));
+      efectos.push(impactoUrbano(golpe(a, inicio), new THREE.Vector3(a.x, a.y, dz(a)), a.edificios));
       break;
     }
     case 'crucero':
@@ -223,7 +231,7 @@ const construirCiudad = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number
       const tr = trayectoriaTerminal(fin, haciaO, largo, crucero ? fin.z + 70 : largo * 0.6, crucero);
       efectos.push(vueloMisil({trayectoria: tr, inicio, duracion: dur, papel: 'ataque', escala: largoMisil, bloque: e.color,
         vidaHumo: Math.max(5, dur * 0.9), modelo: proyectil(e), arco: 0}));
-      efectos.push(impactoUrbano(golpe(a, inicio + dur), new THREE.Vector3(a.x, a.y, dz(a))));
+      efectos.push(impactoUrbano(golpe(a, inicio + dur), new THREE.Vector3(a.x, a.y, dz(a)), a.edificios));
       break;
     }
     case 'interceptado': {
