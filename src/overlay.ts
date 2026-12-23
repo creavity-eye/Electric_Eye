@@ -2320,7 +2320,7 @@ const pintarFuenteReel = (ctx: CanvasRenderingContext2D, w: number, fuente: stri
   if (iFecha >= 0) {
     const fecha = textosFotograma[iFecha];
     ctx.globalAlpha = 1;
-    ctx.fillStyle = 'rgba(19,20,23,0.82)';
+    ctx.fillStyle = LG.tinta(0.82);
     ctx.beginPath();
     ctx.roundRect(x, y - 6 * s, ancho + 20 * s, 296 * s - (y - 6 * s), [6 * s, 6 * s, Math.max(0, ancho + 20 * s - (fecha.caja[2] - fecha.caja[0]) * s) > 1 ? 6 * s : 0, 0]);
     ctx.fill();
