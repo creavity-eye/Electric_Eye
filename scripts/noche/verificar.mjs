@@ -344,6 +344,11 @@ const pasos = [
   // (R/B 1,25–1,6, contraste 0,45–0,70); la tarde sin viraje y el atlas intacto.
   // Hora dorada sin teñir las piezas 3D (crítico 11-11 Necoclí): calor del sol 3D, sombras frías y película con máscara.
   ['Hora dorada: acero y hormigón 3D grises, suelo dorado (Necoclí t=0, 4, 32)', 'node', ['scripts/prueba-dorada-piezas3d.mjs', String(PUERTO_BASE + 16005)]],
+  // Cielo físico de las piezas 3D (src/cielo-fisico.ts, 23-12): luz y reflejo del cielo de Bruneton del sol del fotograma en
+  // piezas, monumentos, ataques y fachadas, contra fotos de la NASA al ocaso y a mediodía (referencias/cielo/); la sala de
+  // estudio de main como malo conocido.
+  ['Cielo físico: piezas 3D con la luz y el reflejo del cielo de Bruneton (fotos reales al ocaso y a mediodía)', 'node', ['scripts/prueba-cielo-fisico.mjs', String(PUERTO_BASE + 16760)],
+    {solo: /(cielo|luz-piezas|modelos3d|hitos3d|capa-ataques|edificios3d|atmosfera|three|package-lock)/i}],
   ['Película de cine: hora dorada medida, AgX, halation y pulso de cámara', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-cine-pelicula.mjs', String(PUERTO_BASE + 16004)]],
   ['Hiperreal: perfil de luz de cine (contraste, calidez, dos temperaturas)', 'node', ['scripts/prueba-perfil-luz.mjs', String(PUERTO_BASE + 16003)]],
   // Brechas medidas con AI Telly (12-11): perspectiva aérea en los planos altos y croma sin mar de tinta ni verde neón.

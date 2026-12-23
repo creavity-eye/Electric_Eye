@@ -142,11 +142,16 @@ const blanco: RGB = (() => {
   return [y / s[0], y / s[1], y / s[2]];
 })();
 /**
- * Exposición: la luz directa del sol con su luminancia fija (como un fotógrafo que expone para el sujeto al sol: la «regla del
- * 16»), así con el sol bajo el cielo pesa más en proporción y las sombras salen más claras y azules, como en las fotos de hora
- * dorada. Por debajo de ELEV_EXPOSICION la exposición ya no sube (el sol se va y la escena se oscurece hacia el crepúsculo).
+ * Exposición. Con el sol a ELEV_EXPOSICION o más, la luz directa del sol con su luminancia fija (como un fotógrafo que expone
+ * para el sujeto al sol: la «regla del 16»): con el sol bajo el cielo pesa más en proporción y las sombras salen más claras y
+ * azules, como en las fotos de hora dorada. Por debajo, una cámara automática que mide el cielo: la luz del cielo (la que
+ * llena las sombras y el reflejo) baja un 1 % por grado y el sol directo se apaga por sí solo (su transmitancia). Con la
+ * exposición del sol hasta 3° y fija debajo, el color medio del entorno saltaba 10–14 niveles por grado entre 0° y 3°
+ * (prueba-cielo-fisico: continuidad < 2 niveles por grado con el sol sobre el horizonte).
  */
-export const ELEV_EXPOSICION = 3;
+export const ELEV_EXPOSICION = 10;
+/** Caída de la luz del cielo por grado por debajo de ELEV_EXPOSICION (la cámara automática no la iguala del todo). */
+export const CAIDA_CREPUSCULO = 0.01;
 /** Luminancia de la luz del sol en unidades de las luces de Three.js (irradiancia; la de siempre de las piezas, ~2,4). */
 export const INT_SOL = 2.4;
 /** Color de cámara (sensor y balance) de una radiancia o irradiancia de las tablas, con su factor de conversión a luminancia. */
@@ -154,7 +159,12 @@ const camara = (c: ArrayLike<number>, conv: number[], k = 1): RGB => {
   const s = sensor([c[0] * conv[0], c[1] * conv[1], c[2] * conv[2]]);
   return [s[0] * blanco[0] * k, s[1] * blanco[1] * k, s[2] * blanco[2] * k];
 };
-const exposicionDe = (elevacion: number) => INT_SOL / lum(camara(solSuelo(Math.max(ELEV_EXPOSICION, elevacion)), K_SOL));
+/** Luz del cielo sobre el suelo horizontal, en luminancia de cámara sin exponer. */
+const luzCieloSuelo = (elevacion: number) => lum(camara(irradianciaCieloSuelo(Math.sin((elevacion * Math.PI) / 180)), K_CIELO));
+const K_REF = INT_SOL / lum(camara(solSuelo(ELEV_EXPOSICION), K_SOL)), C_REF = luzCieloSuelo(ELEV_EXPOSICION);
+const exposicionDe = (elevacion: number) => (elevacion >= ELEV_EXPOSICION
+  ? INT_SOL / lum(camara(solSuelo(elevacion), K_SOL))
+  : (K_REF * C_REF * Math.max(0.05, 1 - CAIDA_CREPUSCULO * (ELEV_EXPOSICION - elevacion))) / Math.max(luzCieloSuelo(elevacion), 1e-12));
 
 /** Albedo medio del suelo por defecto (el de las tablas de Bruneton, 0,1, algo cálido como la tierra con vegetación). */
 export const ALBEDO_SUELO: RGB = [0.12, 0.11, 0.08];
