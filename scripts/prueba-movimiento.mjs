@@ -199,6 +199,7 @@ ok(!/globalAlpha\s*=\s*1\s*\/\s*\(/.test(exportar) && /acumulador\(/.test(export
 ok(!/plan(Anterior|Previo)|ultimoPlan/.test(exportar), 'nada del fotograma anterior en el plan (piezas en paralelo)');
 const plan = exportar.slice(exportar.indexOf('  planMovimiento(t: number) {'), exportar.indexOf('  async fotograma(t: number) {'));
 ok(/this\.limitesPlano\(t\)/.test(plan) && /Math\.max\(desde,/.test(plan), 'la exposición del plan no cruza un corte (el salto de plano no cuenta como movimiento)');
+ok(/eeTextosReel[\s\S]{0,200}p\.ancho \/ 1080|p\.ancho \/ 1080[\s\S]{0,300}eeTextosReel/.test(exportar), 'las cajas de texto del relleno pasan de px de 1080 de ancho (eeTextosReel) a px del lienzo');
 ok(/cámara del mapa/.test(plan) && /sondaOrbita/.test(plan), 'el plan mide la cámara del mapa y la vista espacial');
 for (const [f, nombre] of [['src/mision-starship.ts', 'starship'], ['src/capa-ataques.ts', 'misiles'], ['src/modelos3d.ts', 'rotores']]) {
   ok(new RegExp(`registrarMovimiento\\([^,]+, '${nombre}'`).test(leer(f)), `${f} registra el movimiento de «${nombre}» para el plan`);
