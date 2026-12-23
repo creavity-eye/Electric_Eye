@@ -21,6 +21,7 @@ import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, RELEVO_EDIFICIOS, type ZonaOculta} from './ciudad3d';
 import {fijarSolCiudad} from './sol-ciudad';
+import {DEGRADADO_FACHADAS, escalaCieloCiudad, lucesCielo, panoramaFisicoZ} from './cielo-entorno';
 import {elevacion, elevacionMerc, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {construirTesela, type AspectoEdificios, type EntradaEdificio, type EntradaTesela, type SalidaTesela} from './edificios-geometria';
 import {OPTIMIZAR_3D} from './optimizar3d';
@@ -112,11 +113,14 @@ const solDe = (lat: number): Sol => {
   const a = (az * Math.PI) / 180, e = (el * Math.PI) / 180;
   const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e));
   const k = dorada;
+  // Colores del sol y del cielo de la misma atmósfera que el cielo que refleja el vidrio (src/cielo-fisico.ts, 23-12): el sol
+  // a través de la atmósfera a esa elevación y la irradiancia del cielo. Las intensidades, las calibradas contra la foto aérea.
+  const fis = lucesCielo(el);
   return {
     dir,
-    color: new THREE.Color('#FFF4E5').lerp(new THREE.Color('#FFBC7C'), k),
+    color: fis.sol,
     intensidad: 2.75 + k * 0.6,
-    cielo: new THREE.Color('#DCE6F5').lerp(new THREE.Color('#A9B3DE'), k),
+    cielo: fis.cielo,
     suelo: new THREE.Color('#CDC2AE').lerp(new THREE.Color('#B48C72'), k),
     // Cara en sombra ~40 % de la soleada (foto aérea del Empire State: cañones y caras norte oscuros); con 1,35 la luz
     // del cielo igualaba las caras y la ciudad parecía de estudio (revisión 12-11).
@@ -140,6 +144,10 @@ const uniformes = {
   uCenit: {value: new THREE.Color('#7FA3CF')},
   uHorizonte: {value: new THREE.Color('#E9EEF2')},
   uSueloRef: {value: new THREE.Color('#6B6458')},
+  // Cielo físico que refleja el vidrio (src/cielo-entorno.ts, panoramaFisicoZ): u = azimut / 360°, v = (altura + 90°) / 180°,
+  // escalado a la luminancia del degradado con que se calibró la ciudad (escalaCieloCiudad).
+  uCieloTex: {value: null as THREE.Texture | null},
+  uCieloEsc: {value: 1},
   uNiebla: {value: new THREE.Color('#E8DCCB')},
   uNieblaD: {value: new THREE.Vector2(3000, 9000)},
   // Impactos de combate (src/dano-ciudad.ts): A = centro en el mundo (m) y radio (0 = sin impacto); B = edad (s), semilla, fuego.
@@ -180,6 +188,8 @@ uniform float uDorada;
 uniform vec3 uCenit;
 uniform vec3 uHorizonte;
 uniform vec3 uSueloRef;
+uniform sampler2D uCieloTex;
+uniform float uCieloEsc;
 uniform vec3 uNiebla;
 uniform vec2 uNieblaD;
 uniform vec4 uGolpeA[${MAX_GOLPES}];
@@ -205,10 +215,14 @@ float ruido(vec2 p) {
 float tramo(float x, float a, float b, float w) {
   return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x);
 }
+// Cielo que refleja el vidrio: de día el de Bruneton con el sol de la ciudad (src/cielo-fisico.ts; azul arriba, horizonte
+// cálido hacia el sol bajo, halo de Mie); de noche, el degradado del resplandor de la ciudad. Sin rama: se mezclan por uNoche.
 vec3 cieloRef(vec3 d) {
-  float e = d.z;
-  if (e >= 0.0) return mix(uHorizonte, uCenit, pow(clamp(e, 0.0, 1.0), 0.6));
-  return mix(uHorizonte * 0.85, uSueloRef, clamp(-e * 5.0, 0.0, 1.0));
+  float e = clamp(d.z, -1.0, 1.0);
+  vec3 noche = e >= 0.0 ? mix(uHorizonte, uCenit, pow(e, 0.6)) : mix(uHorizonte * 0.85, uSueloRef, clamp(-e * 5.0, 0.0, 1.0));
+  vec2 uv = vec2(fract(atan(d.x, d.y) * 0.15915494), asin(e) * 0.31830989 + 0.5);
+  vec3 dia = textureLod(uCieloTex, uv, 0.0).rgb * uCieloEsc;
+  return mix(dia, noche, uNoche);
 }
 
 // Resultado del sombreado de superficie.
@@ -1147,6 +1161,13 @@ class CapaEdificios implements CustomLayerInterface {
     uniformes.uCenit.value.copy(noche ? new THREE.Color('#121218') : sol.cenit);
     uniformes.uHorizonte.value.copy(noche ? new THREE.Color('#3A2C24') : sol.horizonte);
     uniformes.uSueloRef.value.copy(noche ? new THREE.Color('#0B0C10') : new THREE.Color('#5F584C'));
+    // De día el vidrio refleja el cielo físico del sol de la ciudad (src/cielo-entorno.ts) con la luminancia de la cúpula de
+    // degradado con que se calibró (sol.cenit, sol.horizonte quedan para la noche y la prueba de antes).
+    {
+      const {azimut, elevacion: el} = solCiudad(o.lat);
+      uniformes.uCieloTex.value = panoramaFisicoZ({azimut, elevacion: el});
+      uniformes.uCieloEsc.value = escalaCieloCiudad(el, DEGRADADO_FACHADAS);
+    }
     // Noche de ciudad (fotos de Manhattan, Bogotá, Dubái): el muro es casi negro con un tinte pardo del resplandor de
     // sodio/LED que sube de las calles; con el cielo azul luna (#2E3B5C × 0,5) las manzanas salían azul marino.
     this.hemi.color.copy(noche ? new THREE.Color('#2A2A31') : sol.cielo);

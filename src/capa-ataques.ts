@@ -21,9 +21,9 @@ import {edificiosAlrededor} from './edificios-blanco';
 import {elevacion, hayTerreno, versionTerreno} from './terreno-ciudad';
 import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
-import {calidezPiezas, luzPiezas, marcarPiezas3d, solEnLugar} from './luz-piezas3d';
+import {elevacionPiezas, luzPiezas, marcarPiezas3d, solEnLugar} from './luz-piezas3d';
+import {entornoFisico} from './cielo-entorno';
 import {dirSol} from './claro-plataforma';
-import {entornoCielo} from './entorno-cielo';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
 import {efectosVehiculoMision} from './efectos-lanzamiento';
@@ -534,13 +534,6 @@ class CapaAtaques implements CustomLayerInterface {
       return;
     }
     this.fotograma++;
-    // Reflejos del cielo de la escena (src/entorno-cielo.ts): sol en la dirección de la luz de la capa, PMREM una vez.
-    if (!this.escena.environment) {
-      const d = POS_SOL.clone().normalize();
-      const az = (Math.atan2(d.x, d.y) * 180) / Math.PI, el = (Math.asin(d.z) * 180) / Math.PI;
-      this.escena.environment = entornoCielo(this.renderer, az, el);
-      this.escena.environmentIntensity = 0.55;
-    }
     // Marco común: el origen del primer ataque o, en un combate urbano, su blanco (medidas reales cerca de él).
     const ref = (e: ElemAtaque) => (e.ciudad && e.modo !== 'lanzamiento' ? e.destino : e.origen);
     const o = MercatorCoordinate.fromLngLat({lng: ref(visibles[0].e)[0], lat: ref(visibles[0].e)[1]}, 0);
@@ -603,9 +596,18 @@ class CapaAtaques implements CustomLayerInterface {
     this.anotarMisiles(misiles);
     PANTALLA.activa = false;
     PANTALLA.seguir = false;
-    const luz = luzPiezas(calidezPiezas());
+    // Cielo físico (23-12, src/cielo-fisico.ts): el reflejo y el relleno de la torre, la pila y los misiles son el cielo de
+    // Bruneton con el sol de la luz de la capa (el real del sitio en los estilos de foto; si no, el de las fichas con la
+    // elevación del sol del mapa), y la luz directa es ese sol a través de la misma atmósfera. Sin luz de hemisferio: el
+    // cielo ya alumbra las caras en sombra.
+    const dl = (solReal ?? POS_SOL.clone()).normalize();
+    const azL = ((Math.atan2(dl.x, dl.y) * 180) / Math.PI + 360) % 360;
+    const elL = sr ? sr.elevacion : elevacionPiezas((Math.asin(dl.z) * 180) / Math.PI);
+    this.escena.environment = entornoFisico(this.renderer, {azimut: azL, elevacion: elL});
+    this.escena.environmentIntensity = 1;
+    const luz = luzPiezas(0, elL);
     this.sol.color.copy(luz.sol); this.sol.intensity = luz.intSol;
-    this.cielo.color.copy(luz.cielo); this.cielo.groundColor.copy(luz.suelo); this.cielo.intensity = luz.intCielo;
+    this.cielo.intensity = 0;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);
     marcarPiezas3d(this.renderer, this.escena, this.camara);

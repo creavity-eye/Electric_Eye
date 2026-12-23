@@ -118,7 +118,7 @@ try {
   {
     const e = m.escenaCielo(90, 30), d = e.userData.dirSol;
     ok(d && d.x > 0.8 && Math.abs(d.y) < 0.05 && Math.abs(d.z - 0.5) < 0.01, `entorno: sol al este a 30° en la cúpula (${d?.toArray().map((v) => v.toFixed(2))})`);
-    ok(/escena\.environment = entornoCielo\(/.test(readFileSync(join(raiz, 'src', 'capa-ataques.ts'), 'utf8')), 'entorno: la capa de las piezas 3D usa el cielo como mapa de entorno');
+    ok(/escena\.environment = (entornoCielo|entornoFisico)\(/.test(readFileSync(join(raiz, 'src', 'capa-ataques.ts'), 'utf8')), 'entorno: la capa de las piezas 3D usa el cielo como mapa de entorno');
   }
   // La misión real del mapa (src/mision-starship.ts, la que pinta capa-ataques), no el efecto antiguo.
   const ef = m.misionStarship({en: new m.THREE.Vector3(), escala: 1, inicio: 0, regreso: 'torre'});

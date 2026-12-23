@@ -13,23 +13,38 @@
 import * as THREE from 'three';
 import {type SolMapa, solMapa} from './sol-mapa';
 import type {OpcionesEstilo} from './proyecto';
+import {lucesCielo} from './cielo-entorno';
 
 type OpcionesSol = Pick<OpcionesEstilo, 'ciudadHora' | 'ciudadHoraDorada' | 'solLat' | 'solFecha'>;
 /** Estado del sol de las piezas (lo fija src/capas.ts con las opciones del proyecto antes de pintar el fotograma). */
-const estado: {calidez: number; marcar: boolean; opciones: OpcionesSol | null; foto: boolean; emision: boolean} =
-  {calidez: 0, marcar: false, opciones: null, foto: false, emision: false};
+const estado: {calidez: number; marcar: boolean; opciones: OpcionesSol | null; foto: boolean; emision: boolean; sol: SolMapa | null; noche: boolean} =
+  {calidez: 0, marcar: false, opciones: null, foto: false, emision: false, sol: null, noche: false};
 /**
  * `opciones` (hora, fecha) y `foto` (estilo de foto de satélite): con ellos las piezas toman el sol REAL del lugar
  * (solEnLugar), el mismo que sombrea el relieve de la foto; sin ellos, el sol fijo de las fichas (src/estelas.ts).
  */
-export const fijarSolPiezas = (sol: SolMapa | null, marcar: boolean, opciones: OpcionesSol | null = null, foto = false, emision = false) => {
+export const fijarSolPiezas = (sol: SolMapa | null, marcar: boolean, opciones: OpcionesSol | null = null, foto = false, emision = false,
+  noche = false) => {
   estado.calidez = sol ? sol.calidez : 0;
+  estado.sol = sol;
+  estado.noche = noche;
   estado.marcar = marcar;
   estado.emision = emision;
   estado.opciones = opciones;
   estado.foto = foto;
 };
 export const calidezPiezas = () => estado.calidez;
+/**
+ * Elevación del sol del fotograma para la luz y el cielo de las piezas (src/cielo-fisico.ts): la del sol del mapa; de
+ * noche (estilos de luces), el sol bajo el horizonte (luna). Sin sol fijado, la del sol fijo de las fichas (src/estelas.ts).
+ */
+export const elevacionPiezas = (fija: number) => (estado.noche ? -18 : estado.sol ? estado.sol.elevacion : fija);
+/** Elevación que corresponde a una calidez (inversa de solMapa: calidez = (40 − elevación) / 30). */
+/** Albedo medio del suelo bajo las piezas (el de la tesela; sin dato, el de src/cielo-fisico.ts): lo que refleja el suelo del cielo. */
+let albedoSuelo: [number, number, number] | undefined;
+export const fijarAlbedoPiezas = (a: [number, number, number] | undefined) => { albedoSuelo = a; };
+export const albedoPiezas = () => albedoSuelo;
+export const elevacionDeCalidez = (calidez: number) => 40 - 30 * Math.min(1, Math.max(0, calidez));
 /**
  * Sol real (azimut, elevación) en una latitud, con la hora y la fecha del proyecto; null si el estilo no es de foto (allí
  * manda el sol fijo de las fichas). Por la latitud del SITIO, no la del centro de la vista: si no, las sombras de una
@@ -70,18 +85,15 @@ const marcaEmision = (x: THREE.Material) => {
 /** k de hora dorada (0 a 16° de elevación o más, 1 a 10°): el mismo umbral que la película (calidez 0,8 → 1). */
 export const kDorada = (calidez: number) => Math.min(1, Math.max(0, (calidez - 0.8) / 0.2));
 
-/** Color e intensidad del sol directo, del cielo y del suelo para las piezas 3D con la calidez dada (exportado para la prueba). */
-export const luzPiezas = (calidez: number) => {
-  const k = kDorada(calidez);
-  return {
-    // Sol a 10–16°: luz de ~3 000–3 500 K (R/B ≈ 1,55 en la luz; en el acero, ≈ 1,2); al mediodía el blanco cálido de siempre.
-    sol: new THREE.Color('#FFF1DE').lerp(new THREE.Color('#FFE0BA'), k),
-    intSol: 2.3 + 0.2 * k,
-    // Cielo azul profundo con el sol bajo: las sombras del acero se leen frías (B > R).
-    cielo: new THREE.Color('#B9CCE4').lerp(new THREE.Color('#8FA9DA'), k),
-    suelo: new THREE.Color('#4E5248').lerp(new THREE.Color('#3E4440'), k),
-    intCielo: 1.35 - 0.1 * k,
-  };
+/**
+ * Color e intensidad del sol directo, del cielo y del suelo para las piezas 3D (exportado para la prueba). Desde el 23-12 salen
+ * de la misma atmósfera que el cielo que reflejan (src/cielo-fisico.ts, tablas de Bruneton): el color del sol es su
+ * transmitancia a esa elevación (cálido y rasante al ocaso por sí solo) y el del cielo, su irradiancia (azul; más fuerte en
+ * proporción con el sol bajo). De noche, la luna. Con `elevacion` manda ella; si no, la que corresponde a la calidez.
+ */
+export const luzPiezas = (calidez: number, elevacion = elevacionDeCalidez(calidez)) => {
+  const l = lucesCielo(elevacion);
+  return {sol: l.sol, intSol: l.intSol, cielo: l.cielo, suelo: l.suelo, intCielo: l.intCielo, intSuelo: l.intSuelo, noche: l.noche};
 };
 
 const matMarca = new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: ALFA_MARCA, blending: THREE.NoBlending,

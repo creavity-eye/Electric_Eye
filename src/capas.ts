@@ -2923,7 +2923,7 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     const sol = solMapa(p.opciones, map.getCenter().lat);
     const peli = p.opciones.pelicula !== false && !!peliculaDe(p.estilo, sol.calidez);
     // Con película, las llamas marcan su emisión (blancos fílmicos, src/luz-piezas3d.ts) aunque no sea hora dorada.
-    fijarSolPiezas(sol, peli && kDorada(sol.calidez) > 0, p.opciones, ESTILOS_FOTO.includes(p.estilo), peli);
+    fijarSolPiezas(sol, peli && kDorada(sol.calidez) > 0, p.opciones, ESTILOS_FOTO.includes(p.estilo), peli, esNoche(p.estilo));
   }
   if (map.getSource('mm-pins')) medir('ae.fijarModelos', () => fijarModelos(map, modelos, t, p.estilo === 'videojuego' ? 'videojuego' : 'estudio'));
   if (map.getSource('mm-pins')) medir('ae.fijarAtaques', () => fijarAtaques(map, ataques3d, t));

@@ -7,7 +7,8 @@ import {MercatorCoordinate} from 'maplibre-gl';
 import {precargarEstaciones} from './estaciones-espaciales';
 import {ajustarAFicha, ESCALA_PIEZAS, metrosPorUnidadPieza, MARCADOR_PX, medidasModelo, medirCuerpo} from './escala-real';
 import * as THREE from 'three';
-import {calidezPiezas, kDorada, luzPiezas, marcarPiezas3d} from './luz-piezas3d';
+import {albedoPiezas, elevacionPiezas, luzPiezas, marcarPiezas3d} from './luz-piezas3d';
+import {entornoFisico, precargarCieloFisico} from './cielo-entorno';
 import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -564,7 +565,7 @@ let cargaExternos: Promise<void> | null = null;
 /** Carga los .glb de public/modelos/lista.json, si hay: {"tanque": {"archivo": "tanque.glb", "giro": 0}}. */
 export const precargarModelos = () => {
   cargaExternos ??= (async () => {
-    await precargarEstaciones();
+    await Promise.all([precargarEstaciones(), precargarCieloFisico()]);
     try {
       const base = new URL('modelos/', document.baseURI).href;
       const r = await fetch(base + 'lista.json');
@@ -804,6 +805,34 @@ export const ponerEntorno = (escena: THREE.Scene, renderer: THREE.WebGLRenderer)
   renderer.toneMapping = a.tonos;
   renderer.toneMappingExposure = a.exposicion;
 };
+
+/**
+ * Luz física de las piezas sobre el mapa (23-12): el entorno es el cielo de Bruneton con el sol del fotograma (azimut de la
+ * luz de las piezas, elevación del sol del mapa; src/cielo-entorno.ts) y la luz directa, el sol a través de esa atmósfera
+ * (src/luz-piezas3d.ts, luzPiezas). El relleno, el contraluz y la luz de hemisferio del estudio se apagan: el cielo ya
+ * alumbra las caras en sombra (azuladas) y su suelo, los bajos. La dirección de la luz sigue siendo la del sol fijo de las
+ * fichas (POS_SOL), que comparten las siluetas de sombra (un solo sol para todas las capas: tarea three-renderer-unico).
+ */
+export const ponerCieloFisico = (escena: THREE.Scene, renderer: THREE.WebGLRenderer, azimut = SOL_AZIMUT) => {
+  const el = elevacionPiezas(ELEV_POS_SOL);
+  escena.environment = entornoFisico(renderer, {azimut, elevacion: el, albedo: albedoPiezas()});
+  escena.environmentIntensity = 1;
+  const luz = luzPiezas(0, el);
+  const sol = escena.getObjectByName('luz-sol') as THREE.DirectionalLight | undefined;
+  if (sol) {
+    sol.color.copy(luz.sol);
+    sol.intensity = luz.intSol;
+  }
+  for (const n of ['luz-cielo', 'luz-relleno', 'luz-contra']) {
+    const l = escena.getObjectByName(n) as THREE.Light | undefined;
+    if (l) l.intensity = 0;
+  }
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = ACABADOS_3D.estudio.exposicion;
+  escena.userData.aspecto3d = undefined; // el próximo fotograma vuelve a fijar el acabado (las luces de estudio, si cambia)
+};
+/** Elevación del sol fijo de las fichas (src/estelas.ts, POS_SOL): ~61°. */
+const ELEV_POS_SOL = (Math.asin(POS_SOL.z / POS_SOL.length()) * 180) / Math.PI;
 
 /**
  * Lo que no es una pieza sombreada (caras de ficha, sombras, marcas, luces de posición) queda fuera del tone mapping:
@@ -1154,6 +1183,7 @@ class Capa3d implements CustomLayerInterface {
 
   onAdd(map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.map = map;
+    void precargarCieloFisico().then(() => map.triggerRepaint()); // dispersión del cielo (256 KB) para el editor
     // La capa se vuelve a añadir tras cada cambio de estilo: el contexto WebGL es el mismo (el lienzo del mapa no
     // cambia), así que se reutiliza el renderer. Uno nuevo por recarga dejaba programas y búferes huérfanos en la GPU
     // (4 recargas: 12 programas creados y ninguno borrado).
@@ -1505,25 +1535,18 @@ class Capa3d implements CustomLayerInterface {
       for (const c of viejas.slice(0, this.cache.size - MAX_CLAVES_3D)) this.soltar(c);
     }
     this.renderer.resetState();
-    // El reflejo de estudio se prefiltra una sola vez, aquí y no en onAdd: con el contexto ya en manos de Three.js.
+    // El entorno (PMREM) se prepara aquí y no en onAdd: con el contexto ya en manos de Three.js.
     aplicarAspecto3d(this.escena, this.aspecto);
-    if (!this.escena.environment) ponerEntorno(this.escena, this.renderer);
+    if (this.aspecto === 'estudio') {
+      // Cielo físico (src/cielo-fisico.ts, regla 2): el reflejo y el relleno son el cielo de Bruneton del sol del fotograma
+      // y la luz directa, el sol a través de esa misma atmósfera; nada de estudio (relleno, contraluz ni sala de estudio).
+      ponerCieloFisico(this.escena, this.renderer);
+    } else if (!this.escena.environment || this.escena.environment.userData.cieloFisico) ponerEntorno(this.escena, this.renderer);
     else {
       const a = ACABADOS_3D[this.aspecto];
       this.renderer.toneMapping = a.tonos;
       this.renderer.toneMappingExposure = a.exposicion;
       this.escena.environmentIntensity = a.entorno;
-    }
-    // Hora dorada: el calor lo pone el sol 3D y el cielo enfría las sombras (src/luz-piezas3d.ts), no la película.
-    const k = kDorada(calidezPiezas());
-    if (k > 0) {
-      const luz = luzPiezas(calidezPiezas());
-      const sol = this.escena.getObjectByName('luz-sol') as THREE.DirectionalLight | undefined;
-      const cielo = this.escena.getObjectByName('luz-cielo') as THREE.HemisphereLight | undefined;
-      const base = new THREE.Color('#FFF1DE'); // el sol neutro de luzPiezas: se aplica solo el viraje relativo
-      sol?.color.multiply(new THREE.Color(luz.sol.r / base.r, luz.sol.g / base.g, luz.sol.b / base.b));
-      cielo?.color.lerp(luz.cielo, k);
-      this.escena.userData.aspecto3d = undefined; // vuelve a fijar el acabado en el próximo fotograma
     }
     this.renderer.render(this.escena, this.camara);
     marcarPiezas3d(this.renderer, this.escena, this.camara);

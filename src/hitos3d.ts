@@ -11,6 +11,8 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {iluminar} from './modelos3d';
+import {entornoFisico, escalaCieloCiudad} from './cielo-entorno';
+import {luzPiezas} from './luz-piezas3d';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
 import {FUENTE_CIUDAD, PREFIJO_CIUDAD, type ZonaOculta} from './ciudad3d';
 import {claveHito, HITOS, normalHito as normal} from './hitos-registro';
@@ -284,7 +286,13 @@ class CapaHitos implements CustomLayerInterface {
       if (l.name === 'luz-relleno') l.intensity *= 0.6;
     }
     if (deNoche) {
-      for (const l of this.luces) l.intensity *= 0.18;
+      // De noche, la luna (src/cielo-fisico.ts, LUNA) o nada: sin relleno ni contraluz de estudio.
+      const luna = luzPiezas(0, -18);
+      for (const l of this.luces) {
+        if (l.name === 'luz-relleno' || l.name === 'luz-contra') l.intensity = 0;
+        else l.intensity *= 0.18;
+        if (l.name === 'luz-sol') l.color.copy(luna.sol);
+      }
       // Focos flojos: con 1,6 y 1,2 (y aún con 0,75 y 0,6) el monumento salía casi blanco, quemado contra la ciudad apagada.
       // Con 0,5 y 0,45 (y las ventanas de noche encima) el fuste del Empire State salía amarillo entero: en la foto de
       // noche el fuste es oscuro con ventanas y solo la corona va bañada por focos (NOCHE_HITOS).
@@ -415,19 +423,27 @@ class CapaHitos implements CustomLayerInterface {
     // De día, el sol del monumento es el de la ciudad (src/sol-ciudad.ts, el que fija la capa de edificios con la hora
     // y la latitud), con su fuerza y su cielo: con el sol fijo de las piezas el Empire State quedaba a contraluz, gris
     // oscuro entre vecinos de caliza al sol (lámina NY 12-11).
+    // Cielo físico (23-12, src/cielo-fisico.ts): el reflejo es el cielo de Bruneton con el sol de la ciudad y los colores
+    // del sol y del cielo salen de esa atmósfera (cálido y rasante al ocaso, cielo azul). Las INTENSIDADES siguen la
+    // calibración contra la foto aérea (sol 2,75, cielo 1,1, reflejo como el del degradado de antes): en la ciudad las caras
+    // en sombra reciben además la luz rebotada de las fachadas vecinas, que un cielo lejano no tiene.
     if (!deNoche) {
       const a = (solCiudad.azimut * Math.PI) / 180, e = (solCiudad.elevacion * Math.PI) / 180;
+      const luz = luzPiezas(0, solCiudad.elevacion);
+      const env = entornoFisico(this.renderer, {azimut: solCiudad.azimut, elevacion: solCiudad.elevacion});
+      this.escena.environment = env;
+      this.escena.environmentIntensity = 0.85 * escalaCieloCiudad(solCiudad.elevacion);
       for (const l of this.luces) {
         if (l.name === 'luz-sol') {
           l.position.set(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e));
-          l.color.set('#FFF4E5');
+          l.color.copy(luz.sol);
           l.intensity = 2.75;
         } else if (l.name === 'luz-cielo') {
           const h = l as THREE.HemisphereLight;
-          h.color.set('#DCE6F5');
-          h.groundColor.set('#CDC2AE');
+          h.color.copy(luz.cielo);
+          h.groundColor.copy(luz.suelo);
           h.intensity = 1.1;
-        }
+        } else l.intensity = 0; // ni relleno ni contraluz de estudio
       }
     }
     this.renderer.resetState();
