@@ -28,7 +28,8 @@ ok(JSON.stringify(acabadoMapaDe('satelite')) === JSON.stringify(acabadoMapaDe('s
 // 5. Humo con volumen: luz de la llama, dispersión hacia delante, Beer-Lambert; conectado en impactos y combate.
 ok(/uFuegoColor/.test(at) && /Henyey-Greenstein/.test(at) && /exp\(-a \* 2\.4\)/.test(at), 'humo sin luz de llama, dispersión o densidad');
 ok(/humo\.fuego\(/.test(at) && /humo\.fuego\(/.test(co) && /polvo\.fuego\(/.test(co), 'el humo de impactos/combate no recibe la luz del fuego');
-// 6. Motion blur por subfotogramas en la exportación.
-ok(/desenfoqueMovimiento \? 3 : 1/.test(ex) && /0\.5 \/ p\.fps/.test(ex), 'sin desenfoque de movimiento por subfotogramas (180°)');
+// 6. Motion blur por subfotogramas en la exportación: obturador de 180° con N adaptativo y acumulación en coma flotante
+// (23-12, src/obturador.ts; la prueba completa es scripts/prueba-movimiento.mjs).
+ok(/desenfoqueMovimiento/.test(ex) && /instantesObturador\(/.test(ex) && /acumulador\(/.test(ex) && /planMovimiento\(t\)/.test(ex), 'sin desenfoque de movimiento por subfotogramas (180°)');
 console.log(fallos ? `${fallos} fallos` : 'OK salto visual');
 process.exit(fallos ? 1 : 0);

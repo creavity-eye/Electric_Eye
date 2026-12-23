@@ -1,0 +1,10 @@
+{
+  "fps": 30,
+  "obturacion_ksc": {"s": 0.5143, "grados": 185, "sigma_borde_px": 1.081, "fotogramas": 37,
+    "como": "execution/medir_obturacion.py sobre perfiles-barrido-ksc.png (filas 760-1075 de los fotogramas 35,0-39,0 s), quietos 0-17 y 100-119, |d| >= 15 px"},
+  "rotor_h135": {"lobulo_mediana_grados": 34.7, "lobulo_p25_p75": [29.0, 48.1], "lobulos": 41,
+    "rpm_ficha": 395, "radio_m": 5.1, "giro_por_fotograma_ficha_grados": 79.0, "giro_por_fotograma_estroboscopico_grados": 83.5,
+    "predicho_con_s": 40.6,
+    "nota": "ancho angular (integral / pico) de cada pala borrosa en el disco desproyectado con una elipse ajustada a ojo (centro 975, 413; semiejes 350 × 160 px): la proyección no es afín y el ancho varía con el ángulo (28-52°); orden de magnitud, no medida fina"},
+  "punta_pala_ms": {"modelo": 220, "uh60": 221, "ec135": 211, "uh1h": 248, "uh1h_cola": 224}
+}

@@ -2,8 +2,8 @@
 //
 // Antes (src/exportar.ts): 3 subfotogramas fijos promediados en un lienzo 2D de 8 bits con globalAlpha = 1/(k+1). En un
 // barrido rápido eran 3 copias separadas (no una estela) y cada paso redondeaba a 8 bits (bandas). Ahora:
-//   · obturador de 180° (medio fotograma, la convención del cine y del vídeo a 24–30 fps; medido en el vídeo del IFT-5 y en
-//     el del Black Hawk de DVIDS: referencias/movimiento/FUENTES.md);
+//   · obturador de 180° (medio fotograma, la convención del cine y del vídeo a 24–30 fps; medido en un barrido de una cámara
+//     de la NASA en Kennedy: 0,514 = 185°, execution/medir_obturacion.py, referencias/movimiento/FUENTES.md);
 //   · N subfotogramas por fotograma, el necesario para que dos muestras seguidas queden a ≤ PASO_MAX_PX en pantalla
 //     (tope N_MAX, mínimo 1: un fotograma quieto cuesta lo de siempre). La velocidad en pantalla sale de PREDECIRLA en los
 //     dos extremos del obturador (cámara del mapa, vista espacial, vehículos y rotores: registrarMovimiento), nunca del
