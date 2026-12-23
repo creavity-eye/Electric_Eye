@@ -910,9 +910,19 @@ export const N_HUMO_INTERCEPCION = 80;
 export const N_POLVO_IMPACTO = 36;
 export const N_CASCOTES_IMPACTO = 30;
 
+/**
+ * Radio de la onda de un impacto en pantalla: al menos 60 px (se lee en un plano de país, zoom 4–6) y como mucho
+ * IMPACTO_MAX_PX (23-12, reel «ataque» 9:16 t10–14: la cabeza de un Kheibar Shekan sobre Tel Aviv salía con su radio de mundo,
+ * largo del misil × 1,5 = 108 km, y su hongo de humo negro subía ~150 km, 400 px de un cuadro de 1080: tapaba las
+ * intercepciones del plano y se leía como su humo. Una cabeza de ~500 kg levanta una columna de pocos km; con el mínimo de
+ * lectura ya se lee como impacto). Prueba: scripts/prueba-particulas.mjs.
+ */
+export const IMPACTO_MIN_PX = 60;
+export const IMPACTO_MAX_PX = 90;
+
 export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efecto => {
   const grupo = new THREE.Group();
-  // Radio de la onda: el de mundo, con un mínimo de 60 px para que el impacto se lea en un plano de país (zoom 4–6).
+  // Radio de la onda: el de mundo, entre IMPACTO_MIN_PX y IMPACTO_MAX_PX en pantalla.
   let escala = escala0;
   grupo.position.copy(en);
   const pal = PALETA_ATAQUE.impacto;
@@ -957,7 +967,8 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
     const s = t - inicio;
     grupo.visible = s > 0;
     if (s <= 0) return;
-    escala = Math.max(escala0, 60 * unidadesPorPx(grupo, new THREE.Vector3()));
+    const upp = unidadesPorPx(grupo, new THREE.Vector3());
+    escala = upp > 0 ? Math.min(Math.max(escala0, IMPACTO_MIN_PX * upp), IMPACTO_MAX_PX * upp) : escala0;
     huella.scale.setScalar(escala / escala0);
     const a = (s < 0.04 ? s / 0.04 : Math.exp(-(s - 0.04) / 0.18));
     tinte.fijar(new THREE.Vector3(0, 0, escala * 0.08), escala * (0.9 + 0.6 * clamp01(s / 0.3)),
@@ -1043,12 +1054,34 @@ export const impacto = (en: THREE.Vector3, inicio: number, escala0: number): Efe
 
 // ── Intercepción ────────────────────────────────────────────────────────────────
 
+/** Restos de una intercepción que caen dejando su hilo de humo, y muestras de humo de cada hilo. */
+export const N_RESTOS_INTERCEPCION = 7;
+export const MUESTRAS_RESTO = 9;
+
+/**
+ * Caída de un resto de la intercepción (posición local respecto al estallido en s segundos): sale despedido hacia fuera,
+ * frena en el aire y cae a su velocidad límite; toca el suelo (z = −sobre) a los ~3,5–5 s de vídeo (comprimido: de 5–10 km
+ * tarda ~1 min) y se queda en él. Sin hilo que suba: una intercepción no tiene columna desde el suelo.
+ */
+export const caidaResto = (i: number, s: number, escala: number, sobre: number, out = new THREE.Vector3()) => {
+  const az = (i + 0.35 * azar(i, 21)) / N_RESTOS_INTERCEPCION * Math.PI * 2;
+  const h = escala * (0.35 + 0.4 * azar(i, 22)) * (1 - Math.exp(-s / 0.45));
+  const tCae = 3.5 + 1.5 * azar(i, 23);
+  // Sube un poco al estallar (≤ 0,15 escala) y cae acelerando hasta su velocidad límite (curva suave, sin rebote).
+  const k = Math.min(1, s / tCae);
+  const z = escala * 0.15 * Math.sin(Math.min(1, s / 0.5) * Math.PI / 2) * (1 - k) - sobre * k * k * (3 - 2 * k) * 0.98;
+  return out.set(Math.cos(az) * h + s * escala * 0.05, Math.sin(az) * h, z);
+};
+
 /**
  * Intercepción en el aire: destello blanco con filo cian, anillo que se abre (0,4 s), esfera de chispas (blancas que
- * pasan a naranja: los restos del cohete), cascotes que caen y una bocanada de humo gris que queda flotando.
- * `escala` = radio del estallido.
+ * pasan a naranja: los restos del cohete), una bocanada compacta de humo que se queda flotando a la altura del encuentro y
+ * los restos que caen hacia el suelo dejando hilos finos de humo (la «medusa» de las fotos de la Cúpula de Hierro).
+ * Referentes (referencias/intercepciones/FUENTES.md): sobre Tel Aviv, 24-7-2014, cada intercepción es una bola de humo
+ * claro y compacta (aspecto ancho/alto 0,8–1,0, sin columna desde el suelo). `escala` = radio del estallido; `suelo` = z
+ * del suelo bajo el estallido (unidades de mundo; por defecto 0).
  */
-export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number): Efecto => {
+export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number, suelo = 0): Efecto => {
   const grupo = new THREE.Group();
   // Radio del estallido: el de mundo, con un mínimo de 36 px.
   let escala = escala0;
@@ -1063,8 +1096,10 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
   grupo.add(tinte.obj, anilloColor.obj, filo.obj, luz.obj, anillo.obj);
   const humo = particulas(N_HUMO_INTERCEPCION, texBocanada(), false);
   const chispas = particulas(90, texHalo(), true);
-  const cascotes = particulas(14, texHalo(), true);
-  grupo.add(humo.puntos, chispas.puntos, cascotes.puntos);
+  const cascotes = particulas(N_RESTOS_INTERCEPCION * 2, texHalo(), true);
+  const hilos = particulas(N_RESTOS_INTERCEPCION * MUESTRAS_RESTO, texBocanada(), false);
+  grupo.add(hilos.puntos, humo.puntos, chispas.puntos, cascotes.puntos);
+  const pResto = new THREE.Vector3();
   const blanco = lin('#FFFFFF');
   const naranja = lin(pal.ataque.brillo);
   const cian = lin(pal.defensa.brillo);
@@ -1093,13 +1128,31 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
       q.c.copy(blanco).lerp(i % 3 ? naranja : cian, suave(0.05, 0.5, s));
       q.a = Math.exp(-s / (0.5 + 0.4 * azar(i, 3)));
     });
+    // Altura del estallido sobre el suelo (unidades locales): los restos no la pasan.
+    const sobre = Math.max(0, en.z - suelo);
     cascotes.fijar((i, q) => {
-      const az = azar(i, 4) * Math.PI * 2;
-      const v = escala * (0.4 + 0.6 * azar(i, 5));
-      q.p.set(Math.cos(az) * v * s * 0.6, Math.sin(az) * v * s * 0.6, -escala * 1.4 * s * s);
-      q.tam = escala * 0.09;
+      // Dos por hilo: la cabeza encendida de cada resto, que se apaga antes de tocar el suelo.
+      const r = i % N_RESTOS_INTERCEPCION;
+      const ss = Math.max(0, s - 0.06 * Math.floor(i / N_RESTOS_INTERCEPCION));
+      q.p.copy(caidaResto(r, ss, escala, sobre, pResto));
+      q.tam = escala * (i < N_RESTOS_INTERCEPCION ? 0.09 : 0.06);
       q.c.copy(naranja);
-      q.a = 0.9 * Math.exp(-s / 1.6) * suave(0.1, 0.3, s);
+      q.a = 0.9 * Math.exp(-s / 1.3) * suave(0.1, 0.3, s);
+    });
+    hilos.fijar((i, q) => {
+      // Hilo de humo de cada resto: muestras de su camino dejadas cada 0,16 s, que se ensanchan y se aclaran al quedarse atrás.
+      const r = Math.floor(i / MUESTRAS_RESTO);
+      const j = i % MUESTRAS_RESTO;
+      const ts = s - j * 0.16 - 0.08 * azar(r, 24);
+      if (ts <= 0.15) return;
+      const edad = s - ts;
+      q.p.copy(caidaResto(r, ts, escala, sobre, pResto));
+      q.p.x += edad * escala * 0.04;
+      q.tam = escala * (0.07 + 0.05 * edad) * (0.8 + 0.4 * azar(i, 25));
+      const g = 0.3 + 0.2 * suave(0, 3, edad);
+      q.c.setRGB(g * 1.03, g, g * 0.96);
+      // El hilo nace con el resto encendido y se deshace (τ ≈ 2 s); en el suelo, nada que suba.
+      q.a = 0.42 * suave(0, 0.25, edad) * Math.exp(-edad / 2.2) * (1 - suave(4, 6, s));
     });
     // El destello ilumina la bocanada desde dentro (naranja en la cara que lo mira) y se apaga con él.
     humo.fuego(new THREE.Vector3(), escala * 0.8, 3 * a + 0.6 * Math.exp(-s / 0.8));
@@ -1114,8 +1167,9 @@ export const intercepcion = (en: THREE.Vector3, inicio: number, escala0: number)
       q.p.set(Math.cos(az) * Math.cos(el) * d + e * escala * 0.1, Math.sin(az) * Math.cos(el) * d + e * escala * 0.03,
         Math.sin(el) * d - e * escala * 0.05);
       q.tam = escala * (0.34 + 0.12 * e) * (0.75 + 0.5 * azar(i, 4));
-      // Humo de propulsante y explosivo: pardo oscuro al nacer, gris claro al diluirse; cae con los restos y deriva.
-      const g = (0.16 + 0.38 * suave(0.2, 5, e)) * (0.85 + 0.3 * azar(i, 3));
+      // Humo de propulsante y explosivo: gris medio al nacer, claro al diluirse (las bolas de humo de las fotos de día son
+      // casi blancas, referencias/intercepciones); sin bajar a la cota del suelo: se queda flotando y deriva.
+      const g = (0.22 + 0.3 * suave(0.2, 5, e)) * (0.85 + 0.3 * azar(i, 3));
       q.c.setRGB(g * 1.04, g, g * 0.94);
       q.a = 0.6 * suave(0, 0.2, e) * Math.exp(-e / 5);
     });
@@ -1433,7 +1487,7 @@ export const cupulaDeHierro = (o: OpcionesCupula): Efecto => {
     const t = tamir();
     efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(l.boca, l.dir, pEnc), inicio: tEnc - vi, duracion: vi,
       papel: 'defensa', escala: o.escalaMisil * 0.8, modelo: wrap(t, 1 / 3), vidaHumo: 4, largoReal: LARGO_TAMIR}));
-    efectos.push(intercepcion(pEnc, tEnc, o.escalaMisil * 1.3));
+    efectos.push(intercepcion(pEnc, tEnc, o.escalaMisil * 1.3, a.hasta.z));
   });
   for (const e of efectos) grupo.add(e.grupo);
   return {grupo, actualizar: (t: number) => efectos.forEach((e) => e.actualizar(t)), liberar: () => liberar(grupo)};

@@ -1,5 +1,5 @@
 {
-  "_nota": "Registro de cifras de plantillas y reels contrastadas en línea con su fuente (regla 6 de docs/APRENDIZAJES.md). consultado = fecha de la comprobación. verificado=false: no se encontró la fuente primaria en línea.",
+  "_nota": "Registro de cifras de plantillas y reels contrastadas en línea con su fuente (regla 6 de docs/APRENDIZAJES.md). consultado = fecha de la comprobación. verificado=false: no se encontró la fuente primaria en línea. sistema = {es, en}: la cifra es de ese sistema (un arma, un vehículo) y todo texto de pantalla que la lleve lo nombra en su idioma (scripts/prueba-cifra-atribuida.mjs).",
   "cifras": [
     {
       "texto": "≈ 20 % del petróleo mundial / ≈ 20 millones de barriles diarios",
@@ -237,11 +237,15 @@
       "verificado": true
     },
     {
-      "texto": "Alcance: ≈ 4–70 km (Cúpula de Hierro)",
-      "antes": "Alcance: 4–70 km (Rafael)",
+      "texto": "Cúpula de Hierro: ≈ 4–70 km",
+      "antes": "Alcance: ≈ 4–70 km (23-12: sin el sistema, entraba con el lanzador de Arrow 3 en cuadro y se leía como suyo); antes, «Alcance: 4–70 km (Rafael)»",
+      "sistema": {"es": "Cúpula de Hierro", "en": "Iron Dome"},
       "donde": [
         "scripts/plantillas/casos.mjs",
-        "scripts/plantillas/proyectos/ataque.*.json"
+        "scripts/plantillas/prueba-ingles.mjs",
+        "scripts/plantillas/proyectos/ataque.*.json",
+        "scripts/cine-graficos/generar-proyectos.mjs",
+        "scripts/cine-graficos/proyectos/ataque.*.json"
       ],
       "fuente": "Britannica, «Iron Dome»; AFP (2009)",
       "url": "https://www.britannica.com/topic/Iron-Dome",

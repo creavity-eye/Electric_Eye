@@ -112,6 +112,7 @@ const pasos = [
   // Humo sin «bolas» (ruido 3D + autosombreado), estelas con turbulencia, despegue de Falcon/otros cohetes con tiempos reales y
   // aterrizaje de propulsores: partículas presentes, deterministas y dentro del presupuesto de relleno (≤ ~3 s/fotograma GPU).
   ['Efectos brutales: humo, estelas, despegues y aterrizajes', 'node', ['scripts/prueba-particulas.mjs']],
+  ['Cifras atribuidas: un alcance en pantalla nombra su sistema (ES y EN)', 'node', ['scripts/prueba-cifra-atribuida.mjs']],
   ['Luz del relieve (Copernicus GLO-30, sombras del sol, cielo) y perspectiva aérea en todos los estilos', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-relieve-luz.mjs']],
   ['Starship: captura en la torre de cerca en todo proyecto (editor incluido)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-captura-siempre.mjs']],
   ['Crítico Starship: torre a escala de la pila, captura visible, descenso vertical, zonas seguras de texto, agua sin lámina ni rejilla', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-critico-starship.mjs']],

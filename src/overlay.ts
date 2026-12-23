@@ -28,7 +28,7 @@ import {silueta} from './iconos';
 import {pintarDetalle} from './plano-detalle';
 import {pintarCapaHistorica} from './capa-historica';
 import {conCreditosEpocas, filtroArchivo, granoArchivo, pintarEpocas} from './epocas';
-import {anotarTexto, avanzarLeyenda, cerrarOverlay, colocarEnZonaSegura, reservarZona, sujetosQueNoSeTapan, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
+import {anotarTexto, avanzarLeyenda, cerrarOverlay, colocarEnZonaSegura, pastillasQueCaben, reservarZona, textosNoLeyendaProximos, sujetosQueNoSeTapan, zonasFotograma, type CandidataLeyenda, type EntradaReel, esReel, LETRA_REEL, pintarLeyendaReel, REJILLA, textosFotograma} from './reel';
 import {conCreditoCiudad, type LonLat} from './proyecto';
 import type {ElemCifra, ElemGrafico, ElemRecorte, ElemSituacion, ElemTitulo, EstiloId, OpcionesEstilo, Proyecto} from './proyecto';
 import {pintarPersonaje} from './personaje';
@@ -1293,7 +1293,8 @@ const pintarOverlayBase = (ctx: CanvasRenderingContext2D, w: number, h: number, 
       if (!cand.some((x) => x.texto === f.texto)) cand.push({texto: f.texto, color: f.color, op, area: 1, relevante: op > 0.5,
         tipo: f.tipo === 'linea' || f.tipo === 'flujo' ? 'linea' : 'caja'});
     }
-    const items = avanzarLeyenda(t, cand, cortesDe(p.camara), `${p.id}|${w}x${h}|${p.opciones.idioma ?? ''}`);
+    // Densidad de texto del reel (23-12): las pastillas caben junto a los demás textos del fotograma, hasta TEXTOS_REEL_MAX.
+    const items = avanzarLeyenda(t, cand, cortesDe(p.camara), `${p.id}|${w}x${h}|${p.opciones.idioma ?? ''}`, pastillasQueCaben(textosNoLeyendaProximos(p, t, cortesDe(p.camara))));
     // En vertical el gráfico de barras ocupa el mismo hueco que la leyenda (abajo a la izquierda): mientras se ve, la
     // leyenda se aparta (caso real, 19-10: «Patriotas» y «PPE» sobre las barras de escaños de las elecciones europeas).
     const graficoEnPantalla = p.elementos.some((e) => !e.oculto && e.tipo === 'grafico' &&

@@ -21,7 +21,7 @@
       "País defendido Y",
       "Título"
     ],
-    "gancho": "Gancho: zoom_in sobre la región con «LA SALVA» en 0,2 s. Planos de cine: zoom_in 0–3, plano_general 3–6,5 (distancia medida), plano_medio sobre la base de X 6,5–9,5 (lanzamiento), detalle sobre Y 9,5–12,5 (defensa e interceptación), orbita 12,5–15 (cierre con el alcance y su fuente).",
+    "gancho": "Gancho: zoom_in sobre la región con «LA SALVA» en 0,2 s. Planos de cine: zoom_in 0–3, plano_general 3–6,5 (distancia medida), plano_medio sobre la base de X 6,5–9,5 (lanzamiento), detalle sobre Y 9,5–12,5 (defensa e interceptación), orbita 12,5–15 (cierre con el alcance y su fuente; la cifra nombra su sistema, «Cúpula de Hierro: ≈ 4–70 km», nunca «Alcance: …» a secas junto a otra defensa).",
     "formatos": {
       "16:9": "16:9: planos de 4–5 s con más aire lateral; rótulos junto a lo que nombran; leyenda abajo a la izquierda; título arriba.",
       "9:16": "9:16: se monta en 16:9 y se pasa con cambiar_formato 9:16 (reencuadre por foco, sujeto en y 760, inclinación 50–55°, planos de 2,5–4 s); nada de texto en la columna de botones (x ≥ 780 desde y 840) ni bajo y 1500; rótulos de ≤ 3 palabras; un texto de pantalla a la vez."

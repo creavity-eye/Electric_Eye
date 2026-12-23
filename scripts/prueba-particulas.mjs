@@ -18,10 +18,10 @@ try {
   const entrada = join(dir, 'entrada.ts');
   writeFileSync(entrada, `
     import * as THREE from 'three';
-    import {impacto, intercepcion, lanzamientoStarship, N_HUMO_IMPACTO, vueloMisil, trayectoriaBalistica, RUIDO_GLSL} from '${raiz}src/efectos-ataque.ts';
+    import {impacto, intercepcion, lanzamientoStarship, N_HUMO_IMPACTO, N_HUMO_INTERCEPCION, N_RESTOS_INTERCEPCION, MUESTRAS_RESTO, IMPACTO_MAX_PX, vueloMisil, trayectoriaBalistica, RUIDO_GLSL} from '${raiz}src/efectos-ataque.ts';
     import {despegueCohete, aterrizajePropulsor, DESPEGUE, alturaDespegue, alturaAterrizaje, ATERRIZAJE, efectosVehiculoMision} from '${raiz}src/efectos-lanzamiento.ts';
     import {impactoUrbano} from '${raiz}src/efectos-combate.ts';
-    export {THREE, impacto, intercepcion, lanzamientoStarship, impactoUrbano, N_HUMO_IMPACTO, vueloMisil, trayectoriaBalistica, RUIDO_GLSL,
+    export {THREE, impacto, intercepcion, lanzamientoStarship, impactoUrbano, N_HUMO_IMPACTO, N_HUMO_INTERCEPCION, N_RESTOS_INTERCEPCION, MUESTRAS_RESTO, IMPACTO_MAX_PX, vueloMisil, trayectoriaBalistica, RUIDO_GLSL,
       despegueCohete, aterrizajePropulsor, DESPEGUE, alturaDespegue, alturaAterrizaje, ATERRIZAJE, efectosVehiculoMision};`);
   const salida = join(dir, 'paquete.mjs');
   await build({entryPoints: [entrada], bundle: true, format: 'esm', platform: 'neutral', outfile: salida, logLevel: 'silent',
@@ -81,6 +81,30 @@ try {
     e1.liberar(); e2.liberar();
   }
   ok(m.N_HUMO_IMPACTO <= 120, 'humo del impacto por encima del presupuesto');
+  // Intercepción en el aire (23-12, reel «ataque» 9:16 t10–14; referentes: Cúpula de Hierro sobre Tel Aviv, 24-7-2014,
+  // referencias/intercepciones/FUENTES.md): una bola de humo compacta que se queda a la altura del encuentro y restos que
+  // caen con su hilo de humo hasta el suelo, sin pasarlo. Nada sube desde el suelo.
+  {
+    const alto = 3000, r = 200;
+    const ic = m.intercepcion(V(0, 0, alto), 0, r, 0);
+    const puntos = (n) => { let p; ic.grupo.traverse((o) => { if (o.isPoints && o.geometry.attributes.aColor.count === n) p = o; }); return p; };
+    const hilos = puntos(m.N_RESTOS_INTERCEPCION * m.MUESTRAS_RESTO), bola = puntos(m.N_HUMO_INTERCEPCION);
+    ok(hilos && bola, 'intercepción sin hilos de restos o sin bola de humo');
+    const zs = (p) => { const z = [], c = p.geometry.attributes.aColor, q = p.geometry.attributes.position;
+      for (let i = 0; i < c.count; i++) if (c.getW(i) > 0.01) z.push(alto + q.getZ(i)); return z; };
+    for (const t of [1, 2.5, 4, 5.5]) {
+      ic.actualizar(t);
+      const zb = zs(bola), zh = zs(hilos);
+      ok(zb.length > 10 && Math.min(...zb) > alto - 1.2 * r, `intercepción t=${t}: la bola de humo baja de la altura del encuentro (${Math.min(...zb).toFixed(0)} m)`);
+      ok(!zh.length || Math.min(...zh) > -0.02 * alto, `intercepción t=${t}: un hilo de restos atraviesa el suelo (${Math.min(...zh).toFixed(0)})`);
+      if (t >= 2.5) ok(zh.length > 10 && Math.min(...zh) < alto * 0.55, `intercepción t=${t}: los restos no caen (mínimo ${zh.length ? Math.min(...zh).toFixed(0) : '—'} de ${alto})`);
+    }
+    ic.liberar();
+    // El impacto en tierra tiene tope en pantalla: su onda (y con ella el hongo, ~1,4 × la onda) no pasa de IMPACTO_MAX_PX.
+    ok(m.IMPACTO_MAX_PX >= 60 && m.IMPACTO_MAX_PX <= 100, `IMPACTO_MAX_PX ${m.IMPACTO_MAX_PX} fuera de 60–100 px`);
+    ok(/Math\.min\(Math\.max\(escala0, IMPACTO_MIN_PX \* upp\), IMPACTO_MAX_PX \* upp\)/.test(readFileSync(join(raiz, 'src/efectos-ataque.ts'), 'utf8')),
+      'el impacto no limita su radio en pantalla a IMPACTO_MAX_PX');
+  }
   // Humo sin «bolas»: el sombreador de las bocanadas y de las estelas lleva ruido 3D (fBm) y autosombreado.
   const imp = m.impacto(V(), 0, 400);
   const shaders = [];

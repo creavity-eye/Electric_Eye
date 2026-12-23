@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fraccionACentro, sitioPlaca} from '../src/placa-mision.ts';
-import {anotarPlaca, anotarSujeto, avanzarLeyenda, cerrarOverlay, HUECO_CONTINUO, PASO_CONTINUO, pasosIntermedios, SALTO_LEYENDA, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, yRanuraLeyenda, zonasFotograma} from '../src/reel.ts';
+import {anotarPlaca, anotarSujeto, avanzarLeyenda, cerrarOverlay, HUECO_CONTINUO, PASO_CONTINUO, pasosIntermedios, pastillasQueCaben, SALTO_LEYENDA, colocarEnZonaSegura, placasPisanTexto, reservarZona, textosFotograma, textosNoLeyenda, textosNoLeyendaProximos, TEXTOS_REEL_MAX, yRanuraLeyenda, zonasFotograma} from '../src/reel.ts';
 import {planMision} from '../servidor/regreso-propulsor.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -162,6 +162,54 @@ for (const f of ['16x9', '9x16']) {
   // Con la pila recolocada (y por el número de pastillas vivas debajo), «Israel» bajaría un hueco: el malo conocido.
   const pila = new Set(huecos.map((h) => yRanuraLeyenda(h.pila, 1)));
   ok(pila.size === 2 && Math.max(...pila) - Math.min(...pila) === 64, `el malo conocido (pila recolocada) no salta 64 px (${[...pila]})`);
+}
+
+// 2h) Densidad de texto del reel (23-12, juez de entrega del reel «ataque» 9:16 t10–11: «PASO 2», el rótulo «Cúpula de Hierro»,
+//     la fuente y las pastillas «Israel» e «Irán», 5 bloques > 4). Con el proyecto real (sus elementos y sus cortes), la
+//     leyenda viva solo enseña las pastillas que caben y la entrada nueva («Israel», el defensor que entra en el plano)
+//     desplaza a la que lleva más tiempo leída («Irán», en pantalla desde 0,4 s). Malo conocido: sin tope, 5 bloques.
+{
+  const p = JSON.parse(readFileSync(join(RAIZ, 'scripts/cine-graficos/proyectos/ataque.9x16.json'), 'utf8'));
+  const cortes = p.camara.filter((k) => k.corte).map((k) => k.t);
+  const iran = {texto: 'Irán', color: '#E29D64', op: 1, relevante: true, area: 1};
+  const israel = {texto: 'Israel', color: '#7FA7C9', op: 1, relevante: true, area: 1};
+  // Lo que ve el encuadre del reel: Irán (país y misiles) desde 0,4 s; Israel desde el plano de la defensa (9 s).
+  const cand = (t) => (t < 9 ? [iran] : [iran, israel]);
+  const pasada = (conTope) => {
+    avanzarLeyenda(-5, [], [], 'densidad'); // otro vídeo: leyenda vacía
+    const exceso = [], conIsrael = [];
+    for (let t = 0.4; t <= 15; t += 1 / 30) {
+      const otros = textosNoLeyenda(p, t, cortes);
+      const items = avanzarLeyenda(t, cand(t), cortes, 'densidad', conTope ? pastillasQueCaben(textosNoLeyendaProximos(p, t, cortes)) : undefined);
+      const vistas = items.filter((x) => x.tOut == null && t - x.tIn > 0.34);
+      if (otros + vistas.length > TEXTOS_REEL_MAX) exceso.push(+t.toFixed(2));
+      if (t > 10 && vistas.some((x) => x.texto === 'Israel')) conIsrael.push(t);
+    }
+    return {exceso, conIsrael};
+  };
+  const con = pasada(true), sin = pasada(false);
+  ok(textosNoLeyenda(p, 10, cortes) === 3, `en t10 hay ${textosNoLeyenda(p, 10, cortes)} textos además de la leyenda (esperado 3: paso, rótulo, fuente)`);
+  ok(!con.exceso.length, `con el tope de densidad aún hay más de ${TEXTOS_REEL_MAX} bloques en ${con.exceso.slice(0, 6)}…`);
+  ok(sin.exceso.some((t) => t >= 10 && t <= 11.4), 'el malo conocido (sin tope) no pasa de 4 bloques en t10–11');
+  ok(con.conIsrael.length > 100, '«Israel» (lo nuevo del plano de la defensa) no entra en la leyenda');
+  // A los pasos del crítico (salto a t8 y pasos de 0,5 s): «Irán» cede su hueco en t9 y «Israel» entra en el siguiente paso,
+  // no espera a que el corte de t11,5 ya no le deje leerse (en el render real del 9:16 t10–11 se quedaba sin leyenda).
+  {
+    const ley = (t) => avanzarLeyenda(t, t < 8.5 ? [iran, {...israel, relevante: false}] : [iran, israel], cortes, 'pasos', pastillasQueCaben(textosNoLeyendaProximos(p, t, cortes)));
+    ley(8);
+    let antes = 8, vistoT10 = false;
+    for (const t of [9, 10, 11]) {
+      for (const ti of pasosIntermedios(antes, t)) ley(ti);
+      const items = ley(t);
+      if (t === 10) vistoT10 = items.some((x) => x.texto === 'Israel' && x.tOut == null);
+      antes = t;
+    }
+    ok(vistoT10, 'a los pasos del crítico «Israel» no entra en t10 tras ceder «Irán» su hueco');
+  }
+  ok(pastillasQueCaben(4) === 0 && pastillasQueCaben(1) === 3 && pastillasQueCaben(2) === 2, 'pastillasQueCaben no sigue el tope de 4');
+  ok(/pastillasQueCaben\(textosNoLeyendaProximos\(p, t, cortesDe\(p\.camara\)\)\)/.test(readFileSync(join(RAIZ, 'src/overlay.ts'), 'utf8')),
+    'el overlay no limita la leyenda viva con la densidad de texto del fotograma');
+  avanzarLeyenda(-5, [], [], '');
 }
 
 // 2g) El crítico (src/exportar.ts capturarVarios) dibuja a 1 fps: con los pasos intermedios la leyenda corre como en el

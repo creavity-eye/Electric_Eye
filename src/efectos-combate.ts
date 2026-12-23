@@ -311,7 +311,7 @@ export const salvaUrbana = (o: OpcionesSalva): Efecto => {
     const l = lanzadores[i % lanzadores.length];
     efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(l.boca, l.dir, pEnc), inicio: tEnc - o.vueloInterceptor,
       duracion: o.vueloInterceptor, papel: 'defensa', escala: escalaInterceptor, modelo: modeloTamir(), vidaHumo: 5}));
-    efectos.push(intercepcion(pEnc, tEnc, o.escalaMisil * 1.3));
+    efectos.push(intercepcion(pEnc, tEnc, o.escalaMisil * 1.3, a.en?.z ?? 0));
   });
   for (const e of efectos) grupo.add(e.grupo);
   return {grupo, actualizar: (t) => efectos.forEach((e) => e.actualizar(t)), liberar: () => {

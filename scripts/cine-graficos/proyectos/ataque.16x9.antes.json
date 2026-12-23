@@ -1,7 +1,7 @@
 {
  "version": 1,
- "id": "20261020033455-5pa8",
- "creado": "2026-10-20T03:34:55.683Z",
+ "id": "20261223024331-ekum",
+ "creado": "2026-12-23T02:43:31.093Z",
  "nombre": "La salva",
  "ancho": 1920,
  "alto": 1080,
@@ -25,13 +25,14 @@
   "vineta": 0.45,
   "desenfoque": 0.6,
   "etalonaje": 0,
-  "idioma": "es"
+  "idioma": "es",
+  "idiomaElegido": true
  },
  "fuente": "Natural Earth · AWS Terrain Tiles",
  "esquema": 2,
  "camara": [
   {
-   "id": "efb53d6f",
+   "id": "80b23484",
    "t": 0,
    "centro": [
     41.3,
@@ -45,7 +46,7 @@
    "plano": "zoom_in"
   },
   {
-   "id": "6a58397f",
+   "id": "c3d537ab",
    "t": 3.49,
    "centro": [
     41.3,
@@ -58,7 +59,7 @@
    "vuelo": false
   },
   {
-   "id": "7c785ad0",
+   "id": "370e3ba3",
    "t": 3.5,
    "centro": [
     41.3,
@@ -73,7 +74,7 @@
    "corte": true
   },
   {
-   "id": "411c5767",
+   "id": "2d16fd2e",
    "t": 6.49,
    "centro": [
     41.3,
@@ -86,7 +87,7 @@
    "vuelo": false
   },
   {
-   "id": "854b2050",
+   "id": "31a0ec9a",
    "t": 6.5,
    "centro": [
     45.99902,
@@ -101,7 +102,7 @@
    "corte": true
   },
   {
-   "id": "10efc3a5",
+   "id": "1462f829",
    "t": 8.99,
    "centro": [
     46.99697,
@@ -114,7 +115,7 @@
    "vuelo": false
   },
   {
-   "id": "f2f9c123",
+   "id": "74bb1ed9",
    "t": 9,
    "centro": [
     34.9,
@@ -129,7 +130,7 @@
    "corte": true
   },
   {
-   "id": "53a8f5dd",
+   "id": "1adfa126",
    "t": 11.49,
    "centro": [
     34.9,
@@ -142,7 +143,7 @@
    "vuelo": false
   },
   {
-   "id": "efaf894c",
+   "id": "643a007c",
    "t": 11.5,
    "centro": [
     35.2,
@@ -156,7 +157,7 @@
    "corte": true
   },
   {
-   "id": "ed0d24e9",
+   "id": "d5677c6a",
    "t": 15,
    "centro": [
     35.2,
@@ -171,7 +172,7 @@
  ],
  "elementos": [
   {
-   "id": "9c91e9e0",
+   "id": "b8450dc9",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -186,7 +187,7 @@
    "fundido": 0.6
   },
   {
-   "id": "a481d485",
+   "id": "592f9cd8",
    "desde": 0,
    "hasta": null,
    "oculto": false,
@@ -201,7 +202,7 @@
    "fundido": 0.6
   },
   {
-   "id": "810c8395",
+   "id": "24b6477b",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -210,7 +211,7 @@
    "fundido": 0.5
   },
   {
-   "id": "2b827fef",
+   "id": "148b73d1",
    "desde": 0.2,
    "hasta": 4.6,
    "oculto": false,
@@ -224,7 +225,7 @@
    "cruza": true
   },
   {
-   "id": "5e68af0b",
+   "id": "4a1349ab",
    "desde": 3.55,
    "hasta": 6.55,
    "oculto": false,
@@ -243,7 +244,7 @@
    "fundido": 0.05
   },
   {
-   "id": "0680d72f",
+   "id": "4742c58f",
    "desde": 0.4,
    "hasta": null,
    "oculto": false,
@@ -267,7 +268,7 @@
    "pais": "IRN"
   },
   {
-   "id": "ffe16ed6",
+   "id": "d06e2e3d",
    "desde": 6.5,
    "hasta": 11.5,
    "oculto": false,
@@ -300,7 +301,7 @@
    "tamanoMovil": 1
   },
   {
-   "id": "ddbb899e",
+   "id": "dfa20aee",
    "desde": 6.55,
    "hasta": 9,
    "oculto": true,
@@ -319,7 +320,7 @@
    "fundido": 0.4
   },
   {
-   "id": "8ce33d4c",
+   "id": "edfd9f13",
    "desde": 9,
    "hasta": null,
    "oculto": false,
@@ -346,7 +347,7 @@
    "cantidad": 4
   },
   {
-   "id": "ae0ac79c",
+   "id": "792dc507",
    "desde": 9.05,
    "hasta": 15,
    "oculto": false,
@@ -369,7 +370,7 @@
    "rumbo": 60
   },
   {
-   "id": "0c778a5a",
+   "id": "4cd8dfde",
    "desde": 9.1,
    "hasta": 15,
    "oculto": false,
@@ -392,7 +393,7 @@
    "rumbo": 60
   },
   {
-   "id": "7a754f5a",
+   "id": "d142ace3",
    "desde": 9.05,
    "hasta": 12.55,
    "oculto": false,
@@ -411,7 +412,7 @@
    "fundido": 0.4
   },
   {
-   "id": "ebf32d6f",
+   "id": "6eb05862",
    "desde": 11.55,
    "hasta": 15,
    "oculto": false,
@@ -435,13 +436,13 @@
    "rumbo": 60
   },
   {
-   "id": "a375c0bb",
+   "id": "1936d55e",
    "desde": 11.6,
    "hasta": 15,
    "oculto": false,
    "tipo": "titulo",
    "nombre": "Título",
-   "texto": "Alcance: ≈ 4–70 km",
+   "texto": "Cúpula de Hierro: ≈ 4–70 km",
    "subtitulo": "",
    "posicion": "arriba",
    "fundido": 0.4,

@@ -33,22 +33,34 @@ for (const f of ['16x9', '9x16']) {
   const p = structuredClone(base);
   p.nombre = 'La salva · gráficos de cine';
   const el = p.elementos;
-  const titulo = el.find((e) => e.id === '2b827fef');
+  // Cada elemento se busca por lo que es (no por su id: scripts/plantillas/prueba.mjs los crea al azar en cada pasada).
+  const uno = (que, cumple) => {
+    const x = el.filter(cumple);
+    if (x.length !== 1) throw new Error(`ataque.${f}: ${x.length} elementos «${que}» en la plantilla (esperado 1)`);
+    return x[0];
+  };
+  const titulo = uno('título', (e) => e.tipo === 'titulo' && e.lectura === 'titulo');
   titulo.hasta = 3.45; // deja sitio al PASO 1 en el plano siguiente (los dos van arriba al centro)
   Object.assign(titulo, {traducciones: {es: {texto: 'La salva', subtitulo: 'Irán contra Israel'}, en: {texto: 'The salvo', subtitulo: 'Iran against Israel'}}});
+  const lanzador = uno('lanzador de la Cúpula', (e) => e.tipo === 'pin' && /^Cúpula de Hierro \(lanzador/.test(e.nombre ?? ''));
+  const arrow = uno('lanzador de Arrow 3', (e) => e.tipo === 'pin' && /^Arrow 3/.test(e.nombre ?? ''));
   // El rótulo plano «Cúpula de Hierro» pasa a rótulo con guía en codo apuntando al lanzador (pieza 3D).
-  const cupula = el.findIndex((e) => e.id === '7a754f5a');
-  el.splice(cupula, 1, guia('7a754f5a', 9.15, 12.4, [34.66, 31.82], 'Cúpula de Hierro', 'Iron Dome', {ancla: 'ae0ac79c'}));
-  const cta = el.find((e) => e.id === 'a375c0bb');
-  if (cta) cta.traducciones = {es: {texto: cta.texto, subtitulo: ''}, en: {texto: 'Range: ≈ 4–70 km', subtitulo: ''}};
-  const rango = el.find((e) => e.id === '5e68af0b');
-  if (rango) rango.traducciones = {es: {texto: rango.texto}, en: {texto: rango.texto}};
+  const cupula = el.indexOf(uno('rótulo Cúpula de Hierro', (e) => e.tipo === 'texto' && e.texto === 'Cúpula de Hierro'));
+  el.splice(cupula, 1, guia(el[cupula].id, 9.15, 12.4, [34.66, 31.82], 'Cúpula de Hierro', 'Iron Dome', {ancla: lanzador.id}));
+  // El cierre con la cifra nombra su sistema en los dos idiomas (23-12: con el lanzador de Arrow 3 en cuadro, «Alcance: ≈ 4–70 km»
+  // a secas era el alcance de Arrow 3; servidor/datos/cifras-verificadas.json, «sistema»; scripts/prueba-cifra-atribuida.mjs).
+  const CIERRE_EN = {'Cúpula de Hierro: ≈ 4–70 km': 'Iron Dome: ≈ 4–70 km'};
+  const cta = uno('cierre', (e) => e.tipo === 'titulo' && e.lectura === 'cta');
+  if (!CIERRE_EN[cta.texto]) throw new Error(`ataque.${f}: el cierre «${cta.texto}» no tiene su traducción en CIERRE_EN`);
+  cta.traducciones = {es: {texto: cta.texto, subtitulo: ''}, en: {texto: CIERRE_EN[cta.texto], subtitulo: ''}};
+  const rango = uno('distancia medida', (e) => e.tipo === 'texto' && /^≈\s*[\d\s ]+km$/.test(e.texto ?? ''));
+  rango.traducciones = {es: {texto: rango.texto}, en: {texto: rango.texto}};
   el.push(
     paso('cg-paso-1', 3.55, 6.45, 'Misiles balísticos', 'Ballistic missiles'),
     // Alcance del Kheibar Shekan: 1 450 km (CSIS Missile Threat, ficha «Kheibar Shekan», 2024).
     cifra('cg-cifra-1', 6.6, 8.95, 1450, 'km', 'Alcance del Kheibar Shekan', 'Kheibar Shekan range', 'CSIS Missile Threat'),
     paso('cg-paso-2', 9.05, 11.45, 'Interceptación', 'Interception'),
-    guia('cg-guia-arrow', 11.65, 14.9, [34.95, 31.55], 'Arrow 3', 'Arrow 3', {ancla: 'ebf32d6f'}),
+    guia('cg-guia-arrow', 11.65, 14.9, [34.95, 31.55], 'Arrow 3', 'Arrow 3', {ancla: arrow.id}),
   );
   p.fuente = `${p.fuente ?? ''}${p.fuente ? ' · ' : ''}CSIS Missile Threat`;
   guardar(`ataque.${f}`, p);

@@ -315,7 +315,7 @@ const construir = (e: ElemAtaque, ancla: MercatorCoordinate, metro: number, cota
       efectos.push(vueloMisil({trayectoria: trayectoriaInterceptor(defensa, new THREE.Vector3(0, 0, 1), enc),
         inicio: inicio + f * dur - vuelo, duracion: vuelo, papel: 'defensa', escala: largo * 0.8, modelo: modeloTamir(),
         vidaHumo: Math.max(3, dur * 0.4)}));
-      efectos.push(intercepcion(enc, inicio + f * dur, largo * 0.8));
+      efectos.push(intercepcion(enc, inicio + f * dur, largo * 0.8, D.z));
       break;
     }
     case 'lanzamiento': {

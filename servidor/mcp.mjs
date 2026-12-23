@@ -2766,7 +2766,9 @@ const corregirVidas = (p) => {
   }
   const tramo = ([a, b]) => `${a}–${b ?? 'fin'} s`;
   return [...(encuadres ? [`Regla 12: ${encuadres} plano(s) reencuadrado(s) para centrar la zona resaltada`] : []), ...v.cambios.map((c) => `«${c.nombre}»: ${tramo(c.antes)} → ${c.despues.map(tramo).join(' y ')} (los planos que lo nombran)`),
-    ...l.cambios.map((c) => `«${c.texto}»: ${tramo(c.antes)} → ${tramo(c.despues)} (para que dé tiempo a leerlo)`)];
+    // Un texto que no se deja leer en ningún sitio se retira (despues null, legibilidad.mjs): se dice, no se rompe la lista.
+    ...l.cambios.map((c) => c.despues == null ? `«${c.texto}»: ${tramo(c.antes)} → retirado (no se deja leer 3 s sin pisar otro texto)`
+      : `«${c.texto}»: ${tramo(c.antes)} → ${tramo(c.despues)} (para que dé tiempo a leerlo)`)];
 };
 
 servidor.registerTool('recortar_vidas', {

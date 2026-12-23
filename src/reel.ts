@@ -191,6 +191,7 @@ export const sitioEtiquetaMarcador = (capa: string, x: number, y: number, r: num
 
 // Con extensión: scripts/prueba-critico-starship.mjs carga este módulo en node, sin Vite (12-11).
 import {CREMA, FILO, tinta} from './lenguaje-grafico.ts';
+import {vidaEnPlanos, visibilidad} from './geo.ts';
 
 const INTER = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
@@ -218,9 +219,46 @@ export const LEYENDA_VIVA = {
 
 /** Candidata a la leyenda en un fotograma: `relevante` = lo que explica se ve ahora en el encuadre. */
 export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number};
-/** `ranura`: hueco de la pila (0 = el de abajo) donde entró y en el que se queda hasta salir. */
-type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number};
-const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: ''};
+/** `ranura`: hueco de la pila (0 = el de abajo) donde entró y en el que se queda hasta salir. `previa`: entró al rehacer la
+ * leyenda tras un salto (se da por ya leída). `cedida`: salió para dejar sitio (tope de textos); no vuelve hasta terminar de salir. */
+type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number; previa?: boolean; cedida?: boolean};
+/** `dadas`: entradas que ya estuvieron en pantalla en este vídeo (su información ya se dio). */
+const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: '', dadas: new Set<string>()};
+
+/**
+ * Bloques de texto a la vez en un reel (23-12, juez de entrega del reel «ataque» 9:16 t10–11: «PASO 2», el rótulo «Cúpula de
+ * Hierro», la fuente y las pastillas «Israel» e «Irán», 5 bloques en una pantalla de móvil). Es el tope TEXTOS_MAX del crítico
+ * (execution/critico_video.py). La leyenda viva cede: solo enseña las pastillas que caben junto a los demás textos del
+ * fotograma (src/overlay.ts, textosNoLeyenda) y, si una entrada nueva no cabe, sale la que lleva más tiempo leída (su
+ * información ya se dio). Prueba: scripts/prueba-placas-texto.mjs (densidad del reel).
+ */
+export const TEXTOS_REEL_MAX = 4;
+/**
+ * Bloques de texto del fotograma del reel que no son la leyenda viva: la línea de fuente, los títulos (también los de paso y
+ * el cierre), las cifras y los rótulos del guion (textos y pines con nombre) en pantalla en t, con su vida recortada a los
+ * planos (`cortes`). Se cuenta del proyecto, no de lo pintado: en 9:16 los rótulos con guía se pintan después de la leyenda.
+ */
+export const textosNoLeyenda = (p: {fuente?: string; elementos: {tipo: string; oculto?: boolean; desde: number; hasta: number | null; fundido: number; texto?: string}[]},
+  t: number, cortes: number[]) => {
+  let n = p.fuente ? 1 : 0;
+  for (const e of p.elementos) {
+    if (e.oculto) continue;
+    const conTexto = e.tipo === 'titulo' || e.tipo === 'cifra' || ((e.tipo === 'texto' || e.tipo === 'pin') && Boolean(e.texto?.trim()));
+    if (conTexto && visibilidad(t, ...vidaEnPlanos(e, cortes), e.fundido) > 0) n++;
+  }
+  return n;
+};
+/**
+ * Lo mismo, lo más alto en los próximos `ventana` s: una pastilla que entra ahora debe caber mientras se lee (si no, entraba
+ * en el hueco de un corte, 0,1 s antes del título del plano nuevo, y salía en cuanto este aparecía).
+ */
+export const textosNoLeyendaProximos = (p: Parameters<typeof textosNoLeyenda>[0], t: number, cortes: number[], ventana: number = LEYENDA_VIVA.minimo) => {
+  let n = 0;
+  for (let s = 0; s <= ventana + 1e-6; s += 0.1) n = Math.max(n, textosNoLeyenda(p, t + s, cortes));
+  return n;
+};
+/** Pastillas de la leyenda viva que caben con `otros` bloques de texto en el fotograma (0 si no cabe ninguna). */
+export const pastillasQueCaben = (otros: number) => Math.max(0, Math.min(LEYENDA_VIVA.maximo, TEXTOS_REEL_MAX - otros));
 
 /**
  * Estado de la leyenda viva en el segundo t. El render va fotograma a fotograma: el estado avanza con t y se recalcula
@@ -234,33 +272,57 @@ export const SALTO_LEYENDA = 0.6;
  * pastillas del anterior si su primer instante caía a < 0,6 s del último dibujado (cazador rápido, 22-12: «Irán» de
  * plantilla-ataque-9x16 en sitio-cairo-9x16-en). Un Renderizador nuevo del MISMO vídeo (las tandas del crítico) la conserva.
  */
-export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[], clave = '') => {
+export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[], clave = '', maximo: number = LEYENDA_VIVA.maximo) => {
   const V = LEYENDA_VIVA;
+  const tope = Math.max(0, Math.min(V.maximo, maximo));
   const salto = t < viva.t - 1e-4 || t - viva.t > SALTO_LEYENDA || clave !== viva.clave;
   viva.clave = clave;
-  if (salto) { viva.items.clear(); viva.n = 0; }
+  if (salto) { viva.items.clear(); viva.n = 0; viva.dadas.clear(); }
   viva.t = t;
   const corte = cortes.find((c) => c > t + 1e-6) ?? Infinity;
   const vivos = () => [...viva.items.values()].filter((x) => x.tOut == null);
+  const leidaYa = (x: Viva) => x.previa || t - x.tIn >= Math.max(V.minimo, lecturaLeyenda(x.texto));
+  /** La viva que lleva más tiempo leída (la primera en ceder su sitio), o nada si ninguna terminó de leerse. */
+  const masLeida = () => vivos().filter(leidaYa).sort((a, b) => a.tIn - b.tIn)[0];
   // Las que entran en el mismo fotograma lo hacen escalonadas (0,12 s), de abajo arriba.
+  // Las que ya terminaron de salir dejan su hueco antes de que entren las nuevas (si no, una entrada que esperaba el hueco de
+  // la que cedió perdía un paso, y a los pasos de 0,5 s del crítico ya no le daba tiempo a leerse antes del corte).
+  for (const it of [...viva.items.values()]) if (it.tOut != null && t - it.tOut > V.sale) viva.items.delete(it.texto);
   let escalon = 0;
-  for (const c of cand) {
+  // Lo que aún no se dio pasa primero (con el tope de textos, la que cedió su sitio a una nueva no se lo vuelve a quitar).
+  const orden = [...cand.filter((c) => !viva.dadas.has(c.texto)), ...cand.filter((c) => viva.dadas.has(c.texto))];
+  for (const c of orden) {
     const it = viva.items.get(c.texto);
     if (c.relevante) {
       if (it && it.tOut == null) { it.visto = t; it.color = c.color; continue; }
+      if (it?.cedida) continue;
       // Entra solo si da tiempo a leerla antes del corte y queda hueco (una que sale deja el sitio al terminar).
       const lee = Math.max(V.minimo, lecturaLeyenda(c.texto));
       if (!salto && corte - t < Math.max(V.finPlano, lee)) continue;
-      if (vivos().length >= V.maximo) continue;
+      // Sin sitio (tope de textos del fotograma): una entrada que aún no se dio desplaza a la que lleva más tiempo leída;
+      // una que ya se dio espera (no se turnan dos que ya se leyeron).
+      if (vivos().length >= tope) {
+        const cede = !salto && !viva.dadas.has(c.texto) ? masLeida() : undefined;
+        if (cede) Object.assign(cede, {tOut: t, cedida: true});
+        continue;
+      }
       if (it) viva.items.delete(c.texto);
       // El hueco libre más bajo de la pila (22-12): las demás no se mueven. Si los libres quedan por encima de la zona (una
       // que sale aún ocupa el suyo), espera a que termine de salir.
       const ocupadas = new Set([...viva.items.values()].map((x) => x.ranura));
       let ranura = 0;
       while (ocupadas.has(ranura)) ranura++;
-      if (ranura >= V.maximo) continue;
-      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++, ranura});
+      if (ranura >= tope) continue;
+      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++, ranura,
+        ...(salto ? {previa: true} : {})});
+      viva.dadas.add(c.texto);
     }
+  }
+  // Si el tope baja (entra un título o un rótulo), salen las que ya se leyeron, de la más antigua a la más nueva.
+  for (let n = vivos().length; n > tope; n--) {
+    const cede = masLeida();
+    if (!cede) break;
+    Object.assign(cede, {tOut: t, cedida: true});
   }
   for (const it of viva.items.values()) {
     if (it.tOut != null) { if (t - it.tOut > V.sale) viva.items.delete(it.texto); continue; }
