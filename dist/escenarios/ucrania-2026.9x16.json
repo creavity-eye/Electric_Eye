@@ -558,7 +558,7 @@
   },
   {
    "id": "e00qf",
-   "desde": 3.6,
+   "desde": 3,
    "hasta": 6,
    "oculto": false,
    "tipo": "pais",
@@ -1512,7 +1512,7 @@
   },
   {
    "id": "e00r2",
-   "desde": 36.55,
+   "desde": 36,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",

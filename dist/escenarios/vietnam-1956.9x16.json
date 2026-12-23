@@ -615,7 +615,7 @@
   },
   {
    "id": "e00mp",
-   "desde": 3.4,
+   "desde": 3,
    "hasta": 12.4,
    "oculto": false,
    "tipo": "pais",
