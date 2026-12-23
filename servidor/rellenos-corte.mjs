@@ -1,7 +1,7 @@
 // Rellenos (países, territorios) que entran en los últimos 1,6 s de un plano de un reel: el mapa cambia de color a la vez
 // que la cámara corta (23-12, crítico de la galería: ormuz-flota 9:16 t2, los 6 Estados del Golfo de 1,4 a 3,0 justo antes
 // del corte de 3 s, y China en bloqueo-taiwan, de 1,7 a 2,3; a 1 fps el cambio de un tercio del cuadro se leía como un
-// corte y dejaba un plano de 1 s). El grupo entra con el corte y conserva su escalonado (el primero, de golpe con el corte:
+// corte y dejaba un plano de 1 s; y los de su primer medio segundo). El grupo entra con el corte y conserva su escalonado (el primero, de golpe con el corte:
 // src/geo.ts visibilidadConCortes). No se mueve si ya salía antes de 1,5 s después del corte ni si el movimiento trae
 // avisos nuevos (`avisos(p)`: la cámara del reel centra en cada plano lo que estrena; segunda-guerra-mundial y corea-fuego
 // 9:16 dejaban su plano 1 sin la zona que encuadra).
@@ -19,6 +19,15 @@ export const rellenosPegados = (p) => {
       e.desde >= c - MARGEN_RELLENO - 1e-6 && e.desde < c - 0.15 && (e.hasta == null || e.hasta >= c + 1.5) &&
       !cs.some((x) => x < c && x > e.desde)).map((e) => e.id);
     if (ids.length) grupos.push({corte: c, ids});
+    // Y los que entran en su primer medio segundo sin que nada entre con el corte (urss-1991 9:16 t12/17/23/28: Estonia,
+    // Ucrania, Bielorrusia y Moldavia a 0,4 s del corte; el plano empezaba sin el país y lo recibía después, otro cambio
+    // de un tercio del cuadro que a 1 fps dejaba un plano de 1 s).
+    const relleno = (e) => (e.tipo === 'pais' || e.tipo === 'territorio') && !e.oculto;
+    if (!(p.elementos ?? []).some((e) => relleno(e) && Math.abs(e.desde - c) <= 0.15)) {
+      const tras = (p.elementos ?? []).filter((e) => relleno(e) && e.desde - c > 0.15 && e.desde - c <= 0.5 &&
+        (e.hasta == null || e.hasta >= c + 1.5)).map((e) => e.id);
+      if (tras.length) grupos.push({corte: c, ids: tras});
+    }
   }
   return grupos;
 };

@@ -952,7 +952,7 @@
   },
   {
    "id": "e00ct",
-   "desde": 29.2,
+   "desde": 29,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",
@@ -967,7 +967,7 @@
   },
   {
    "id": "e00cu",
-   "desde": 29.5,
+   "desde": 29.3,
    "hasta": null,
    "oculto": false,
    "tipo": "pais",

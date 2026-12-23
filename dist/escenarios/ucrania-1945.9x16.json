@@ -592,7 +592,7 @@
   },
   {
    "id": "e00ok",
-   "desde": 6.4,
+   "desde": 6,
    "hasta": 11.2,
    "oculto": false,
    "tipo": "pais",
@@ -608,7 +608,7 @@
   },
   {
    "id": "e00ol",
-   "desde": 6.4,
+   "desde": 6,
    "hasta": 11.2,
    "oculto": false,
    "tipo": "pais",
@@ -624,7 +624,7 @@
   },
   {
    "id": "e00om",
-   "desde": 6.4,
+   "desde": 6,
    "hasta": 11.2,
    "oculto": false,
    "tipo": "pais",
@@ -640,7 +640,7 @@
   },
   {
    "id": "e00on",
-   "desde": 6.4,
+   "desde": 6,
    "hasta": 11.2,
    "oculto": false,
    "tipo": "pais",

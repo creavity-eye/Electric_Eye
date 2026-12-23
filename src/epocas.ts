@@ -966,7 +966,11 @@ export const aplicarEpocas = (map: MapLibre, p: Proyecto, t: number, ayuda: {
       const relevo = e.tipo === 'pais' ? relevoDe(e, p.elementos as Elemento[]) : undefined;
       const cortes = cortesDe(p.camara);
       const enCorte = e.hasta != null && cortes.some((c) => Math.abs(c - (e.hasta as number)) < 0.15);
-      const op = visibilidadConCortes(t, e.desde, e.hasta == null ? null : e.hasta + (relevo && !enCorte ? Math.max(0.0001, relevo.fundido) : 0),
+      // El mismo país que sale en un corte y vuelve en el primer medio segundo del plano nuevo entra con el corte (capas.ts).
+      const cv = e.tipo === 'pais' ? cortes.find((x) => e.desde - x > 0.15 && e.desde - x <= 0.5) : undefined;
+      const vuelve = cv != null && (p.elementos as Elemento[]).some((y) => y !== e && !y.oculto && y.tipo === 'pais' &&
+        (y as {iso?: string}).iso === (e as {iso?: string}).iso && y.hasta != null && Math.abs(y.hasta - cv) < 0.15);
+      const op = visibilidadConCortes(t, vuelve ? (cv as number) : e.desde, e.hasta == null ? null : e.hasta + (relevo && !enCorte ? Math.max(0.0001, relevo.fundido) : 0),
         e.fundido, cortes);
       if (op <= 0) continue;
       const ids = resolverEntidad(capa.anio, e.iso);

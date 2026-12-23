@@ -41,6 +41,9 @@ for (const [nombre, fn, bien] of [['nueva', visibilidadConCortes, true], ['de ma
   const acierta = china === 0 && iran === 1;
   ok(acierta === bien, `visibilidadConCortes ${nombre}: China en t6 ${china} (debe 0), Irán en t17 ${iran} (debe 1)`);
 }
+// ucrania-1945 t6: la URSS que sale en el corte de 6 s y vuelve a 6,4 entra con el corte (src/capas.ts y src/epocas.ts, vida del país).
+const capas = readFileSync(join(RAIZ, 'src/capas.ts'), 'utf8');
+ok(/e\.desde - x > 0\.15 && e\.desde - x <= 0\.5/.test(capas) && /e\.desde - x > 0\.15 && e\.desde - x <= 0\.5/.test(readFileSync(join(RAIZ, 'src/epocas.ts'), 'utf8')) && visibilidadConCortes(6, 6, 11.2, 0.6, [3, 6, 9]) === 1, 'el mismo país que vuelve tras el corte ya no entra con él (src/capas.ts)');
 ok(visibilidadConCortes(5.99, 1.7, 6, 0.6, cortesT) === 1, 'China ya no se ve en el último fotograma de su plano');
 ok(visibilidadConCortes(16.99, 17, null, 0.6, cortesO) === 0, 'Irán se ve antes de su corte');
 ok(Math.abs(visibilidadConCortes(2, 1.7, null, 0.6, cortesT) - 0.5) < 1e-9, 'el fundido normal fuera de un corte cambió');

@@ -2557,6 +2557,14 @@ export const aplicarElementos = (map: MapLibre, p: Proyecto, t: number, opts: {s
     const esRelleno = e.tipo === 'pais' || e.tipo === 'territorio';
     // Un país que entra o sale justo en un corte lo hace con el corte, sin fundido (geo.ts, visibilidadConCortes).
     const vida: [number, number | null] = esRelleno ? [e.desde, e.hasta] : vidaEnPlanos(e, cortesVida);
+    // El mismo país que sale en un corte y vuelve en el primer medio segundo del plano nuevo entra con el corte (23-12,
+    // ucrania-1945 9:16 t6: la URSS salía en el corte de 6 s y la del plano nuevo entraba a 6,4: el plano empezaba sin ella
+    // y la recibía 0,4 s después, otro cambio de un tercio del cuadro que a 1 fps se leía como un corte).
+    if (e.tipo === 'pais') {
+      const c = cortesVida.find((x) => e.desde - x > 0.15 && e.desde - x <= 0.5);
+      if (c != null && (p.elementos as Elemento[]).some((y) => y !== e && !y.oculto && y.tipo === 'pais' &&
+        (y as {iso?: string}).iso === (e as {iso?: string}).iso && y.hasta != null && Math.abs(y.hasta - c) < 0.15)) vida[0] = c;
+    }
     // Un país que cambia de color: el viejo sigue entero hasta que el nuevo ha entrado del todo (geo.ts, relevoDe).
     const relevo = e.tipo === 'pais' && vida[1] != null ? relevoDe(e, p.elementos as Elemento[]) : undefined;
     if (relevo && vida[1] != null && !cortesVida.some((c) => Math.abs(c - (vida[1] as number)) < 0.15)) vida[1] += Math.max(0.0001, relevo.fundido);
