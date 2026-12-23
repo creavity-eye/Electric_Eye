@@ -121,14 +121,15 @@ export const acumulador = (largo: number) => {
           quieto.fill(1, y * ancho + Math.max(0, Math.floor(x0) - 2), y * ancho + Math.min(ancho, Math.ceil(x1) + 2));
       }
       // Lo nítido en la media es lo que no se mueve (o se mueve menos que un paso): un texto o una línea fija sobre un fondo
-      // que se mueve conserva un borde de ≥ 32 niveles por píxel, mientras que cada copia de un borde que se mueve pesa 1/N.
+      // que se mueve conserva un borde de ≥ 20 niveles por píxel (un texto claro al 75 % sobre tierra clara), mientras que
+      // cada copia de un borde que se mueve pesa 1/N (la orilla, ~150 niveles, da 10 con 15 vistas).
       // Se protege con 2 px de margen (el halo del texto).
       for (let y = 1; y < alto - 1; y++) {
         for (let x = 1; x < ancho - 1; x++) {
           const j = y * ancho + x, i = j * 4;
           const l = (q: number) => media[q] * 0.3 + media[q + 1] * 0.59 + media[q + 2] * 0.11;
           const g = Math.max(Math.abs(l(i + 4) - l(i - 4)), Math.abs(l(i + ancho * 4) - l(i - ancho * 4))) / 2;
-          if (g >= 32) for (let dy = -2; dy <= 2; dy++) quieto.fill(1, j + dy * ancho - 2, j + dy * ancho + 3);
+          if (g >= 20) for (let dy = -2; dy <= 2; dy++) quieto.fill(1, j + dy * ancho - 2, j + dy * ancho + 3);
         }
       }
       for (let j = 0, i = 0; j < pxs; j++, i += 4) {
