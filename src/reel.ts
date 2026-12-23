@@ -65,7 +65,9 @@ export const mismaFamilia = (a: string, b: string) => {
 
 /** `ids`: elementos del proyecto que producen la entrada; su presencia en el encuadre decide si se pinta (overlay.ts). */
 /** `cubre`: la entrada es de una capa que tapa todo el mapa (la época de la capa histórica): siempre en cuadro. */
-export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]; cubre?: boolean};
+/** `fija`: fila de una leyenda que el autor escribió en el proyecto (`entradas`), no derivada por el motor: no cede al tope
+ * de textos del reel (TEXTOS_REEL_MAX). */
+export type EntradaReel = {texto: string; color: string; op: number; tipo?: 'caja' | 'linea'; ids?: string[]; cubre?: boolean; fija?: boolean};
 
 /**
  * Registro de las cajas de texto pintadas en el fotograma (px del lienzo): lo leen la comprobación automática
@@ -221,16 +223,17 @@ export const LEYENDA_VIVA = {
 export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number};
 /** `ranura`: hueco de la pila (0 = el de abajo) donde entró y en el que se queda hasta salir. `previa`: entró al rehacer la
  * leyenda tras un salto (se da por ya leída). `cedida`: salió para dejar sitio (tope de textos); no vuelve hasta terminar de salir. */
-type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number; previa?: boolean; cedida?: boolean};
+type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number; previa?: boolean; cedida?: boolean; fija?: boolean};
 /** `dadas`: entradas que ya estuvieron en pantalla en este vídeo (su información ya se dio). */
 const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: '', dadas: new Set<string>()};
 
 /**
  * Bloques de texto a la vez en un reel (23-12, juez de entrega del reel «ataque» 9:16 t10–11: «PASO 2», el rótulo «Cúpula de
  * Hierro», la fuente y las pastillas «Israel» e «Irán», 5 bloques en una pantalla de móvil). Es el tope TEXTOS_MAX del crítico
- * (execution/critico_video.py). La leyenda viva cede: solo enseña las pastillas que caben junto a los demás textos del
- * fotograma (src/overlay.ts, textosNoLeyenda) y, si una entrada nueva no cabe, sale la que lleva más tiempo leída (su
- * información ya se dio). Prueba: scripts/prueba-placas-texto.mjs (densidad del reel).
+ * (execution/critico_video.py). La leyenda viva que deriva el motor (bandos y países en pantalla) cede: solo enseña las
+ * pastillas que caben junto a los demás textos del fotograma (textosNoLeyendaProximos) y, si una entrada nueva no cabe, sale
+ * la que lleva más tiempo leída (su información ya se dio). Las filas de una leyenda que el autor puso en el proyecto
+ * (`fija`) no ceden: son información que él decidió dar en ese tramo. Prueba: scripts/prueba-placas-texto.mjs (densidad del reel).
  */
 export const TEXTOS_REEL_MAX = 4;
 /**
@@ -283,7 +286,7 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
   const vivos = () => [...viva.items.values()].filter((x) => x.tOut == null);
   const leidaYa = (x: Viva) => x.previa || t - x.tIn >= Math.max(V.minimo, lecturaLeyenda(x.texto));
   /** La viva que lleva más tiempo leída (la primera en ceder su sitio), o nada si ninguna terminó de leerse. */
-  const masLeida = () => vivos().filter(leidaYa).sort((a, b) => a.tIn - b.tIn)[0];
+  const masLeida = () => vivos().filter((x) => !x.fija && leidaYa(x)).sort((a, b) => a.tIn - b.tIn)[0];
   // Las que entran en el mismo fotograma lo hacen escalonadas (0,12 s), de abajo arriba.
   // Las que ya terminaron de salir dejan su hueco antes de que entren las nuevas (si no, una entrada que esperaba el hueco de
   // la que cedió perdía un paso, y a los pasos de 0,5 s del crítico ya no le daba tiempo a leerse antes del corte).
@@ -301,7 +304,7 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
       if (!salto && corte - t < Math.max(V.finPlano, lee)) continue;
       // Sin sitio (tope de textos del fotograma): una entrada que aún no se dio desplaza a la que lleva más tiempo leída;
       // una que ya se dio espera (no se turnan dos que ya se leyeron).
-      if (vivos().length >= tope) {
+      if (vivos().length >= (c.fija ? V.maximo : tope)) {
         const cede = !salto && !viva.dadas.has(c.texto) ? masLeida() : undefined;
         if (cede) Object.assign(cede, {tOut: t, cedida: true});
         continue;
@@ -312,14 +315,14 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
       const ocupadas = new Set([...viva.items.values()].map((x) => x.ranura));
       let ranura = 0;
       while (ocupadas.has(ranura)) ranura++;
-      if (ranura >= tope) continue;
+      if (ranura >= (c.fija ? V.maximo : tope)) continue;
       viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++, ranura,
-        ...(salto ? {previa: true} : {})});
+        ...(salto ? {previa: true} : {}), ...(c.fija ? {fija: true} : {})});
       viva.dadas.add(c.texto);
     }
   }
   // Si el tope baja (entra un título o un rótulo), salen las que ya se leyeron, de la más antigua a la más nueva.
-  for (let n = vivos().length; n > tope; n--) {
+  for (let n = vivos().filter((x) => !x.fija).length; n > tope; n--) {
     const cede = masLeida();
     if (!cede) break;
     Object.assign(cede, {tOut: t, cedida: true});

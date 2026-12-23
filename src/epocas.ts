@@ -1438,7 +1438,9 @@ export const pintarEpocas = (ctx: CanvasRenderingContext2D, w: number, h: number
   if (!filas.size) return;
   // Reel (9:16): una sola leyenda en el hueco fijo de la especificación; overlay.ts la pinta con las de las capas.
   if (apoyo.leyendaReel) {
-    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey, ids: f.ids})));
+    // Las filas que el autor escribió (entradas) no ceden al tope de textos del reel (src/reel.ts, TEXTOS_REEL_MAX).
+    const escritas = new Set((leyenda.entradas ?? []).map((x) => x.texto));
+    apoyo.leyendaReel([...filas.entries()].map(([texto, f]) => ({texto, color: f.color, op: f.op * opLey, ids: f.ids, ...(escritas.has(texto) ? {fija: true} : {})})));
     return;
   }
   ctx.save();

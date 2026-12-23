@@ -206,6 +206,14 @@ for (const f of ['16x9', '9x16']) {
     }
     ok(vistoT10, 'a los pasos del crítico «Israel» no entra en t10 tras ceder «Irán» su hueco');
   }
+  // Las filas de una leyenda que puso el autor (`fija`, escenario «iran» t35: «Israel, EE. UU. y sus bases» con la flota en
+  // pantalla, scripts/comprobar-leyenda-viva.mjs) no ceden al tope: con sitio para 0 pastillas siguen saliendo.
+  {
+    avanzarLeyenda(-5, [], [], 'fija');
+    const filas = [{...iran, fija: true}, {...israel, texto: 'Israel, EE. UU. y sus bases', fija: true}];
+    const items = avanzarLeyenda(35, filas, [], 'fija-2', 0);
+    ok(items.filter((x) => x.tOut == null).length === 2, `las filas de la leyenda del autor ceden al tope (${items.map((x) => x.texto)})`);
+  }
   ok(pastillasQueCaben(4) === 0 && pastillasQueCaben(1) === 3 && pastillasQueCaben(2) === 2, 'pastillasQueCaben no sigue el tope de 4');
   ok(/pastillasQueCaben\(textosNoLeyendaProximos\(p, t, cortesDe\(p\.camara\)\)\)/.test(readFileSync(join(RAIZ, 'src/overlay.ts'), 'utf8')),
     'el overlay no limita la leyenda viva con la densidad de texto del fotograma');
