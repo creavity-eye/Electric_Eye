@@ -548,8 +548,8 @@ class CapaAtaques implements CustomLayerInterface {
     // la identidad, el especular y el Fresnel de la torre, la pila y los misiles (MeshStandardMaterial), el borde blando de
     // las estelas (vV = −mv) y la cara de la llama (src/llama-incandescente.ts) miraban hacia el pie del primer ataque.
     // `this.total` (proyección × vista × marco) es lo que leen PANTALLA y el foco de las partículas.
-    this.total.fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
-      .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
+    PANTALLA.marco.makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1));
+    this.total.fromArray(Array.from(opciones.defaultProjectionData.mainMatrix)).multiply(PANTALLA.marco);
     situarCamara(this.camara, this.total, 'ataques');
     let primero: Construido | null = null;
     const activos: [Construido, Ataque3d][] = [];

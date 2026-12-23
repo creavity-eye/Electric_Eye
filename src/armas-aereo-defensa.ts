@@ -19,6 +19,7 @@
 // Las utilidades de geometría, pintura, ruedas y cabinas son las de src/armas-misiles.ts (y las de secciones y perfiles
 // de src/armas-aviones-occidente.ts), copiadas aquí para que cada arsenal sea un módulo independiente.
 import * as THREE from 'three';
+import {velocidadRotor} from './obturador';
 import {mergeGeometries, toCreasedNormals} from './fusion3d';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -1584,7 +1585,7 @@ const rotor = (g: THREE.Object3D, o: Rotor) => {
   if (o.eje === 'y') r.rotation.x = -Math.PI / 2;
   // Velocidad de giro para la capa del mapa (rad/s, lenta a propósito: a 30 imágenes por segundo un rotor real
   // de 5 vueltas por segundo parecería quieto o girando al revés). Sentido alterno según el eje.
-  r.userData.rotor = {vel: (o.eje === 'x' ? 14 : o.eje === 'y' ? 18 : 7) * ((o.giro ?? 0.35) > 0.6 ? -1 : 1)};
+  r.userData.rotor = {vel: (o.eje === 'x' ? 14 : o.eje === 'y' ? 18 : 7) * ((o.giro ?? 0.35) > 0.6 ? -1 : 1), R: o.R};
   g.add(r);
   const cubo = o.cubo ?? Math.max(0.04, o.R * 0.055);
   const pala = geoPala(o.r0 ?? cubo * 1.5, o.R, o.c, o.e ?? Math.max(0.025, o.c * 0.13), o.flecha ?? 0.3);
@@ -3574,8 +3575,8 @@ const USUARIOS_AH64 = ['USA', 'ISR', 'GBR', 'JPN', 'KOR', 'IND', 'EGY', 'SAU', '
  */
 export const animarRotores = (o: THREE.Object3D, t: number) => {
   o.traverse((x) => {
-    const r = x.userData.rotor as {vel: number} | undefined;
-    if (r && x.name === 'rotor') x.rotation.z = (t * r.vel) % (Math.PI * 2);
+    const r = x.userData.rotor as {vel: number; R?: number} | undefined;
+    if (r && x.name === 'rotor') x.rotation.z = (t * velocidadRotor(r)) % (Math.PI * 2);
   });
 };
 

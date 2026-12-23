@@ -31,6 +31,7 @@ import {registrarAjusteVista, registrarSeguimiento, type Seguido} from './camara
 import {DISOLVER_ESPACIO, INCLINACION_RELEVO, inicioEspacio, PRELUDIO_ESPACIO, SUBIDA_MAPA, ZOOM_RELEVO} from './orbita-acople';
 import {fraccionACentro, sitioPlaca} from './placa-mision';
 import {anotarPlaca, anotarSujeto, obstaculosTexto, sujetosCapas} from './reel';
+import {mayorDesplazamiento, proyectarMercator, registrarMovimiento} from './obturador';
 import {CREMA, FILO, tinta} from './lenguaje-grafico';
 import type {Elemento, LonLat, ObjetivoSeguido} from './proyecto';
 import {OPTIMIZAR_3D, optimizarPieza} from './optimizar3d';
@@ -2537,6 +2538,43 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         nb.malla.updateWorldMatrix(true, false);
         sujeto(clave, nombre, cajaBocanadasPantalla(nb.P, new THREE.Matrix4().multiplyMatrices(PANTALLA.matriz, nb.malla.matrixWorld)));
       }
+    }
+
+    // ── Movimiento en pantalla para el obturador (src/obturador.ts): cada vehículo (base y punta de su eje), movido por su
+    // trayectoria del instante t0 al t1 de la exposición y proyectado con la cámara de cada extremo (la de seguimiento
+    // también se mueve: si sigue a la pieza, el desplazamiento sale casi nulo, como en la cámara real que la sigue). ──
+    {
+      const vivos: {base: THREE.Vector3; eje: THREE.Vector3; largo: number; pos: (Ti: number) => THREE.Vector3}[] = [];
+      const TBde = (Ti: number) => Math.min(Ti, T_CAPTURA);
+      const enB = (Ti: number) => boosterSuelo(TBde(Ti), new THREE.Vector3()).setZ(boosterAltR(TBde(Ti)));
+      if (grupo.visible && !separado && booster.visible)
+        vivos.push({base: pN.clone(), eje: Z.clone().applyQuaternion(booster.quaternion), largo: (ALTO_SUPER_HEAVY + ALTO_STARSHIP) * booster.scale.x,
+          pos: (Ti) => posNave(Ti, mesa, extra, 0, new THREE.Vector3())});
+      if (grupo.visible && separado && nave.visible)
+        vivos.push({base: nave.position.clone(), eje: Z.clone().applyQuaternion(nave.quaternion), largo: ALTO_STARSHIP * nave.scale.x,
+          pos: (Ti) => posNave(Ti, mesa, extra, offNave, new THREE.Vector3())});
+      if (grupo.visible && separado && booster.visible) {
+        const b0 = enB(T);
+        vivos.push({base: booster.position.clone(), eje: Z.clone().applyQuaternion(booster.quaternion), largo: ALTO_SUPER_HEAVY * booster.scale.x,
+          pos: (Ti) => enB(Ti).sub(b0).add(booster.position)});
+      }
+      const Mw = new THREE.Matrix4().multiplyMatrices(PANTALLA.marco, grupo.matrixWorld);
+      registrarMovimiento(SUJ, 'starship', PANTALLA.activa && vivos.length ? (c) => {
+        if (!c.M0 || !c.M1) return 0;
+        const T0 = reloj.T(c.t0 - o.inicio), T1 = reloj.T(c.t1 - o.inicio);
+        const pares: [[number, number] | null, [number, number] | null][] = [];
+        const q = new THREE.Vector3();
+        for (const v of vivos) {
+          const d0 = v.pos(T0).sub(v.base), d1 = v.pos(T1).sub(v.base);
+          for (const f of [0, 0.5, 1]) {
+            const p0 = q.copy(v.base).addScaledVector(v.eje, f * v.largo).add(d0).applyMatrix4(Mw);
+            const a = proyectarMercator(c.M0, p0.x, p0.y, p0.z, c.ancho, c.alto);
+            const p1 = q.copy(v.base).addScaledVector(v.eje, f * v.largo).add(d1).applyMatrix4(Mw);
+            pares.push([a, proyectarMercator(c.M1, p1.x, p1.y, p1.z, c.ancho, c.alto)]);
+          }
+        }
+        return mayorDesplazamiento(pares, c.ancho, c.alto);
+      } : null, tVideo);
     }
 
     // ── Traza, recorrido del propulsor y hitos (en pantalla) ──

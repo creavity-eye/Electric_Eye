@@ -8,7 +8,7 @@ import {pintarSiempreEnMovimiento} from './movimiento';
 import * as maplibregl from 'maplibre-gl';
 // El codificador de vídeo (mediabunny, ~1,5 MB sin comprimir) solo se carga al exportar: el editor arranca sin él.
 import type {BufferTarget, Mp4OutputFormat, WebMOutputFormat} from 'mediabunny';
-import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, planoEn, planosDe, ponerVista, type Vista, vistaEn, zoomSuelo} from './camara';
+import {anchoReferencia, CAMPO_VERTICAL, cortesDe, desfaseZoom, limitarInclinacion, paddingOptico, planoEn, planosDe, ponerVista, type Vista, vistaEn, zoomSuelo} from './camara';
 import {precargarModelos} from './modelos3d';
 import {costaEnEstilo} from './costa-viva';
 import {aplicarElementos, precargarGeometrias, precargarImagenes, registrarImagenes, registroBajoPanel, registroTapadas} from './capas';
@@ -33,6 +33,8 @@ import {asegurarCaptura} from './captura-siempre';
 import {anotar, medir, medirAsync, perfilActivo, sincronizar} from './perfil';
 import {fijarPresupuestoTrozos} from './trozos';
 import {pasosIntermedios, placasPisanTexto} from './reel';
+import {acumulacionAntigua, acumulador, OBTURADOR_ACTIVO, exposicion, instantesObturador, JITTER_3D, jitterConCentro, mayorDesplazamiento, planObturador, proyectarMercator, type ContextoMovimiento} from './obturador';
+import {tramoEspacial} from './orbita-tramo';
 
 export type Progreso = (hecho: number, total: number, fase: string) => void;
 
@@ -364,6 +366,13 @@ export const presenciaEnMapa = (map: maplibregl.Map) => (p?: Proyecto, t?: numbe
   return {porId, porColor};
 };
 
+/** Lo que se usa de la transformación de MapLibre (interna: copia, setters y proyección de las capas a medida). */
+type TransformSonda = {elevation: number; setElevation: (e: number) => void; setBearing: (b: number) => void; setPitch: (p: number) => void;
+  setPadding: (p: unknown) => void; getProjectionDataForCustomLayer: (globo: boolean) => {mainMatrix: ArrayLike<number>};
+  screenPointToMercatorCoordinate: (p: maplibregl.Point, terreno?: unknown) => {x: number; y: number; z?: number} | null};
+/** sondaOrbita de src/vista-espacial.ts, cuando el proyecto lleva órbita (se carga con ella). */
+let sondaOrbitaCargada: ((p: Proyecto, t: number, t0: number, t1: number, w: number, h: number) => number) | null = null;
+
 class Renderizador {
   private map!: maplibregl.Map;
   get mapa() {
@@ -423,7 +432,7 @@ class Renderizador {
   }
 
   async iniciar() {
-    await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => m.precargarOrbitaAcople(this.p)) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' || ['hiperreal', 'satelite', 'tierra'].includes(this.p.estilo) ? rejillaCoberturasLista() : null,
+    await Promise.all([conOrbita(this.p) ? cargarOrbitaAcople().then((m) => { sondaOrbitaCargada = m.sondaOrbita; return m.precargarOrbitaAcople(this.p); }) : null, precargarImagenes(this.p), precargarGeometrias(), cargarFuentes(), precargarModelos(), precargarTematicas(this.p), this.p.estilo === 'hiperreal' ? precargarPaisesHiperreal() : null, this.p.estilo === 'coberturas' || ['hiperreal', 'satelite', 'tierra'].includes(this.p.estilo) ? rejillaCoberturasLista() : null,
       precargarEpocas(this.p), precargarPersonajes(this.p), precargarCapaHistorica(this.p), precargarEspacio(this.p),
       precargarAccesosProyecto(this.p)]); // carretera de acceso de cada plataforma hasta la vía real de OSM (src/accesos-osm.ts) // épocas: fronteras de otro año y frentes con datos; personajes en inglés; Paleolítico de la capa histórica
     // Hiperreal: la foto de satélite base tiene que estar; si EOX o la caché fallan, aviso claro (src/hiperreal-fuente.ts).
@@ -723,6 +732,70 @@ class Renderizador {
     medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: () => 0, focoEn: () => 0,
       presenciaEn: () => vacio, coberturasEn: () => new Map(), rotulosEn: () => 0, memoria: this.memoriaOverlay, proyectar: () => null}));
     sincronizar('gpu.overlay', lienzo);
+  }
+
+  /**
+   * Transformación de MapLibre con la vista v puesta, en una copia (sin mover el mapa ni lanzar sus eventos): los mismos
+   * pasos que ponerVista → jumpTo (centro pegado al suelo, centro y zoom, elevación, rumbo, inclinación y centro óptico).
+   */
+  private transformEn(v: Vista) {
+    const m = this.map as unknown as {transform: {clone: () => TransformSonda}; terrain?: {getElevationForLngLat: (ll: maplibregl.LngLat, tr: unknown) => number} | null;
+      cameraHelper: {handleJumpToCenterZoom: (tr: unknown, o: {center: maplibregl.LngLat; zoom: number}) => void}};
+    const tr = m.transform.clone();
+    const elev = v.elevacion ?? 0;
+    const centro = maplibregl.LngLat.convert(v.centro);
+    if (m.terrain && !(elev > 0)) tr.setElevation(m.terrain.getElevationForLngLat(centro, tr));
+    m.cameraHelper.handleJumpToCenterZoom(tr, {center: centro, zoom: v.zoom + desfaseZoom((this.anchoCss * this.p.alto) / this.p.ancho)});
+    if (tr.elevation !== elev) tr.setElevation(elev);
+    tr.setBearing(v.rumbo);
+    tr.setPitch(v.inclinacion);
+    tr.setPadding(paddingOptico(this.map));
+    return tr;
+  }
+
+  /**
+   * Plan del obturador del fotograma t (src/obturador.ts): desplazamiento previsto en pantalla entre los dos extremos de la
+   * exposición y subfotogramas. Fuentes: la cámara del mapa (puntos del suelo vistos en t, proyectados con la cámara de
+   * cada extremo), la vista espacial (sondaOrbita) y lo que registran las capas (vehículos, rotores). Sin dibujar nada y sin
+   * mirar el fotograma anterior.
+   */
+  planMovimiento(t: number) {
+    const {ancho, alto, fps} = this.p;
+    // Extremos de la exposición: t ± exposición / 2 (180°: un cuarto de fotograma a cada lado).
+    const a = t - exposicion(fps) / 2, b = t + exposicion(fps) / 2;
+    const extra: {nombre: string; px: number}[] = [];
+    let M0: ArrayLike<number> | null = null, M1: ArrayLike<number> | null = null;
+    if (!this.mapaInvisible(t) && this.map) {
+      try {
+        const fija = this.vistaFija ? limitarInclinacion(this.vistaFija) : null;
+        const vista = (s: number) => vistaEn(this.p.camara, s, this.anchoCss, this.p.elementos) ?? fija;
+        const [vt, va, vb] = [vista(t), vista(a), vista(b)];
+        if (vt && va && vb) {
+          const [trT, trA, trB] = [this.transformEn(vt), this.transformEn(va), this.transformEn(vb)];
+          M0 = trA.getProjectionDataForCustomLayer(false).mainMatrix;
+          M1 = trB.getProjectionDataForCustomLayer(false).mainMatrix;
+          const MT = trT.getProjectionDataForCustomLayer(false).mainMatrix;
+          const terreno = (this.map as unknown as {terrain?: unknown}).terrain ?? undefined;
+          const W = this.anchoCss, H = (this.anchoCss * alto) / ancho;
+          const pares: [[number, number] | null, [number, number] | null][] = [];
+          for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) {
+            const sx = W * (0.04 + (0.92 * i) / 8), sy = H * (0.04 + (0.92 * j) / 8);
+            const q = trT.screenPointToMercatorCoordinate(new maplibregl.Point(sx, sy), terreno);
+            if (!q || !Number.isFinite(q.x)) continue;
+            // Solo el suelo de verdad: por encima del horizonte la desproyección da un punto pegado a él.
+            const vuelta = proyectarMercator(MT, q.x, q.y, q.z ?? 0, W, H);
+            if (!vuelta || Math.hypot(vuelta[0] - sx, vuelta[1] - sy) > 2) continue;
+            pares.push([proyectarMercator(M0, q.x, q.y, q.z ?? 0, ancho, alto), proyectarMercator(M1, q.x, q.y, q.z ?? 0, ancho, alto)]);
+          }
+          extra.push({nombre: 'cámara del mapa', px: mayorDesplazamiento(pares, ancho, alto)});
+        }
+      } catch (err) {
+        console.warn('[obturador] sin la cámara del mapa', err);
+      }
+    }
+    if (tramoEspacial(this.p, t) && sondaOrbitaCargada) extra.push({nombre: 'vista espacial', px: sondaOrbitaCargada(this.p, t, a, b, ancho, alto)});
+    const c: ContextoMovimiento = {t, t0: a, t1: b, ancho, alto, M0, M1};
+    return planObturador(c, extra);
   }
 
   async fotograma(t: number) {
@@ -1190,10 +1263,21 @@ export const cajasDelFotograma = (t: number): CajasSegundo => {
 const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, hastaF: number, fuente: {add: (t: number, d: number) => Promise<void>},
   cc: ReturnType<typeof controlCalidad>, hojas: ReturnType<typeof nuevasHojas>, alFotograma: (i: number) => void, cancelado: () => boolean,
   alCancelar: () => Promise<void>, cajas?: CajasSegundo[]) => {
-  const sub = p.opciones.desenfoqueMovimiento ? 3 : 1;
+  // Desenfoque de movimiento real (src/obturador.ts, 23-12): obturador de 180°, N subfotogramas por fotograma según el
+  // desplazamiento previsto en pantalla (≤ 1,5 px entre dos muestras, de 1 a 16), acumulados en coma flotante y una sola
+  // conversión a 8 bits; con N > 1, subpíxel de Halton en las capas Three.js. Antes: 3 vistas fijas sumadas en un lienzo de
+  // 8 bits con globalAlpha (3 copias separadas en un barrido rápido, redondeo en cada paso).
+  const conObturador = Boolean(p.opciones.desenfoqueMovimiento);
+  OBTURADOR_ACTIVO.si = conObturador;
   const porSegundo = Math.max(1, Math.round(p.fps));
-  const acum = sub > 1 ? Object.assign(document.createElement('canvas'), {width: p.ancho, height: p.alto}) : null;
-  const actx = acum?.getContext('2d');
+  const acum = conObturador ? acumulador(p.ancho * p.alto * 4) : null;
+  const lctx = r.lienzo.getContext('2d')!;
+  const antiguo = typeof location !== 'undefined' && new URLSearchParams(location.search).get('obturador') === 'antiguo';
+  const limitesPlano = (t: number): [number, number] => {
+    const plano = planoEn(r.cortes, t);
+    return [plano > 0 ? r.cortes[plano - 1] : 0, plano < r.cortes.length ? r.cortes[plano] - 1e-4 : Infinity];
+  };
+  const registro = (globalThis as unknown as {eeObturador?: {i: number; t: number; n: number; px: number; partes: {nombre: string; px: number}[]}[]}).eeObturador ??= [];
   let codificando: Promise<void> | null = null;
   for (let i = desdeF; i < hastaF; i++) {
     if (cancelado()) {
@@ -1203,20 +1287,47 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
     }
     const t = i / p.fps;
     const a = performance.now();
-    if (sub > 1) {
-      // Desenfoque de movimiento: varias vistas dentro del tiempo de obturación (medio fotograma) promediadas,
-      // como la cámara de cine a 180°. Las vistas se quedan dentro del plano del fotograma.
-      const plano = planoEn(r.cortes, t);
-      const desde = plano > 0 ? r.cortes[plano - 1] : 0;
-      const hasta = plano < r.cortes.length ? r.cortes[plano] - 1e-4 : Infinity;
-      for (let k = 0; k < sub; k++) {
-        await r.fotograma(Math.min(hasta, Math.max(desde, t + ((k + 0.5) / sub - 0.5) * (0.5 / p.fps))));
-        actx!.globalAlpha = 1 / (k + 1);
-        actx!.drawImage(r.lienzo, 0, 0);
+    if (antiguo) {
+      // Malo conocido (?obturador=antiguo, solo para medir: lámina y calibración de FANTASMA): 3 vistas fijas en 8 bits.
+      const vistas: Uint8ClampedArray[] = [];
+      for (const ts of instantesObturador(t, 3, p.fps, ...limitesPlano(t))) {
+        await r.fotograma(ts);
+        vistas.push(lctx.getImageData(0, 0, p.ancho, p.alto).data);
       }
-      const lctx = r.lienzo.getContext('2d')!;
-      lctx.globalAlpha = 1;
-      lctx.drawImage(acum!, 0, 0);
+      const img = lctx.createImageData(p.ancho, p.alto);
+      img.data.set(acumulacionAntigua(vistas));
+      lctx.putImageData(img, 0, 0);
+    } else if (conObturador) {
+      // La muestra central (t, sin subpíxel) primero: el plan sale del estado de este instante (lo que las capas registran al
+      // dibujarlo), no del fotograma anterior. Si hay movimiento, las demás muestras y la media en coma flotante.
+      await r.fotograma(t);
+      const plan = r.planMovimiento(t);
+      registro.push({i, t, n: plan.n, px: +plan.px.toFixed(2), partes: plan.partes.map((x) => ({nombre: x.nombre, px: +x.px.toFixed(2)}))});
+      anotar(`subfotogramas=${plan.n}`, 0);
+      if (plan.n > 1) {
+        // Las vistas se quedan dentro del plano del fotograma (no se mezclan dos planos en un corte).
+        const tiempos = instantesObturador(t, plan.n, p.fps, ...limitesPlano(t));
+        const jit = jitterConCentro(plan.n);
+        const c = (plan.n - 1) / 2;
+        acum!.reiniciar();
+        if (tiempos[c] === t) acum!.sumar(lctx.getImageData(0, 0, p.ancho, p.alto).data);
+        // Subpíxel en recorte (NDC): ±0,5 px de salida del cuadro del mapa.
+        const W = r.mapa.getCanvas().width, H = r.mapa.getCanvas().height, ss = W / p.ancho;
+        try {
+          for (let k = 0; k < tiempos.length; k++) {
+            if (k === c && tiempos[c] === t) continue;
+            JITTER_3D.x = (2 * jit[k][0] * ss) / W;
+            JITTER_3D.y = (2 * jit[k][1] * ss) / H;
+            await r.fotograma(tiempos[k]);
+            acum!.sumar(lctx.getImageData(0, 0, p.ancho, p.alto).data);
+          }
+        } finally {
+          JITTER_3D.x = JITTER_3D.y = 0;
+        }
+        const img = lctx.createImageData(p.ancho, p.alto);
+        acum!.resolver(img.data);
+        lctx.putImageData(img, 0, 0);
+      }
     } else {
       await r.fotograma(t);
     }

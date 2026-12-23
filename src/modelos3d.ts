@@ -20,6 +20,7 @@ import {animarMovimiento, crearMovimiento, type Movimiento} from './movimiento-u
 import {agruparEjes, prepararRodaje} from './ruedas3d';
 import {fijarDetalle as fijarDetalleLod, mallasLod, OPTIMIZAR_3D, optimizarPieza, partesCitadas} from './optimizar3d';
 import {situarCamara} from './camara-capa3d';
+import {registrarMovimiento, velocidadRotor} from './obturador';
 
 export type Modelo3d = {
   /** Nombre del modelo (tanque, barco, avion, dron, dron-ala, shahed, enjambre, misil, helicoptero, submarino). */
@@ -1351,6 +1352,36 @@ class Capa3d implements CustomLayerInterface {
     this.total.fromArray(Array.from(opciones.defaultProjectionData.mainMatrix))
       .multiply(new THREE.Matrix4().makeTranslation(o.x, o.y, 0).scale(new THREE.Vector3(1, -1, 1)));
     situarCamara(this.camara, this.total, 'modelos');
+    // Obturador (src/obturador.ts): arco que recorre en la exposición la punta de cada rotor o hélice visible (ω · e · R en
+    // px, con R de la pieza y la escala de este fotograma). Se evalúa solo con desenfoque de movimiento.
+    {
+      const total = this.total.clone();
+      const cache = this.cache;
+      registrarMovimiento(this, 'rotores', (c) => {
+        const e = c.t1 - c.t0;
+        let px = 0;
+        const v = new THREE.Vector4();
+        const enPx = (q: THREE.Vector3): [number, number] | null => {
+          v.set(q.x, q.y, q.z, 1).applyMatrix4(total);
+          return v.w > 1e-12 ? [((v.x / v.w + 1) / 2) * c.ancho, ((1 - v.y / v.w) / 2) * c.alto] : null;
+        };
+        for (const lista of cache.values()) for (const i of lista) {
+          if (!i.raiz.visible) continue;
+          i.modelo.traverseVisible((o) => {
+            const r = o.userData.rotor as {vel: number; R?: number} | undefined;
+            if (!r || o.name !== 'rotor' || !r.R) return;
+            const centro = enPx(new THREE.Vector3().setFromMatrixPosition(o.matrixWorld));
+            const borde = enPx(new THREE.Vector3(r.R, 0, 0).applyMatrix4(o.matrixWorld));
+            const borde2 = enPx(new THREE.Vector3(0, r.R, 0).applyMatrix4(o.matrixWorld));
+            if (!centro || !borde || !borde2) return;
+            const rPx = Math.max(Math.hypot(borde[0] - centro[0], borde[1] - centro[1]), Math.hypot(borde2[0] - centro[0], borde2[1] - centro[1]));
+            if (centro[0] < -rPx || centro[0] > c.ancho + rPx || centro[1] < -rPx || centro[1] > c.alto + rPx) return;
+            px = Math.max(px, Math.abs(velocidadRotor(r)) * e * rPx);
+          });
+        }
+        return px;
+      }, this.tiempo);
+    }
     const usados = new Map<string, number>();
     let nMarcas = 0;
     registroEscala.length = 0;

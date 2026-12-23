@@ -7,6 +7,7 @@
 // (desproyectando el punto del infinito de la cámara) y se reparte: vista = traslación al ojo, proyección = total × ojo.
 // El producto proyección × vista sigue siendo exactamente el de MapLibre, así que la geometría no se mueve.
 import * as THREE from 'three';
+import {JITTER_3D} from './obturador.ts';
 
 const registro: Record<string, number[]> = {};
 (globalThis as unknown as {eeOjoCapas3d?: Record<string, number[]>}).eeOjoCapas3d = registro;
@@ -28,6 +29,11 @@ export const situarCamara = (camara: THREE.Camera, total: THREE.Matrix4, nombre?
   camara.matrixWorld.makeTranslation(ojo.x, ojo.y, ojo.z);
   camara.matrixWorldInverse.makeTranslation(-ojo.x, -ojo.y, -ojo.z);
   camara.projectionMatrix.copy(total).multiply(camara.matrixWorld);
+  // Subpíxel del desenfoque de movimiento (src/obturador.ts): con N > 1 vistas por fotograma, cada una desplazada en
+  // recorte (x' = x + jx·w) por Halton; al promediarlas, la celosía y los cables quedan con antialias. Solo aquí, en las
+  // capas Three.js: el mapa nunca se desplaza (la foto a fracción de píxel se ablanda). Las cajas de los sujetos (PANTALLA)
+  // leen `total`, sin desplazar.
+  if (JITTER_3D.x || JITTER_3D.y) camara.projectionMatrix.premultiply(new THREE.Matrix4().set(1, 0, 0, JITTER_3D.x, 0, 1, 0, JITTER_3D.y, 0, 0, 1, 0, 0, 0, 0, 1));
   camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
   if (nombre) registro[nombre] = [ojo.x, ojo.y, ojo.z];
   return ojo;

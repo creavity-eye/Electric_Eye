@@ -49,7 +49,9 @@ export type Efecto = {grupo: THREE.Group; actualizar: (t: number) => void; liber
  * `seguir`: la cámara de seguimiento mira a un vehículo a su altitud (primer plano): sin mínimos en píxeles que lo
  * agranden, para que el vehículo esté justo donde la cámara lo busca.
  */
-export const PANTALLA = {matriz: new THREE.Matrix4(), activa: false, seguir: false};
+export const PANTALLA = {matriz: new THREE.Matrix4(), activa: false, seguir: false,
+  /** Marco local de la capa → mercator (sin la cámara): para proyectar con la cámara de otro instante (src/obturador.ts). */
+  marco: new THREE.Matrix4()};
 const _v4 = new THREE.Vector4();
 /** Unidades locales de `grupo` por píxel en el punto p (local), o 0 sin PANTALLA. */
 export const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {

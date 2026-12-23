@@ -7,6 +7,7 @@
 // Punto de enganche para la base espacial (rama espacio-base) y las estaciones reales (rama espacio-estaciones):
 // registrarModeloObjetivo(id, constructor) y registrarObjetivoAcople (src/orbita-acople.ts). Coexiste con el viaje al
 // espacio de src/espacio (docs/ESPACIO.md): aquel es la escala de planetas (km); este, el primer plano de naves en metros.
+import {mayorDesplazamiento} from './obturador.ts';
 import {anotarSujeto, anotarTexto, type Caja, reservarZona, sitioEtiquetaMarcador, sujetosCapas} from './reel';
 import * as THREE from 'three';
 import {
@@ -750,7 +751,10 @@ const pintarPlacaSubida = (ctx: CanvasRenderingContext2D, w: number, h: number, 
 };
 
 /** Pinta la vista espacial a cuadro completo si toca en t. Devuelve si se pintó. */
-export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number): boolean => {
+/** Lo que ve la sonda del obturador (sondaOrbita) en un instante: las cámaras y los cuerpos ya colocados. */
+type VistaSonda = {camM: THREE.PerspectiveCamera; camK: THREE.PerspectiveCamera; suelo: THREE.Object3D; nave: THREE.Object3D; objetivo: THREE.Object3D | null};
+export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: number, p: Proyecto, t: number,
+  sonda?: (v: VistaSonda) => void): boolean => {
   etiquetaPendiente = null;
   const tr = tramoEspacial(p, t);
   if (!tr) return false;
@@ -891,6 +895,12 @@ export const pintarOrbitaAcople = (ctx: CanvasRenderingContext2D, w: number, h: 
   if (marcaNave) {
     const q = new THREE.Vector3(STARSHIP_M.largo / 2000, 0, 0).project(camK);
     marcaNave = q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? {x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h, km: marcaNave.km} : null;
+  }
+  // Sonda del desenfoque de movimiento (sondaOrbita): cámaras y cuerpos colocados en t, sin dibujar nada.
+  if (sonda) {
+    for (const m of [nave, objetivo, suelo]) m?.updateMatrixWorld(true);
+    sonda({camM, camK, suelo, nave, objetivo: objetivo?.visible ? objetivo : null});
+    return true;
   }
   tierraReal?.actualizar(solVista);
   // Relevo del mapa: el mapa no lleva nubes; las del día entran tras el giro (RELEVO_LUZ_BASE.nubesDesde) (sin corte a blanco).
@@ -1365,4 +1375,57 @@ const pintarHud = (ctx: CanvasRenderingContext2D, w: number, h: number, q: Datos
     };
     ctx.shadowBlur = 0;
   }
+};
+
+/**
+ * Desenfoque de movimiento (src/obturador.ts): mayor desplazamiento en pantalla (px de un cuadro de w × h) de la Tierra, la
+ * nave y el objetivo entre t0 y t1, colocando las cámaras de la vista en cada extremo del obturador sin dibujar (la misma
+ * cuenta de pintarOrbitaAcople). La Tierra: puntos de su superficie vistos en t (rejilla de 7 × 7 rayos), fijos a ella; la
+ * nave y el objetivo: las esquinas de su caja, fijas a cada cuerpo. 0 fuera del tramo espacial.
+ */
+export const sondaOrbita = (p: Proyecto, t: number, t0: number, t1: number, w: number, h: number) => {
+  if (!R) return 0;
+  const lienzo = document.createElement('canvas').getContext('2d')!;
+  let tierraL: THREE.Vector3[] = [];
+  const cuerpos: {o: THREE.Object3D; l: THREE.Vector3[]}[] = [];
+  const ok = pintarOrbitaAcople(lienzo, w, h, p, t, (v) => {
+    const centro = new THREE.Vector3().setFromMatrixPosition(v.suelo.matrixWorld);
+    const inv = v.suelo.matrixWorld.clone().invert();
+    const ojo = v.camK.position.clone();
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+      const d = new THREE.Vector3(-0.9 + (1.8 * i) / 6, -0.9 + (1.8 * j) / 6, 0.5).unproject(v.camK).sub(ojo).normalize();
+      // Rayo contra la esfera de la Tierra (km).
+      const oc = ojo.clone().sub(centro);
+      const b = oc.dot(d), c = oc.lengthSq() - R_TIERRA_KM * R_TIERRA_KM, disc = b * b - c;
+      if (disc < 0) continue;
+      const s = -b - Math.sqrt(disc);
+      if (s > 0) tierraL.push(ojo.clone().addScaledVector(d, s).applyMatrix4(inv));
+    }
+    for (const o of [v.nave, v.objetivo]) {
+      if (!o) continue;
+      const caja = new THREE.Box3().setFromObject(o);
+      if (caja.isEmpty()) continue;
+      const invO = o.matrixWorld.clone().invert();
+      const l: THREE.Vector3[] = [];
+      for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z])
+        l.push(new THREE.Vector3(x, y, z).applyMatrix4(invO));
+      cuerpos.push({o, l});
+    }
+  });
+  if (!ok) return 0;
+  const enPantalla = (q: THREE.Vector3, cam: THREE.Camera): [number, number] | null => {
+    const n = q.clone().project(cam);
+    return n.z < 1 && n.z > -1 ? [((n.x + 1) / 2) * w, ((1 - n.y) / 2) * h] : null;
+  };
+  const tomar = (tt: number) => {
+    const out: ([number, number] | null)[] = [];
+    pintarOrbitaAcople(lienzo, w, h, p, tt, (v) => {
+      for (const q of tierraL) out.push(enPantalla(q.clone().applyMatrix4(v.suelo.matrixWorld), v.camK));
+      for (const c of cuerpos) for (const q of c.l) out.push(c.o.visible ? enPantalla(q.clone().applyMatrix4(c.o.matrixWorld), v.camM) : null);
+    });
+    return out;
+  };
+  const a = tomar(t0), b = tomar(t1);
+  if (a.length !== b.length) return 0;
+  return mayorDesplazamiento(a.map((x, i) => [x, b[i]] as [[number, number] | null, [number, number] | null]), w, h);
 };
