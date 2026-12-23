@@ -177,5 +177,30 @@ for n in (11, 12, 13, 186, 187, 206, 207, 208, 209, 210, 469):
     h = hallazgos_quemado(medir_quemado(Image.open(R / 'docs' / 'referencias' / 'ai-telly' / f'f_{n:04d}.jpg')))
     if h:
         fallos += 1; print(f'MAL: el referente AI Telly f_{n:04d} se marca QUEMADO: {h}')
-print('crítico de vídeo (ESCALA con objetos que salen del cuadro; MAR; QUEMADO): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
+# 7) FANTASMA (23-12, three-movimiento): el desenfoque de movimiento de 3 vistas fijas daba COPIAS del sujeto en un barrido
+# rápido. Fotos reales (torre y cohete del IFT-5, helicóptero de DVIDS) movidas con 3 vistas se marcan; las mismas con N
+# adaptativo (src/obturador.ts) y las fotos quietas (la celosía de la torre incluida) no
+# (scripts/critico/calibracion/fantasma/generar.py).
+sys.path.insert(0, str(CAL / 'fantasma'))
+from critico_video import medir_fantasma, hay_fantasma, gris  # noqa: E402
+from generar import casos as casos_fantasma, mover as mover_fantasma  # noqa: E402
+for nombre, im, malo in casos_fantasma():
+    m = medir_fantasma(gris(np.asarray(im, dtype=np.float32) / 255))
+    if hay_fantasma(m) != malo:
+        fallos += 1; print(f'MAL: FANTASMA {"no marca" if malo else "marca"} «{nombre}»: {m}')
+# Y en el crítico entero, con la caja del sujeto en fotos.json: un helicóptero en 3 vistas se marca; con N adaptativo no.
+heli = Image.open(CAL / 'fantasma' / 'sano-helicoptero-dvids.png').convert('RGB')
+for modo, debe in (('malo', True), ('bueno', False)):
+    with tempfile.TemporaryDirectory() as d:
+        fotos = []
+        for i in range(3):
+            fondo = Image.new('RGB', (640, 360), (140, 165, 200))
+            fondo.paste(mover_fantasma(heli, 8, 0, modo), (180, 90))
+            nombre = f't{i:03d}.png'; fondo.save(Path(d) / nombre)
+            fotos.append({'t': float(i), 'archivo': nombre, 'cajas': [], 'sujetos': [{'texto': 'helicóptero', 'caja': [180 * 1080 / 640, 90 * 1080 / 640, 450 * 1080 / 640, 270 * 1080 / 640]}]})
+        (Path(d) / 'fotos.json').write_text(json.dumps({'proyecto': 'sintetico.json', 'fps': 1, 'fotos': fotos, 'ancho': 640, 'alto': 360, 'anchoCajas': 1080}))
+        subprocess.run([sys.executable, str(R / 'execution' / 'critico_video.py'), d], capture_output=True)
+        if ('FANTASMA' in (Path(d) / 'informe.md').read_text()) != debe:
+            fallos += 1; print(f'MAL: el crítico {"no marca" if debe else "marca"} FANTASMA en el helicóptero movido ({modo})')
+print('crítico de vídeo (ESCALA con objetos que salen del cuadro; MAR; QUEMADO; FANTASMA): ' + ('BIEN' if not fallos else f'{fallos} fallos'))
 sys.exit(1 if fallos else 0)

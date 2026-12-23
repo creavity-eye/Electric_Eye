@@ -126,6 +126,77 @@ def medir_quemado(im, fuera=None):
     return m
 
 
+# FANTASMA (23-12, three-movimiento): el desenfoque de movimiento de antes (3 vistas fijas por fotograma) daba en un barrido
+# rápido 3 COPIAS separadas del sujeto, no una estela. En la caja del sujeto, la autocorrelación de la derivada a lo largo
+# del movimiento tiene entonces un SEGUNDO PICO aislado a la distancia entre copias, con un valle entre el origen y él; una
+# estela continua (o un sujeto quieto) decae sin segundo pico. La derivada a lo largo de cada dirección probada (cada 15°)
+# borra los bordes paralelos a ella, que esconden las copias (un helicóptero que se mueve en horizontal). Una celosía (la
+# torre) da picos parecidos en direcciones separadas ≥ 30°: no es una copia. Calibrado con fotos reales (torre, cohete,
+# helicóptero de DVIDS) movidas con 3 vistas (malo: pico 0,59–0,70) y con N adaptativo (bueno: ≤ 0,36) en
+# scripts/critico/calibracion/fantasma/.
+FANTASMA_PICO = 0.45     # altura mínima del segundo pico (autocorrelación normalizada de la derivada)
+FANTASMA_VALLE = 0.55    # el valle entre el origen y el pico, como mucho esta fracción del pico
+FANTASMA_CRUZADO = 0.6   # otro pico ≥ esta fracción del primero a ≥ 30°: textura periódica en 2D, no copias
+FANTASMA_LADO = 24       # px: lado mínimo de la caja para medir
+
+
+def _suave(a, s):
+    k = np.exp(-0.5 * (np.arange(-3 * s, 3 * s + 1) / s) ** 2)
+    k /= k.sum()
+    a = np.apply_along_axis(lambda v: np.convolve(np.pad(v, 3 * s, mode='edge'), k, 'valid'), 0, a)
+    return np.apply_along_axis(lambda v: np.convolve(np.pad(v, 3 * s, mode='edge'), k, 'valid'), 1, a)
+
+
+def _perfil_direccion(g, ang, rmax):
+    """Autocorrelación (normalizada) de la derivada de g a lo largo de `ang` (grados), leída en el rayo de esa dirección."""
+    h, w = g.shape
+    ux, uy = np.cos(np.radians(ang)), np.sin(np.radians(ang))
+    gx = np.zeros_like(g); gy = np.zeros_like(g)
+    gx[:, 1:-1] = (g[:, 2:] - g[:, :-2]) / 2
+    gy[1:-1, :] = (g[2:, :] - g[:-2, :]) / 2
+    dd = (gx * ux + gy * uy) * np.outer(np.hanning(h), np.hanning(w))
+    if float((dd ** 2).sum()) < 1e-8:
+        return None
+    F = np.fft.rfft2(dd, s=(2 * h, 2 * w))
+    R = np.fft.fftshift(np.fft.irfft2(np.abs(F) ** 2, s=(2 * h, 2 * w)))
+    R /= R[h, w]
+    rs = np.arange(0, rmax + 1, 0.5)
+    x, y = w + rs * ux, h + rs * uy
+    x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+    fx, fy = x - x0, y - y0
+    return rs, (R[y0, x0] * (1 - fx) * (1 - fy) + R[y0, x0 + 1] * fx * (1 - fy) + R[y0 + 1, x0] * (1 - fx) * fy + R[y0 + 1, x0 + 1] * fx * fy)
+
+
+def medir_fantasma(l):
+    """Segundo pico aislado de la autocorrelación a lo largo de la dirección que más lo da (luminancia 0–1 del recorte del
+    sujeto): {'pico', 'ang' (grados), 'd' (px entre copias), 'otro' (el mejor pico a ≥ 30°)} o None si es pequeño."""
+    h, w = l.shape
+    if min(h, w) < FANTASMA_LADO:
+        return None
+    g = l - _suave(l, 2)
+    rmax = int(min(40, min(h, w) // 3))
+    S = {}
+    for ang in range(0, 180, 15):
+        r = _perfil_direccion(g, ang, rmax)
+        if r is None:
+            continue
+        rs, P = r
+        mejor = (0.0, 0.0)
+        for i in range(6, len(rs) - 1):  # desde 3 px
+            if P[i] >= P[i - 1] and P[i] >= P[i + 1] and P[i] > 0.08 and P[2:i].min() < FANTASMA_VALLE * P[i] and P[i] > mejor[0]:
+                mejor = (float(P[i]), float(rs[i]))
+        S[ang] = mejor
+    if not S:
+        return {'pico': 0.0, 'ang': 0, 'd': 0.0, 'otro': 0.0}
+    a = max(S, key=lambda k: S[k][0])
+    otros = [S[b][0] for b in S if min(abs(b - a), 180 - abs(b - a)) >= 30]
+    return {'pico': round(S[a][0], 3), 'ang': a, 'd': S[a][1], 'otro': round(max(otros) if otros else 0.0, 3)}
+
+
+def hay_fantasma(m):
+    return m is not None and m['pico'] >= FANTASMA_PICO and m['otro'] < FANTASMA_CRUZADO * m['pico']
+
+
 def hallazgos_quemado(m):
     """Lista de textos de hallazgo (alto) para las medidas de medir_quemado."""
     if m is None:
@@ -708,6 +779,26 @@ def main(carpeta):
                     at = max(1.0, (A[2] - A[0]) * (A[3] - A[1]))
                     if area >= 4 * at and ix * iy / at > 0.15:
                         hallazgos.append(('alta', 'TEXTO', t, f'«{c["texto"]}» encima de {s_["texto"]} ({100*ix*iy/at:.0f} % del texto sobre su caja): el título tapa el sujeto'))
+    # FANTASMA (23-12): copias separadas del sujeto en movimiento (el desenfoque de 3 vistas de antes) dentro de su caja
+    # (fotos.json → sujetos: vehículo, torre; no el penacho, el vapor ni la nube, que no tienen bordes que copiar).
+    ac_ = float(meta.get('anchoCajas', 1080))
+    for f in fotos:
+        suj_ = [s_ for s_ in f.get('sujetos', []) if len(s_.get('caja', [])) == 4
+                and not any(n in str(s_.get('texto', '')).lower() for n in ('nube', 'vapor', 'penacho', 'mesa', 'losa'))]
+        if not suj_:
+            continue
+        im_ = np.asarray(Image.open(d / f['archivo']).convert('RGB'), dtype=np.float32) / 255
+        Hh_, Ww_ = im_.shape[:2]
+        k_ = Ww_ / ac_
+        l_ = gris(im_)
+        for s_ in suj_:
+            x0, y0, x1, y1 = [int(round(v * k_)) for v in s_['caja']]
+            x0, y0, x1, y1 = max(0, x0 - 4), max(0, y0 - 4), min(Ww_, x1 + 4), min(Hh_, y1 + 4)
+            m_ = medir_fantasma(l_[y0:y1, x0:x1]) if x1 > x0 and y1 > y0 else None
+            if hay_fantasma(m_):
+                hallazgos.append(('alta', 'FANTASMA', f['t'], f'{s_.get("texto", "sujeto")} sale en copias separadas {m_["d"]:.0f} px a {m_["ang"]}° '
+                                                         f'(autocorrelación {m_["pico"]:.2f} ≥ {FANTASMA_PICO}): desenfoque de movimiento con pocas vistas'))
+                break
     # MAR: agua casi negra con la tierra iluminada, y bloques rectangulares (costuras rectas) dentro del agua.
     for f in fotos:
         # Planos del espacio (cielo negro): el limbo de la Tierra y los paneles no son mar de mapa (9:16 t40, 12-11).
