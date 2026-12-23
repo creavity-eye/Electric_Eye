@@ -73,9 +73,12 @@ const eeDensHasta = (qx, qy, z, umbral) => {
     'DENS_GLSL: cota por el radio y cota tras la primera fBm (las que comprueba el port)');
   ok(/float eeDens\(vec2 q, float z\) \{ return eeDensHasta\(q, z, 0\.0\); \}/.test(dens), 'eeDens = eeDensHasta con umbral 0 (solo salta lo que da 0)');
   ok(!/float eeDens\(vec2 q, float z\) \{\n/.test(ea) && !/float eeDens\(vec2 q, float z\) \{\n/.test(ms), 'ninguna copia vieja de eeDens sin cotas');
-  ok(/eeDensHasta\(q, z, 0\.003 \/ max\(vC\.a, 1e-6\)\);\s*float av = vC\.a \* d;\s*if \(av < 0\.003\) discard;/.test(ms),
-    'bocanadas: el umbral de eeDensHasta es el de su descarte (av = a·d < 0,003)');
-  ok(/eeDensHasta\(q, z, 0\.002\);\s*if \(d <= 0\.002\) discard;/.test(ea), 'particulas(): el umbral de eeDensHasta es el de su descarte (d ≤ 0,002)');
+  // Con las partículas suaves (src/particulas-suaves.ts, 23-12) la densidad se erosiona `ero` junto a la superficie y la
+  // opacidad lleva el fundido `suave`: el umbral sigue siendo exactamente el del descarte (d − ero < 0,003 / (a·suave)).
+  ok(/eeDensHasta\(q, z, ero \+ 0\.003 \/ max\(vC\.a \* suave, 1e-6\)\);\s*float av = vC\.a \* max\(d - ero, 0\.0\) \* suave;\s*if \(av < 0\.003\) discard;/.test(ms),
+    'bocanadas: el umbral de eeDensHasta es el de su descarte (av = a·(d − ero)·suave < 0,003)');
+  ok(/eeDensHasta\(q, z, 0\.002 \+ ero\);\s*float de = d - ero;\s*if \(de <= 0\.002\) discard;/.test(ea),
+    'particulas(): el umbral de eeDensHasta es el de su descarte (d − ero ≤ 0,002)');
   let viola = 0, distinto = 0, saltos = {radio: 0, fbm: 0, entera: 0}, n = 0;
   let semilla = 12345;
   const azar = () => ((semilla = (semilla * 1103515245 + 12345) >>> 0) / 4294967296);
