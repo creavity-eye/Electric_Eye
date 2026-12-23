@@ -1402,13 +1402,22 @@ export const sondaOrbita = (p: Proyecto, t: number, t0: number, t1: number, w: n
       if (s > 0) tierraL.push(ojo.clone().addScaledVector(d, s).applyMatrix4(inv));
     }
     for (const o of [v.nave, v.objetivo]) {
-      if (!o) continue;
-      const caja = new THREE.Box3().setFromObject(o);
-      if (caja.isEmpty()) continue;
+      if (!o || !o.visible) continue;
+      // Caja de lo VISIBLE en el marco del cuerpo (traverseVisible, como cajaEnPantalla: el penacho apagado es un grupo
+      // oculto con mallas de 90 m que inflaban la caja y, con ella, el desplazamiento de sus esquinas al girar).
+      o.updateMatrixWorld(true);
       const invO = o.matrixWorld.clone().invert();
+      const caja = new THREE.Box3();
+      o.traverseVisible((m) => {
+        const g = (m as THREE.Mesh).isMesh ? (m as THREE.Mesh).geometry : null;
+        if (!g?.attributes?.position) return;
+        if (!g.boundingBox) g.computeBoundingBox();
+        caja.union(g.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(invO, m.matrixWorld)));
+      });
+      if (caja.isEmpty()) continue;
       const l: THREE.Vector3[] = [];
       for (const x of [caja.min.x, caja.max.x]) for (const y of [caja.min.y, caja.max.y]) for (const z of [caja.min.z, caja.max.z])
-        l.push(new THREE.Vector3(x, y, z).applyMatrix4(invO));
+        l.push(new THREE.Vector3(x, y, z));
       cuerpos.push({o, l});
     }
   });
