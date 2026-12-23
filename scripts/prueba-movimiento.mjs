@@ -3,7 +3,8 @@
 //   1. el plan: N impar con ≤ 1,5 px entre muestras (tope 16, mínimo 1), instantes de un obturador de 180° con la muestra
 //      central en t, dentro del plano, y subpíxel de Halton solo con N > 1;
 //   2. la acumulación en coma flotante: error ≤ 0,5 niveles frente a la media exacta en un degradado (el lienzo de 8 bits de
-//      antes, con globalAlpha, como malo conocido: se pasa);
+//      antes, con globalAlpha, como malo conocido: se pasa); con el tope de vistas, el hueco entre copias se rellena en lo
+//      que se mueve (sin relleno, rizado: malo conocido) y lo quieto queda idéntico;
 //   3. el largo de la estela frente al vídeo real: el MISMO medidor (execution/medir_obturacion.py) da 0,514 (185°) en un
 //      barrido de una cámara de la NASA en Kennedy (referencias/movimiento) y, sobre el mismo borde real barrido con
 //      nuestro obturador, una fracción a ±20 % de esa;
@@ -86,6 +87,36 @@ for (const n of [3, 5, 9, 15]) {
 }
 ok(errNuevo <= 0.5, `acumulación en coma flotante: error máx ${errNuevo.toFixed(3)} niveles (≤ 0,5)`);
 ok(errViejo > 0.5, `malo conocido: el lienzo de 8 bits con globalAlpha se pasa (${errViejo.toFixed(2)} niveles)`);
+
+// ── 2b. Relleno con el tope de vistas ────────────────────────────────────────────────────────────────────────────────
+// Lo que vio la lámina (t37 del reel, la subida del mapa: 101 px de estela con el tope de 15 vistas): 15 copias de un
+// borde fino a 6,7 px hacen una trama sobre la estela. Imagen de 200 × 60: arriba, una franja de textura que se mueve 100 px
+// (líneas finas cada 23 px, como la orilla); abajo, un «texto» quieto (tablero de 2 px). Estela exacta = 201 vistas a
+// 0,5 px; con el tope, 15 vistas, sin y con relleno.
+{
+  const AW = 200, AH = 60, D = 100;
+  const textura = (x) => ((((x % 23) + 23) % 23) < 2 ? 230 : 60 + 30 * Math.sin(x / 9));
+  const vistaA = (dx) => {
+    const v = new Uint8ClampedArray(AW * AH * 4);
+    for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
+      const g = y < 30 ? Math.round(textura(x - dx)) : (((x >> 1) + (y >> 1)) % 2 ? 250 : 10);
+      v.set([g, g, g, 255], (y * AW + x) * 4);
+    }
+    return v;
+  };
+  const media = (vs) => { const a = acumulador(AW * AH * 4); vs.forEach((v) => a.sumar(v)); return a; };
+  const exacta = media(Array.from({length: 201}, (_, k) => vistaA(((k + 0.5) / 201 - 0.5) * D))).resolver();
+  const n = subfotogramas(D);
+  const a15 = media(Array.from({length: n}, (_, k) => vistaA(((k + 0.5) / n - 0.5) * D)));
+  const sin = a15.resolver(), con = a15.resolver(undefined, AW, D / n);
+  // Rizado de la estela: lo que se aparta de la exacta en la franja que se mueve, lejos de los bordes de la imagen.
+  const rizo = (img) => { let m = 0; for (let y = 8; y < 22; y++) for (let x = 20; x < 180; x++) m = Math.max(m, Math.abs(img[(y * AW + x) * 4] - exacta[(y * AW + x) * 4])); return m; };
+  const texto = (img) => { let m = 0; for (let y = 38; y < AH; y++) for (let x = 0; x < AW; x++) m = Math.max(m, Math.abs(img[(y * AW + x) * 4] - exacta[(y * AW + x) * 4])); return m; };
+  ok(n === N_MAX - 1 && rizo(sin) > 6, `malo conocido: con el tope (${n} vistas a ${(D / n).toFixed(1)} px) la estela se riza ${rizo(sin)} niveles frente a la exacta`);
+  ok(rizo(con) <= rizo(sin) / 2 && rizo(con) <= 5, `con relleno el rizado baja a ${rizo(con)} niveles (≤ 5 y ≤ la mitad)`);
+  ok(texto(con) === 0, `lo quieto (un texto de 2 px) queda idéntico con relleno (difiere ${texto(con)})`);
+  ok(a15.resolver(undefined, AW, PASO_MAX_PX).every((v, i) => v === sin[i]), 'sin tope (paso ≤ 1,5 px) el relleno no toca nada');
+}
 
 // ── 3. Largo de la estela frente al vídeo real ───────────────────────────────────────────────────────────────────────
 // Perfil real quieto (fotograma 5 del barrido de la NASA) barrido a d px por fotograma con NUESTRO obturador: N y los

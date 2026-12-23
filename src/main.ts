@@ -2129,7 +2129,7 @@ function renderOpciones() {
     chk('Solo rótulos de la historia', 'soloHistoria'),
     todosEpoca,
     politicaEpoca,
-    chk('Desenfoque de movimiento (render ×3)', 'desenfoqueMovimiento'),
+    chk('Desenfoque de movimiento (obturador de 180°, render ×1–15 según el movimiento; ×2,2 de media)', 'desenfoqueMovimiento'),
     chk('Piezas en 3D (unidades, fichas, peanas)', 'modelos3d', false),
     chk('Piezas 3D destacadas (no a escala)', 'piezasNoAEscala', false),
     chk('Ciudades', 'ciudades'),

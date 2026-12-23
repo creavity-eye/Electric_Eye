@@ -706,7 +706,10 @@ export type OpcionesEstilo = {
    * aérea en planos inclinados y desenfoque más suave en 9:16 (docs/MAPA-HIPERREAL.md, paso 1).
    */
   acabado?: 'atlas' | 'hiperreal';
-  /** Desenfoque de movimiento de cine (3 vistas por fotograma; el render tarda el triple). */
+  /**
+   * Desenfoque de movimiento de cine (src/obturador.ts): obturador de 180°, N vistas por fotograma según lo que se mueve en
+   * pantalla (1 si nada; hasta 15), acumuladas en coma flotante. Coste medido en el reel Necoclí → ISS: ×2,2 fotogramas.
+   */
   desenfoqueMovimiento?: boolean;
   /** Etalonaje de archivo para épocas antiguas: sepia suave y grano mínimo, sin perder nitidez (0–1; src/epocas.ts). */
   archivo?: number;

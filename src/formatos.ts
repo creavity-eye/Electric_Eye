@@ -135,7 +135,8 @@ export const planExportacion = (p: {ancho: number; alto: number; fps: number; du
   const archivoMB = Math.round((bitrate * p.duracion) / 8 / 1e6);
   // Lienzos: mapa a ss× por lado + lienzo de composición + acumulador del desenfoque (si lo hay) + lienzo de revisión.
   // El mapa pesa ×3 (color con antialias, profundidad/stencil y copia por preserveDrawingBuffer); el resto, RGBA.
-  const lienzos = (ss: number) => mpx * ss * ss * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 3 : 2);
+  // Con desenfoque de movimiento (src/obturador.ts): el acumulador en coma flotante (16 bytes por píxel) y una lectura más.
+  const lienzos = (ss: number) => mpx * ss * ss * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 7 : 2);
   let ssMax: 1 | 2 = 2;
   if (lienzos(2) + archivoMB > memoriaMB) {
     ssMax = 1;

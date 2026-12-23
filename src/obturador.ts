@@ -74,25 +74,87 @@ export const jitterConCentro = (n: number): [number, number][] => {
  */
 export const acumulador = (largo: number) => {
   const suma = new Float32Array(largo);
+  // Mínimo y máximo de la luz de cada píxel entre las vistas (para saber qué se mueve: ver `resolver`, relleno).
+  const pxs = largo >> 2;
+  const lMin = new Uint8Array(pxs).fill(255), lMax = new Uint8Array(pxs);
   let n = 0;
   return {
     sumar(px: ArrayLike<number>) {
       for (let i = 0; i < largo; i++) suma[i] += px[i];
+      for (let j = 0, i = 0; j < pxs; j++, i += 4) {
+        const l = (px[i] * 77 + px[i + 1] * 150 + px[i + 2] * 29) >> 8;
+        if (l < lMin[j]) lMin[j] = l;
+        if (l > lMax[j]) lMax[j] = l;
+      }
       n++;
     },
     get vistas() { return n; },
     reiniciar() {
       suma.fill(0);
+      lMin.fill(255);
+      lMax.fill(0);
       n = 0;
     },
-    /** Media redondeada a 8 bits (en `destino` si se da, p. ej. los datos de un ImageData). */
-    resolver(destino?: Uint8ClampedArray) {
+    /**
+     * Media redondeada a 8 bits (en `destino` si se da, p. ej. los datos de un ImageData). Con `paso` (px de pantalla entre
+     * dos vistas seguidas) mayor que PASO_MAX_PX —el tope N_MAX no llegó a una estela continua: 101 px con 15 vistas son 15
+     * copias a 6,7 px, una trama fina sobre la estela—, lo que se mueve (la luz del píxel cambia ≥ 4 niveles entre vistas)
+     * rellena el hueco entre copias con una gaussiana de σ = paso/√12 (la desviación de la caja de un paso que representa
+     * cada vista); lo quieto (textos, cifras, la torre en el centro de un acercamiento) queda nítido.
+     */
+    resolver(destino?: Uint8ClampedArray, ancho = 0, paso = 0) {
       const out = destino ?? new Uint8ClampedArray(largo);
       const k = 1 / Math.max(1, n);
-      for (let i = 0; i < largo; i++) out[i] = Math.round(suma[i] * k);
+      if (!(paso > PASO_MAX_PX) || !(ancho > 0) || n < 2) {
+        for (let i = 0; i < largo; i++) out[i] = Math.round(suma[i] * k);
+        return out;
+      }
+      const media = new Float32Array(largo);
+      for (let i = 0; i < largo; i++) media[i] = suma[i] * k;
+      const borrosa = desenfoqueGauss(media, ancho, largo / 4 / ancho, paso / Math.sqrt(12));
+      for (let j = 0, i = 0; j < pxs; j++, i += 4) {
+        const r = lMax[j] - lMin[j];
+        const m = r <= 4 ? 0 : r >= 16 ? 1 : ((r - 4) / 12) ** 2 * (3 - 2 * ((r - 4) / 12));
+        for (let c = 0; c < 4; c++) out[i + c] = Math.round(media[i + c] + m * (borrosa[i + c] - media[i + c]));
+      }
       return out;
     },
   };
+};
+
+/** Gaussiana separable (σ en px) de una imagen RGBA en coma flotante; borde repetido. */
+export const desenfoqueGauss = (img: Float32Array, ancho: number, alto: number, sigma: number) => {
+  const r = Math.max(1, Math.ceil(sigma * 3));
+  const w = Array.from({length: 2 * r + 1}, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma)));
+  const sw = w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < w.length; i++) w[i] /= sw;
+  const tmp = new Float32Array(img.length), out = new Float32Array(img.length);
+  for (let y = 0; y < alto; y++) {
+    const f = y * ancho;
+    for (let x = 0; x < ancho; x++) {
+      let a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+      for (let t = -r; t <= r; t++) {
+        const xx = x + t < 0 ? 0 : x + t >= ancho ? ancho - 1 : x + t;
+        const q = (f + xx) * 4, ww = w[t + r];
+        a0 += img[q] * ww; a1 += img[q + 1] * ww; a2 += img[q + 2] * ww; a3 += img[q + 3] * ww;
+      }
+      const o = (f + x) * 4;
+      tmp[o] = a0; tmp[o + 1] = a1; tmp[o + 2] = a2; tmp[o + 3] = a3;
+    }
+  }
+  for (let y = 0; y < alto; y++) {
+    for (let x = 0; x < ancho; x++) {
+      let a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+      for (let t = -r; t <= r; t++) {
+        const yy = y + t < 0 ? 0 : y + t >= alto ? alto - 1 : y + t;
+        const q = (yy * ancho + x) * 4, ww = w[t + r];
+        a0 += tmp[q] * ww; a1 += tmp[q + 1] * ww; a2 += tmp[q + 2] * ww; a3 += tmp[q + 3] * ww;
+      }
+      const o = (y * ancho + x) * 4;
+      out[o] = a0; out[o + 1] = a1; out[o + 2] = a2; out[o + 3] = a3;
+    }
+  }
+  return out;
 };
 
 /**

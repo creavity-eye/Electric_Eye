@@ -1367,7 +1367,8 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
           JITTER_3D.x = JITTER_3D.y = 0;
         }
         const img = lctx.createImageData(p.ancho, p.alto);
-        acum!.resolver(img.data);
+        // Con el tope de vistas, el hueco entre copias se rellena en lo que se mueve (src/obturador.ts, acumulador).
+        acum!.resolver(img.data, p.ancho, plan.px / plan.n);
         lctx.putImageData(img, 0, 0);
       }
     } else {

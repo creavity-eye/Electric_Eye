@@ -206,7 +206,7 @@ export const DICCIONARIO: Record<string, string> = {
   'Solo rótulos de la historia': 'Story labels only',
   'Época: todos los nombres': 'Era: all names',
   'Época: mapa político (estados en color)': 'Era: political map (states in colour)',
-  'Desenfoque de movimiento (render ×3)': 'Motion blur (render ×3)',
+  'Desenfoque de movimiento (obturador de 180°, render ×1–15 según el movimiento; ×2,2 de media)': 'Motion blur (180° shutter, render ×1–15 depending on motion; ×2.2 on average)',
   'Piezas en 3D (unidades, fichas, peanas)': '3D pieces (units, tokens, bases)',
   'Piezas 3D destacadas (no a escala)': 'Enlarged 3D pieces (not to scale)',
   'Plano de ciudad (calles OSM al acercarse)': 'City map (OSM streets when zoomed in)',

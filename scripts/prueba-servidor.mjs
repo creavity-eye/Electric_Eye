@@ -166,13 +166,13 @@ try {
     assert.equal(await conectar(ORIGEN), true);
   });
 
-  await caso('estimación: desenfoque de movimiento ×3 vistas; sin tarjeta, cifra prudente y aviso', async () => {
+  await caso('estimación: desenfoque de movimiento ×2,2 vistas de media (N adaptativo); sin tarjeta, cifra prudente y aviso', async () => {
     const sin = await (await pedir(WEB, '/api/render/estimar', {metodo: 'POST', origen: ORIGEN, cuerpo: {proyecto: proyecto('e', 1920, 1080, {duracion: 30})}})).json();
     const con = await (await pedir(WEB, '/api/render/estimar', {metodo: 'POST', origen: ORIGEN,
       cuerpo: {proyecto: proyecto('e', 1920, 1080, {duracion: 30, opciones: {desenfoqueMovimiento: true}})}})).json();
     assert.equal(sin.vistas, 1);
-    assert.equal(con.vistas, 3);
-    assert.ok(con.segundos > sin.segundos * 2, `${con.segundos} frente a ${sin.segundos}`);
+    assert.equal(con.vistas, 2.2);
+    assert.ok(con.segundos > sin.segundos * 1.5, `${con.segundos} frente a ${sin.segundos}`);
     const {estimarRender} = await import('../servidor/render.mjs');
     const sw = estimarRender(proyecto('e', 1920, 1080, {duracion: 30}), {gpu: false});
     const hw = estimarRender(proyecto('e', 1920, 1080, {duracion: 30}), {gpu: true});

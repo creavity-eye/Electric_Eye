@@ -35,7 +35,7 @@ const urlRender = (t, {perfil = false} = {}) => {
 const SIMULADO = Number(process.env.EE_RENDER_SIMULADO) || 0;
 // ── Tiempo de render: medir y estimar ───────────────────────────────────────────────────────────────────
 // Tras cada render se guarda cuánto tardó este ordenador por megapíxel y POR VISTA dibujada (con desenfoque de
-// movimiento cada fotograma son 3 vistas: antes eso inflaba las medidas ×3 y estropeaba las estimaciones
+// movimiento cada fotograma son N vistas —×2,2 de media—: antes eso inflaba las medidas y estropeaba las estimaciones
 // siguientes). Antes del siguiente se estima con la mediana de los últimos: así nadie lanza a ciegas un render de
 // 7 horas. Sin medidas todavía, se usa una cifra prudente (y se dice que es aproximada).
 const RENDIMIENTO = join(dirname(fileURLToPath(import.meta.url)), '..', '.rendimiento.json');
@@ -56,7 +56,7 @@ const MS_MPX_SOFTWARE = 8000;
 const MOTOR = 2;
 /**
  * Borrador rápido: para revisar la pieza antes del render final. 720 px de lado corto, como mucho 30 fps, sin desenfoque
- * de movimiento (×3 vistas por fotograma), sin supermuestreo (×4 píxeles con tarjeta gráfica) y sin profundidad de campo (el
+ * de movimiento (N vistas por fotograma según lo que se mueve, ×2,2 de media), sin supermuestreo (×4 píxeles con tarjeta gráfica) y sin profundidad de campo (el
  * desenfoque por alto del cuadro; 12-11). Misma composición y mismos tiempos que el final: solo pierde nitidez y el foco. En un 16:9 1080p con desenfoque son ~36 veces menos píxeles dibujados.
  */
 export const paraBorrador = (p) => {
@@ -83,13 +83,17 @@ export const ssMaxMemoria = (p, memoriaMB = 3000) => {
   const px = p.ancho * p.alto, mpx = px / 1e6, fps = p.fps ?? 30, dur = p.duracion ?? 0;
   const bitrate = Math.round(Math.min(100e6, Math.max(20e6, px * fps * 0.35))); // = bitrateMaestro de src/formatos.ts
   const archivoMB = Math.round((bitrate * dur) / 8 / 1e6);
-  const lienzos = mpx * 4 * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 3 : 2);
+  const lienzos = mpx * 4 * 12 + mpx * 4 * (p.opciones?.desenfoqueMovimiento ? 7 : 2);
   return lienzos + archivoMB > memoriaMB ? 1 : 2;
 };
 // Vídeo final: ×2 también sin tarjeta gráfica (12-11, src/exportar.ts videoFinal); el borrador, ×1.
 const ssPrevisto = (gpu, borrador = false, p = null) => (borrador ? 1 : Number(process.env.EE_RENDER_SS) || ssMaxMemoria(p));
-/** Vistas que se dibujan por fotograma: 3 con desenfoque de movimiento (submuestreo), 1 sin él. */
-const vistasPorFotograma = (p) => (p?.opciones?.desenfoqueMovimiento ? 3 : 1);
+/**
+ * Vistas que se dibujan por fotograma: 1 sin desenfoque de movimiento; con él, N adaptativo (src/obturador.ts: 1 en lo
+ * quieto, hasta 15 en un barrido). Media medida en el reel Necoclí → ISS 16:9 (scripts/costo-obturador.mjs, cada 0,2 s):
+ * ×2,2 en fotogramas, ×2,0 en tiempo.
+ */
+const vistasPorFotograma = (p) => (p?.opciones?.desenfoqueMovimiento ? 2.2 : 1);
 const mediana = (xs) => {
   const o = xs.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
   return o.length ? o[Math.floor(o.length / 2)] : null;
@@ -227,7 +231,7 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
   const segundos = Math.round(calc(ancho, alto, fps, ss));
   const sugerencias = [];
   if (segundos > LIMITE_AVISO) {
-    if (vistas > 1) sugerencias.push({cambio: T('sin desenfoque de movimiento (×3 más rápido)', 'no motion blur (×3 faster)'), segundos: Math.round(calc(ancho, alto, fps, ss, 1))});
+    if (vistas > 1) sugerencias.push({cambio: T('sin desenfoque de movimiento (×2 más rápido)', 'no motion blur (×2 faster)'), segundos: Math.round(calc(ancho, alto, fps, ss, 1))});
     if (fps > 30) sugerencias.push({cambio: `${fps} → 30 fps`, segundos: Math.round(calc(ancho, alto, 30, ss))});
     if (alto > 1080) {
       const k = 1080 / alto;
@@ -255,7 +259,7 @@ export const estimarRender = (p0, {gpu: gpuPasada, borrador = false, idioma} = {
   `No graphics card: the render runs in software and is very slow (tens of times slower; this one takes ${`≈ ${fmtEn(segundos)}`}). ` +
     (borrador ? 'If the PC has a graphics card, check its drivers.' : 'Make a quick draft first to review it, or render on a PC with a graphics card.')) : null;
   if (sinGpu) avisos.push(sinGpu);
-  if (vistas > 1) avisos.push(T('Con desenfoque de movimiento cada fotograma se dibuja 3 veces.', 'With motion blur every frame is drawn 3 times.'));
+  if (vistas > 1) avisos.push(T('Con desenfoque de movimiento cada fotograma que se mueve se dibuja hasta 15 veces (×2 de media).', 'With motion blur every moving frame is drawn up to 15 times (×2 on average).'));
   if (borrador) avisos.push(T(`Borrador rápido: ${p.ancho}×${p.alto}, ${p.fps} fps, sin desenfoque de movimiento, profundidad de campo ni supermuestreo. Sirve para revisar; el vídeo final se renderiza aparte.`,
     `Quick draft: ${p.ancho}×${p.alto}, ${p.fps} fps, no motion blur, depth of field or supersampling. It is for review; the final video is rendered separately.`));
   const F = en ? fmtEn : fmt;
