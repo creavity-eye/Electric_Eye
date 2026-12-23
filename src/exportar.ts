@@ -725,24 +725,6 @@ class Renderizador {
   private mapaSiempre = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapaSiempre') === '1';
 
   /**
-   * Fotograma sin mapa visible: ni se coloca la cámara, ni se aplican las capas, ni se esperan teselas, ni se dibuja ni se
-   * compone el mapa (en el reel Necoclí → ISS, la mitad del vídeo: 30 s de órbita costaban un mapa a 4K cada fotograma que
-   * nadie veía). El fondo y el overlay, como siempre; las consultas al mapa del overlay (leyendas que esquivan rótulos,
-   * presencia de la historia) responden «nada»: lo que hay debajo no se ve, y así la respuesta no depende del último
-   * fotograma con mapa (una pieza del render en paralelo que empieza en órbita da lo mismo que el vídeo de un tirón).
-   */
-  private fotogramaSinMapa(t: number) {
-    anotar('mapaInvisible', 0);
-    const {ctx, lienzo} = this;
-    ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
-    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-    const vacio = {porId: new Map<string, number>(), porColor: new Map<string, number>()};
-    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: () => 0, focoEn: () => 0,
-      presenciaEn: () => vacio, coberturasEn: () => new Map(), rotulosEn: () => 0, memoria: this.memoriaOverlay, proyectar: () => null}));
-    sincronizar('gpu.overlay', lienzo);
-  }
-
-  /**
    * Transformación de MapLibre con la vista v puesta, en una copia (sin mover el mapa ni lanzar sus eventos): los mismos
    * pasos que ponerVista → jumpTo (centro pegado al suelo, centro y zoom, elevación, rumbo, inclinación y centro óptico).
    */
@@ -813,6 +795,24 @@ class Renderizador {
     if (tramoEspacial(this.p, t) && sondaOrbitaCargada) extra.push({nombre: 'vista espacial', px: sondaOrbitaCargada(this.p, t, a, b, ancho, alto)});
     const c: ContextoMovimiento = {t, t0: a, t1: b, ancho, alto, M0, M1};
     return planObturador(c, extra);
+  }
+
+  /**
+   * Fotograma sin mapa visible: ni se coloca la cámara, ni se aplican las capas, ni se esperan teselas, ni se dibuja ni se
+   * compone el mapa (en el reel Necoclí → ISS, la mitad del vídeo: 30 s de órbita costaban un mapa a 4K cada fotograma que
+   * nadie veía). El fondo y el overlay, como siempre; las consultas al mapa del overlay (leyendas que esquivan rótulos,
+   * presencia de la historia) responden «nada»: lo que hay debajo no se ve, y así la respuesta no depende del último
+   * fotograma con mapa (una pieza del render en paralelo que empieza en órbita da lo mismo que el vídeo de un tirón).
+   */
+  private fotogramaSinMapa(t: number) {
+    anotar('mapaInvisible', 0);
+    const {ctx, lienzo} = this;
+    ctx.fillStyle = paletaDe(this.p.estilo, this.p.preset).espacio;
+    ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+    const vacio = {porId: new Map<string, number>(), porColor: new Map<string, number>()};
+    medir('pintarOverlay', () => pintarOverlay(ctx, lienzo.width, lienzo.height, this.p, t, {datosEn: () => 0, focoEn: () => 0,
+      presenciaEn: () => vacio, coberturasEn: () => new Map(), rotulosEn: () => 0, memoria: this.memoriaOverlay, proyectar: () => null}));
+    sincronizar('gpu.overlay', lienzo);
   }
 
   async fotograma(t: number) {
