@@ -197,7 +197,7 @@ Plan, inventario, fuentes y tabla priorizada: `docs/plan/three-brutal.md`. Tanda
 |---|---|---|---|---|
 | `three-cielo-fisico` | Cielo de Bruneton como luz y reflejo (PMREM) de todas las piezas 3D; fuera RoomEnvironment y degradado | 🔄 | agente (23-12 12:15 UTC) | 23–25-12 · tanda 1 (23-12) |
 | `three-humo-suave` | Humo, polvo y vapor fundidos con suelo y fachadas (partículas suaves sin búfer de profundidad) | ✔ listo para fusión (368688b27) | agente (23-12 12:15 UTC) | 23–25-12 · tanda 1 (23-12) |
-| `three-movimiento` | Desenfoque de movimiento con N adaptativo, acumulación en coma flotante y jitter subpíxel en las capas 3D | 🔄 | agente (23-12 12:15 UTC) | 23–25-12 · tanda 1 (23-12) |
+| `three-movimiento` | Desenfoque de movimiento con N adaptativo, acumulación en coma flotante y jitter subpíxel en las capas 3D | ✔ listo para fusión (c2389f624) | agente (23-12 12:15 UTC) | Obturador de 180° con N adaptativo y coma flotante; opción (coste ×2,19 > ×1,6, no por defecto) |
 | `three-nube-despegue` | Nube del despegue como la del IFT-5: encendida por la llama junto a la mesa, sombras y volutas (juez absoluto sobre three-humo-suave) | 🔄 | agente (23-12 13:30 UTC) | 23–25-12 · tanda 1 (añadida) |
 | `three-renderer-unico` | Un renderer para las 8 capas 3D del mapa (idéntico byte a byte) + sol y sombra comunes (piezas con el sol real) | ⏳ | | 23–25-12 · tanda 2 (24-12); base de three-sombras-csm |
 | `three-materiales-cc0` | Texturas reales CC0 (ambientCG/Poly Haven) con hex-tiling en fachadas, tejados, suelo y metal | ⏳ | | 23–25-12 · tanda 2 (24-12) |
