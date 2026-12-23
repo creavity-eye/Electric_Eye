@@ -24,6 +24,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from genero_estilo import genero_de  # noqa: E402
+
 UMBRAL_ALTA, UMBRAL_MEDIA = 0.015, 0.012
 MARGEN_SUJETO = 0.02  # fracción del ancho alrededor de cada caja de sujeto (el vapor y la sombra rebasan la pieza)
 
@@ -93,6 +96,10 @@ def cajas_sujetos(f, meta, tam):
 def main(carpeta):
     d = Path(carpeta)
     meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8')) if (d / 'fotos.json').exists() else {'fotos': [{'archivo': p.name, 't': i} for i, p in enumerate(sorted(d.glob('t*.png')))]}
+    # Medida de foto aérea (ortofoto, Sentinel-2): en una carta no se aplica (22-12, el papel crema del atlas daba «casco de
+    # pueblo liso» y su agua de tinta plana «mar gris»; execution/genero_estilo.py).
+    if genero_de(meta or {}, d) == 'carta':
+        return {'hallazgos': [], 'sin_juzgar': 'carta'}
     hz = []
     for f in meta.get('fotos', []):
         p = d / f['archivo']

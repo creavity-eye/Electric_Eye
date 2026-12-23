@@ -59,6 +59,23 @@ export const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {
   return _v4.w > 0 ? _v4.w / FOCO_PARTICULAS.value : 0;
 };
 
+/**
+ * Misiles en vuelo del fotograma, en pantalla (22-12, juez de entrega en cartas: el crítico buscaba «el cohete» por color
+ * —claro o naranja saturado— y en el atlas encontraba el papel crema y el relleno naranja de Irán, no el misil). Cada vuelo
+ * que pinta con PANTALLA activa deja aquí la caja de su cabeza y el arco hasta ella (fracciones del cuadro, y hacia abajo);
+ * src/capa-ataques.ts lo anota como sujeto (src/reel.ts, anotarSujeto con traza) y execution/critico_video.py mide en ese
+ * trazo si se separa del fondo (ΔE). Lo vacía quien pinta al empezar cada fotograma.
+ */
+export type MisilEnPantalla = {nombre: 'misil' | 'interceptor'; caja: [number, number, number, number]; traza: [number, number][]};
+export const MISILES_PANTALLA: MisilEnPantalla[] = [];
+const _pp = new THREE.Vector4();
+/** Punto local de `grupo` en fracciones del cuadro (x a la derecha, y hacia abajo), o null si cae detrás de la cámara. */
+const enPantalla = (grupo: THREE.Object3D, p: THREE.Vector3): [number, number] | null => {
+  _pp.set(p.x, p.y, p.z, 1).applyMatrix4(grupo.matrixWorld).applyMatrix4(PANTALLA.matriz);
+  if (!(_pp.w > 0)) return null;
+  return [(_pp.x / _pp.w + 1) / 2, (1 - _pp.y / _pp.w) / 2];
+};
+
 // ── Utilidades ──────────────────────────────────────────────────────────────────
 
 export const lin = (hex: string) => new THREE.Color(hex);
@@ -862,6 +879,19 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
     sombra.position.set(p.x, p.y, base * 0.04);
     sombra.scale.set(base, base, 1);
     (sombra.material as THREE.MeshBasicMaterial).opacity = Math.max(0.32, 0.55 / (1 + alto / 400));
+    // En pantalla (MISILES_PANTALLA): la cabeza (el icono de 30–42 px) y el arco que ya ha dibujado hasta ella.
+    if (PANTALLA.activa) {
+      const traza: [number, number][] = [];
+      for (let i = 0; i <= 32; i++) {
+        const q = enPantalla(grupo, f((uc * i) / 32));
+        if (q) traza.push(q);
+      }
+      const c = enPantalla(grupo, p);
+      if (c && traza.length >= 2) {
+        const rx = 21 / RESOLUCION.value.x, ry = 21 / RESOLUCION.value.y;
+        MISILES_PANTALLA.push({nombre: o.papel === 'ataque' ? 'misil' : 'interceptor', caja: [c[0] - rx, c[1] - ry, c[0] + rx, c[1] + ry], traza});
+      }
+    }
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};
 };

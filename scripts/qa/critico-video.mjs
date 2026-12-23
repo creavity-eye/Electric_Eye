@@ -65,14 +65,16 @@ try {
       const textos = Array.isArray(f.cajas) ? f.cajas : (f.cajas?.textos ?? []);
       const sujetos = Array.isArray(f.cajas) ? [] : (f.cajas?.sujetos ?? []);
       fotos.push({t: f.t, archivo: nombre, cajas: textos.filter((c) => c?.caja && String(c.texto ?? '').trim()).map((c) => ({caja: c.caja, texto: String(c.texto).slice(0, 40), ...(c.tipo ? {tipo: c.tipo} : {})})),
-        sujetos: sujetos.filter((c) => c?.caja).map((c) => ({caja: c.caja, texto: String(c.texto ?? '').slice(0, 40), tipo: 'vehiculo'}))});
+        sujetos: sujetos.filter((c) => c?.caja).map((c) => ({caja: c.caja, texto: String(c.texto ?? '').slice(0, 40), tipo: 'vehiculo',
+          ...(Array.isArray(c.traza) && c.traza.length ? {traza: c.traza} : {})}))});
     }
     traza.push(...await pag.evaluate(() => (window.eeTrazaRelevo ?? []).splice(0)));
     process.stdout.write(`  ${Math.min(i + 12, ts.length)}/${ts.length} fotogramas\r`);
   }
   // Cortes del montaje (tomas con «corte»): el crítico los suma a los que ve por diferencia de imagen.
   const cortesProyecto = (p0.camara ?? []).filter((k) => k.corte && k.t > DESDE && k.t <= HASTA).map((k) => k.t);
-  writeFileSync(join(SAL, 'fotos.json'), JSON.stringify({proyecto: proyectoRuta, ancho: p.ancho, alto: p.alto, anchoCajas: 1080, fps: FPS, cortesProyecto, fotos, ...(traza.length ? {trazaRelevo: traza} : {})}, null, 1));
+  // Estilo de mapa (22-12): el crítico y el juez aplican a cada género su vara (execution/genero_estilo.py).
+  writeFileSync(join(SAL, 'fotos.json'), JSON.stringify({proyecto: proyectoRuta, estilo: p0.estilo ?? null, ancho: p.ancho, alto: p.alto, anchoCajas: 1080, fps: FPS, cortesProyecto, fotos, ...(traza.length ? {trazaRelevo: traza} : {})}, null, 1));
   const r = spawnSync('python3', [join(RAIZ, 'execution/critico_video.py'), SAL], {stdio: 'inherit'});
   codigo = r.status ?? 1;
 } catch (e) {

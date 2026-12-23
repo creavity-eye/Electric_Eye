@@ -13,8 +13,8 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {
-  type Amenaza, azar, SOL_PARTICULAS, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, modeloTamir, PANTALLA, RESOLUCION,
-  trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
+  type Amenaza, azar, SOL_PARTICULAS, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, MISILES_PANTALLA, modeloTamir,
+  PANTALLA, RESOLUCION, trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {FUENTE_CIUDAD, hayCiudad3d} from './ciudad3d';
 import {edificiosAlrededor} from './edificios-blanco';
@@ -35,6 +35,7 @@ import {ESCALA_PIEZAS} from './escala-estado';
 import type {ElemAtaque, LonLat} from './proyecto';
 import {anotar, medir} from './perfil';
 import {situarCamara} from './camara-capa3d';
+import {anotarSujeto} from './reel';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
 
@@ -392,6 +393,8 @@ class CapaAtaques implements CustomLayerInterface {
   private fotograma = 0;
   datos: Ataque3d[] = [];
   tiempo = 0;
+  /** Claves de los misiles en pantalla anotados como sujetos (src/reel.ts, anotarSujeto), por orden del fotograma. */
+  private clavesMisil: object[] = [];
 
   private cielo = new THREE.HemisphereLight('#B9CCE4', '#4E5248', 1.35);
   private sol = new THREE.DirectionalLight('#FFF1DE', 2.3);
@@ -527,6 +530,7 @@ class CapaAtaques implements CustomLayerInterface {
     for (const h of this.hechos.values()) h.efecto.grupo.visible = false;
     if (!visibles.length) {
       fijarGolpes([], this.tiempo);
+      this.anotarMisiles([]);
       return;
     }
     this.fotograma++;
@@ -587,11 +591,16 @@ class CapaAtaques implements CustomLayerInterface {
     // Cámara de seguimiento (src/camara.ts): mira a un punto en el aire, no al suelo.
     PANTALLA.seguir = this.map.getCenterElevation() > 50;
     fijarGolpes(activos.flatMap(([h, d]) => (d.op > 0.3 ? h.golpes : [])), this.tiempo);
+    MISILES_PANTALLA.length = 0;
+    const misiles: {nombre: string; caja: [number, number, number, number]; traza: [number, number][]}[] = [];
     for (const [h, d] of activos) {
+      const n0 = MISILES_PANTALLA.length;
       h.efecto.actualizar(this.tiempo);
       // El fundido del elemento: casi fuera, se quita (los efectos ya se encienden y apagan solos en su tiempo).
       h.efecto.grupo.visible = d.op > 0.3;
+      if (h.efecto.grupo.visible) for (const m of MISILES_PANTALLA.slice(n0)) misiles.push({...m, nombre: `${m.nombre} · ${d.e.nombre}`});
     }
+    this.anotarMisiles(misiles);
     PANTALLA.activa = false;
     PANTALLA.seguir = false;
     const luz = luzPiezas(calidezPiezas());
@@ -601,6 +610,17 @@ class CapaAtaques implements CustomLayerInterface {
     this.renderer.render(this.escena, this.camara);
     marcarPiezas3d(this.renderer, this.escena, this.camara);
     this.renderer.resetState();
+  }
+
+  /**
+   * Misiles en vuelo como sujetos del fotograma (src/reel.ts, anotarSujeto): la caja de la cabeza y el arco dibujado hasta
+   * ella. El crítico mide en ese trazo si se separa del fondo (execution/critico_video.py, contraste_trazas) y ningún título
+   * tapa la cabeza. Los de este fotograma reemplazan a los del anterior (claves por orden; las que sobran se borran).
+   */
+  private anotarMisiles(misiles: {nombre: string; caja: [number, number, number, number]; traza: [number, number][]}[]) {
+    misiles.forEach((m, i) => anotarSujeto(this.clavesMisil[i] ??= {}, m.nombre, m.caja, this.tiempo, m.traza));
+    for (const k of this.clavesMisil.slice(misiles.length)) anotarSujeto(k, '', null, this.tiempo);
+    this.clavesMisil.length = misiles.length;
   }
 
   /**

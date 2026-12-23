@@ -11,6 +11,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from genero_estilo import genero_de  # noqa: E402
+
 CORTE = 0.16          # diferencia media (0–1) entre fotogramas a 64×36 por encima de la cual hay cambio de plano
 PLANO_MIN = 1.5       # s: un plano más corto es un corte feo (salto)
 VACIO = 0.55          # fracción del cuadro negra y lisa
@@ -383,6 +386,96 @@ def areas_sin_bordes(s0, s1):
     return sum(c for c in c0 if c >= umbral) / float(h * w), sum(c for c in c1 if c >= umbral) / float(h * w)
 
 
+# SUJETO en una carta (22-12, reel de ataque en atlas: la máscara de «cohete» —claro o naranja saturado— encontraba el
+# relleno naranja de Irán y el papel crema, no el misil, y daba Δluz 0,01–0,07 con el misil bien legible por su TONO). Un
+# trazo sobre una carta se lee por color, no por luz: el rojo #E8460A sobre el ocre de un país tiene casi la misma luz.
+# Se mide a lo largo del trazo que anota el motor (fotos.json → sujetos[].traza; src/efectos-ataque.ts MISILES_PANTALLA):
+# ΔE76 (CIELAB) entre el color del trazo y el del fondo a sus dos lados. 10 de ΔE es el equivalente en Lab de los 0,10 de
+# luz del cohete (ΔL* ≈ 10 por 0,1 de luminancia en los tonos medios) y casa con el umbral de «distinto a simple vista»
+# de la cartografía (dos rellenos vecinos de un atlas impreso se separan ≥ 10–15). Calibración (scripts/qa/prueba-juez-
+# entrega.py 13, reel de ataque a 1920): los trazos reales dan ΔE 17–80 (el más bajo, un interceptor dentro de la bola de
+# fuego de t12); los mismos cuadros con los trazos borrados y rellenados desde el fondo (cv2.inpaint, malo conocido) ≤ 3,6.
+CONTRASTE_TRAZO = 10.0
+# Se juzga a la resolución de entrega: reducido a 0,35 (672 px, la escala por defecto del crítico) el trazo de 1,8 px se
+# funde con el fondo (reel de ataque 16:9 t12: los interceptores dentro de la explosión dan ΔE 6,0–6,5 a 672 px y 19–23 a
+# 1920; 9:16 t10: 6,5 a 378 px y 30,8 a 1080). Como el núcleo de la llama (juez_extra/llama.py, 11-12), por debajo de este
+# ancho no se juzga y lo dice; scripts/qa/juez-entrega.mjs renderiza las cartas a escala 1.
+TRAZO_ANCHO_MIN = 1000
+TRAZO_LADO = (8, 12)  # px de 1080 a cada lado del trazo donde se mide el fondo (fuera del aura de 6,5 px del misil)
+
+
+def lab(a):
+    """sRGB 0–1 → CIELAB (D65)."""
+    a = np.asarray(a, dtype=np.float64)
+    li = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = li @ M.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+def mascara_trazas(trazas, k, H, W):
+    """Franja de ± TRAZO_LADO[0] px (de 1080) alrededor de cada trazo: el fondo de un trazo no se mide sobre otro (cuatro
+    interceptores en abanico van a 7–8 px: el «fondo» de uno era el azul de su vecino y daba ΔE 9 con el abanico bien
+    legible, reel de ataque 16:9 t12)."""
+    m = Image.new('L', (W, H), 0)
+    dr = ImageDraw.Draw(m)
+    for tr in trazas:
+        P = [(x * k, y * k) for x, y in tr]
+        if len(P) >= 2:
+            dr.line(P, fill=255, width=max(1, int(round(2 * TRAZO_LADO[0] * k))))
+    return np.asarray(m) > 0
+
+
+def contraste_traza(im, traza, k, tapado=None, ventana=8, otras=None):
+    """ΔE76 entre el trazo (polilínea en px de 1080, ×k al cuadro) y el fondo a sus dos lados: por tramos de `ventana`
+    puntos (uno cada ~3 px), la mediana Lab de los píxeles del trazo (centro ± 1 px) frente a la de cada lado (la menor de
+    las dos), y la mediana de los tramos. Con medianas de muchos píxeles el relieve sombreado de la carta no cuenta como trazo (punto a
+    punto, el trazo borrado aún daba ΔE 7–16 solo por la textura del fondo). Sin los puntos fuera del cuadro o bajo
+    `tapado` (cajas de texto). `otras`: máscara de los demás trazos (mascara_trazas), cuyo color no es fondo. None si no
+    queda ningún tramo entero."""
+    H, W = im.shape[:2]
+    P = np.asarray(traza, dtype=np.float64) * k
+    if len(P) < 2:
+        return None
+    pts, nrm = [], []
+    for a, b in zip(P[:-1], P[1:]):
+        L = float(np.hypot(*(b - a)))
+        if L < 1e-6:
+            continue
+        t_ = (b - a) / L
+        n = np.array([-t_[1], t_[0]])
+        for u in np.arange(0, L, 3.0):
+            pts.append(a + t_ * u)
+            nrm.append(n)
+    l0, l1 = TRAZO_LADO[0] * k, TRAZO_LADO[1] * k
+    lin, fon = [], []
+    for q, n in zip(pts, nrm):
+        x, y = q
+        if not (l1 + 2 <= x < W - l1 - 2 and l1 + 2 <= y < H - l1 - 2) or (tapado is not None and tapado[int(y), int(x)]):
+            lin.append(None)
+            fon.append(None)
+            continue
+        lin.append([im[int(round(y + n[1] * o)), int(round(x + n[0] * o))] for o in (-1, 0, 1)])
+        lados = []
+        for s_ in (-1, 1):
+            qs = [(int(round(y + n[1] * s_ * o)), int(round(x + n[0] * s_ * o))) for o in np.linspace(l0, l1, 3)]
+            lados.append([im[yy, xx] for yy, xx in qs if otras is None or not otras[yy, xx]])
+        fon.append(lados)
+    des = []
+    for i in range(0, len(lin) - ventana + 1, ventana):
+        if any(v is None for v in lin[i:i + ventana]):
+            continue
+        cl = lab(np.median(np.concatenate([np.asarray(v) for v in lin[i:i + ventana]]), axis=0))
+        # El trazo tiene que separarse de los DOS lados: sobre un borde (humo y fuego, tierra y mar) un trazo invisible
+        # queda entre los dos colores y la mediana de los dos lados lo daba por distinto.
+        lados = [[c for v in fon[i:i + ventana] for c in v[j]] for j in (0, 1)]
+        lados = [ld for ld in lados if len(ld) >= ventana]  # un lado tapado por otro trazo no cuenta
+        if lados:
+            des.append(min(float(np.linalg.norm(cl - lab(np.median(np.asarray(ld), axis=0)))) for ld in lados))
+    return float(np.median(des)) if des else None
+
+
 NO_VEHICULO = ('penacho', 'torre', 'vapor', 'nube')  # sujetos que no son el vehículo (src/mision-starship.ts)
 REFERENCIA = 'torre'  # pieza fija del suelo con la que se mide la escala del vehículo (src/mision-starship.ts)
 
@@ -410,6 +503,11 @@ def main(carpeta):
     meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))
     fotos = meta['fotos']
     hallazgos = []
+    # Género del estilo (22-12, execution/genero_estilo.py): en una carta, las medidas de foto (COLOR y QUEMADO frente a
+    # AI Telly, MAR frente a Sentinel-2) y las que buscan el cohete por luz (SUJETO, penacho, ESCALA por área, ENCUADRE,
+    # texto sobre el penacho: su máscara encuentra el papel y los rellenos claros) no se aplican; el sujeto se mide con el
+    # trazo que anota el motor (SUJETO-CARTA). Foto y noche, sin cambios.
+    carta = genero_de(meta, d) == 'carta'
     med = [medir(d / f['archivo']) for f in fotos]
     # Los rótulos blancos (títulos de paso, «CARGA ENTREGADA») no son el sujeto: su área clara entraba y salía y daba
     # ESCALA falsos (t47–62 del reel espacial, medido por el agente de órbita 12-11). Se recalcula el área del sujeto
@@ -475,18 +573,35 @@ def main(carpeta):
             for c in f['cajas']:
                 x0, y0, x1, y1 = [int(round(v * kq)) for v in c['caja']]
                 fuera[max(0, y0 - 6):max(0, y1 + 6), max(0, x0 - 6):max(0, x1 + 6)] = True
-        q = medir_quemado(im_q, fuera)
-        if q is not None:
-            indices.append(q['indice'])
-        for txt in hallazgos_quemado(q):
-            hallazgos.append(('alta', 'QUEMADO', t, txt))
-        if m['sat'] > SAT_FOTO:
-            hallazgos.append(('alta', 'COLOR', t, f'saturación media {m["sat"]:.2f} (> {SAT_FOTO}; AI Telly mediana 0,26): color quemado'))
-        if m['contraste'] is not None and m['contraste'] < CONTRASTE_SUJETO:
-            hallazgos.append(('alta', 'SUJETO', t, f'el cohete/penacho apenas se separa del fondo (Δluz {m["contraste"]:.2f} < {CONTRASTE_SUJETO}): no se distingue'))
+        if carta and im_q.size[0] < TRAZO_ANCHO_MIN:
+            if any(s_.get('traza') for s_ in f.get('sujetos', [])) and not any(h[1] == 'SUJETO-CARTA' for h in hallazgos):
+                hallazgos.append(('media', 'SUJETO-CARTA', t, f'trazos sin juzgar: fotogramas de {im_q.size[0]} px (< {TRAZO_ANCHO_MIN}); '
+                                  'el trazo fino de una carta se juzga a la resolución de entrega (--escala=1)'))
+        elif carta:
+            # Sujetos con trazo (misiles): ΔE del trazo con el fondo, sin lo que tapan los textos.
+            a_ = np.asarray(im_q, dtype=np.float32) / 255
+            kq = a_.shape[1] / 1080.0
+            trs = [s_ for s_ in f.get('sujetos', []) if s_.get('traza')]
+            for j_, s_ in enumerate(trs):
+                otras = mascara_trazas([o['traza'] for i_, o in enumerate(trs) if i_ != j_], kq, a_.shape[0], a_.shape[1]) if len(trs) > 1 else None
+                de = contraste_traza(a_, s_['traza'], kq, fuera, otras=otras)
+                s_['contraste_de'] = None if de is None else round(de, 1)
+                if de is not None and de < CONTRASTE_TRAZO:
+                    hallazgos.append(('alta', 'SUJETO-CARTA', t, f'el trazo de «{s_["texto"]}» apenas se separa del fondo (ΔE {de:.1f} < '
+                                      f'{CONTRASTE_TRAZO:.0f}): no se distingue'))
+        else:
+            q = medir_quemado(im_q, fuera)
+            if q is not None:
+                indices.append(q['indice'])
+            for txt in hallazgos_quemado(q):
+                hallazgos.append(('alta', 'QUEMADO', t, txt))
+            if m['sat'] > SAT_FOTO:
+                hallazgos.append(('alta', 'COLOR', t, f'saturación media {m["sat"]:.2f} (> {SAT_FOTO}; AI Telly mediana 0,26): color quemado'))
+            if m['contraste'] is not None and m['contraste'] < CONTRASTE_SUJETO:
+                hallazgos.append(('alta', 'SUJETO', t, f'el cohete/penacho apenas se separa del fondo (Δluz {m["contraste"]:.2f} < {CONTRASTE_SUJETO}): no se distingue'))
         if m['vacio'] > VACIO:
             hallazgos.append(('alta', 'VACIO', t, f'{m["vacio"]*100:.0f} % del cuadro negro y liso: no hay nada que ver'))
-        if m['penacho'] > PENACHO_MAX:
+        if not carta and m['penacho'] > PENACHO_MAX:
             hallazgos.append(('alta', 'ESCALA', t, f'penacho/llama en el {m["penacho"]*100:.0f} % del cuadro (> {PENACHO_MAX*100:.0f} %)'))
         if i and plano_de(t) == plano_de(fotos[i - 1]['t']):
             # Siempre sin lo que entra o sale por el borde: una nube que sale también podía TAPAR un salto real del
@@ -527,7 +642,7 @@ def main(carpeta):
                     rel = (a1 / a0) / ((ref1 / ref0) ** 2)
                     if comunes or max(rel, 1 / rel) < 1.6:
                         a0 = a1 = 1.0
-            if min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
+            if not carta and min(a0, a1) > 0.002 and max(a0, a1) / min(a0, a1) > SALTO_ESCALA:
                 hallazgos.append(('alta', 'ESCALA', t, f'el sujeto cambia ×{max(a0, a1)/min(a0, a1):.1f} de área en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
             # Con la caja REAL del vehículo (el motor la exporta: fotos.json → sujetos), no por píxeles claros, y RELATIVA a la
             # torre (pieza fija del suelo): un acercamiento o alejamiento de cámara cambia los dos por igual (la subida del
@@ -545,7 +660,7 @@ def main(carpeta):
                     if max(q, 1 / q) > SALTO_ESCALA ** 0.5:
                         hallazgos.append(('alta', 'ESCALA', t, f'{nombre} cambia ×{max(q, 1 / q):.1f} de tamaño respecto a la torre '
                                           f'(cajas del motor) en {1/meta["fps"]:.1f} s sin corte (crece/encoge de golpe)'))
-        if m['borde'] > 0.0015:
+        if not carta and m['borde'] > 0.0015:
             hallazgos.append(('alta', 'ENCUADRE', t, f'el sujeto toca el borde del cuadro ({m["borde"]*1e4:.0f}‰ del cuadro en la franja del borde): se sale de plano'))
         cajas = f.get('cajas', [])
         # Texto sobre el penacho (no se lee): cajas en px de un cuadro de 1080 de ancho.
@@ -555,7 +670,7 @@ def main(carpeta):
             x0, y0, x1, y1 = [int(round(v * k)) for v in c['caja']]
             x0, y0 = max(0, x0), max(0, y0)
             zona = m['mascara'][y0:max(y0 + 1, y1), x0:max(x0 + 1, x1)]
-            if zona.size > 20 and zona.mean() > 0.3:
+            if not carta and zona.size > 20 and zona.mean() > 0.3:
                 hallazgos.append(('alta', 'TEXTO', t, f'«{c["texto"]}» sobre el penacho ({zona.mean()*100:.0f} % de la caja): no se lee'))
         if len(cajas) > TEXTOS_MAX:
             hallazgos.append(('media', 'TEXTO', t, f'{len(cajas)} bloques de texto a la vez (> {TEXTOS_MAX})'))
@@ -596,7 +711,7 @@ def main(carpeta):
     # MAR: agua casi negra con la tierra iluminada, y bloques rectangulares (costuras rectas) dentro del agua.
     for f in fotos:
         # Planos del espacio (cielo negro): el limbo de la Tierra y los paneles no son mar de mapa (9:16 t40, 12-11).
-        if med[fotos.index(f)]['vacio'] > 0.05:
+        if carta or med[fotos.index(f)]['vacio'] > 0.05:
             continue
         im_w = Image.open(d / f['archivo']).size[0]
         # Sin las cajas de los sujetos 3D (23-11, 9:16 t31–32 del reel Necoclí → ISS: la losa gris azulada de la mesa de
@@ -615,14 +730,14 @@ def main(carpeta):
                                                      f'{mm["salto"]:.2f} (costura de teselas de otro brillo)'))
     mediana = float(np.median(planos)) if planos else 0
     sat_video = float(np.median([m['sat'] for m in med]))
-    if sat_video > SAT_VIDEO:
+    if not carta and sat_video > SAT_VIDEO:
         hallazgos.append(('alta', 'COLOR', fotos[0]['t'], f'saturación mediana del vídeo {sat_video:.2f} (> {SAT_VIDEO}, AI Telly p75): todo el vídeo saturado'))
     if len(indices) >= 3 and float(np.median(indices)) > QUEMADO_VIDEO:
         hallazgos.append(('alta', 'QUEMADO', fotos[0]['t'], f'índice de quemado mediano del vídeo {float(np.median(indices)):.2f} (> {QUEMADO_VIDEO}; '
                           f'AI Telly 1,04): toda la tierra del vídeo sobreprocesada'))
     altos = [h for h in hallazgos if h[0] == 'alta']
     # Informe
-    lin = [f'# Crítico de vídeo · {Path(meta["proyecto"]).name}', '',
+    lin = [f'# Crítico de vídeo · {Path(meta["proyecto"]).name}' + (' · carta' if carta else ''), '',
            f'{len(fotos)} fotogramas a {meta["fps"]} fps · {len(planos)} planos · plano mediano {mediana:.1f} s (AI Telly ~4 s) · '
            f'{len(altos)} hallazgos altos, {len(hallazgos) - len(altos)} medios', '',
            '| t (s) | Gravedad | Tipo | Hallazgo |', '|---|---|---|---|']

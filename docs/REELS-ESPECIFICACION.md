@@ -57,7 +57,8 @@ ocupaba media pantalla. Ahora la leyenda es viva (src/reel.ts, `avanzarLeyenda` 
   y 1236, separación 10 px; máximo 3 a la vez (zona máxima x 120–780, y 1054–1236: fuera de la franja del mapa y de la banda de botones).
 - **Animación** (función de t, sin temporizadores): la muestra salta primero con un ligero rebote, la pastilla se
   despliega desde ella (0,34 s) y el texto entra deslizándose 18 px; al salir se repliega en la muestra (0,28 s). Las que
-  entran a la vez se escalonan 0,12 s; las demás se recolocan con suavidad (su hueco crece o se cierra).
+  entran a la vez se escalonan 0,12 s. Cada pastilla se queda en el hueco donde entra (el libre más bajo) hasta salir: las
+  demás no se recolocan (22-12: al irse «Irán», «Israel» bajaba 64 px en 0,28 s y el juez de entrega lo veía saltar).
   Si el tiempo salta (editor), lo relevante aparece ya puesto.
 - Los rótulos del mapa se apartan de lo que ocupa la leyenda en ese fotograma.
 - 16:9 sin cambios (panel de bandos de siempre).

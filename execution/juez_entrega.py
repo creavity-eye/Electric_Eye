@@ -34,6 +34,8 @@ R = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R / 'execution'))
 import critico_video  # noqa: E402
 from medir_estilo_video import medir as medir_estilo  # noqa: E402
+from medir_contraste import medir as medir_contraste  # noqa: E402
+from genero_estilo import bandas_carta, estilo_de, genero, genero_de, umbral_lavado_carta  # noqa: E402
 
 # Registros (tramos del referente medido que cuentan para cada uno).
 TRAMOS = {
@@ -109,7 +111,10 @@ def de_mp4(mp4, carpeta, cajas=None, proyecto=None):
     carpeta.mkdir(parents=True, exist_ok=True)
     info = sonda(mp4)
     v = info['video']
-    ancho = 672
+    # Estilo del proyecto (22-12, execution/genero_estilo.py): una carta se juzga a la resolución de entrega (su sujeto es
+    # un trazo fino; execution/critico_video.py TRAZO_ANCHO_MIN); la foto, a 672 como siempre.
+    estilo = estilo_de({'proyecto': str(proyecto)}) if proyecto else None
+    ancho = int(v['width']) // 2 * 2 if genero(estilo) == 'carta' else 672
     alto = int(round(v['height'] * ancho / v['width'] / 2) * 2)
     # El fotograma EXACTO de cada segundo entero (23-11): `-vf fps=1` toma el más cercano a i + 0,5 s (medido con un vídeo
     # numerado a 30 fps: los fotogramas 14, 44, 74…), así que el «t = 32» del juez del PC era el instante 32,47 del vídeo y no
@@ -127,7 +132,7 @@ def de_mp4(mp4, carpeta, cajas=None, proyecto=None):
         p.rename(n)
         c = (cajas or {}).get(i, {})
         fotos.append({'t': float(i), 'archivo': n.name, 'cajas': c.get('cajas', []), **({'sujetos': c['sujetos']} if c.get('sujetos') else {})})
-    (carpeta / 'fotos.json').write_text(json.dumps({'proyecto': str(mp4), 'ancho': ancho, 'alto': alto, 'anchoCajas': 1080,
+    (carpeta / 'fotos.json').write_text(json.dumps({'proyecto': str(mp4), 'estilo': estilo, 'ancho': ancho, 'alto': alto, 'anchoCajas': 1080,
                                                     'fps': 1, 'cortesProyecto': cortes_de(proyecto), 'fotos': fotos,
                                                     'cajasMotor': bool(cajas)}), encoding='utf-8')
 
@@ -287,7 +292,7 @@ def leer_critico(carpeta):
         critico_video.main(str(carpeta))
     hz = []
     for lin in (Path(carpeta) / 'informe.md').read_text(encoding='utf-8').splitlines():
-        m = re.match(r'\| ([\d.]+) \| (alta|media) \| (\w+) \| (.*) \|$', lin)
+        m = re.match(r'\| ([\d.]+) \| (alta|media) \| ([\w-]+) \| (.*) \|$', lin)
         if m:
             hz.append((m.group(2), m.group(3), float(m.group(1)), m.group(4)))
     cab = (Path(carpeta) / 'informe.md').read_text(encoding='utf-8').splitlines()[2]
@@ -299,17 +304,56 @@ def juzgar_carpeta(carpeta):
     meta = json.loads((d / 'fotos.json').read_text(encoding='utf-8'))
     fotos = meta['fotos']
     hz, cab = leer_critico(d)
+    # Cada género con su vara (22-12, execution/genero_estilo.py): AI Telly, las luces reventadas y el velo son medidas de
+    # FOTO (un atlas sobre papel crema daba «tierra clara» frente a AI Telly y «velo» con el contraste de una carta impresa
+    # real). Sin estilo conocido, foto: la vara de siempre.
+    gen = genero_de(meta, d)
+    meta['_genero'], meta['_estilo'], meta['_sin_juzgar'] = gen, estilo_de(meta, d), []
     bd = bandas()
     porreg = {'tierra': [], 'espacio': []}
-    peq, quem = [], []
+    peq, quem, carta = [], [], []
     for f in fotos:
         im = Image.open(d / f['archivo']).convert('RGB')
+        peq.append(np.asarray(im.convert('L').resize((96, 54)), dtype=np.float32) / 255)
+        if gen == 'carta':
+            carta.append(medir_contraste(im))
+            continue
         m = medir_estilo(im.resize((640, int(round(640 * im.height / im.width)))))
         reg = registro(m)
         porreg[reg].append(m)
         quem.append(m['quemado'])
-        peq.append(np.asarray(im.convert('L').resize((96, 54)), dtype=np.float32) / 255)
     filas = []
+    if gen == 'carta':
+        porreg = {}
+    if gen == 'noche':
+        meta['_avisos'] = ['noche: el juez no tiene aún un rango propio de vídeo nocturno (medir_noche.py mide teselas y '
+                           'fotogramas sueltos contra la ISS); se juzga con la vara de foto, la más estricta']
+    if gen == 'carta':
+        bc, nref, provs = bandas_carta()
+        lav = umbral_lavado_carta()
+        for k in ('media', 'rango'):
+            val = float(np.median([c[k] for c in carta]))
+            lo, hi = bc[k]
+            anc = hi - lo
+            fuera = 0 if lo <= val <= hi else (lo - val if val < lo else val - hi)
+            est = 'sí' if fuera == 0 else ('NO' if fuera > HOLGURA * anc else 'casi')
+            nombre = 'luz media' if k == 'media' else 'contraste p98−p2'
+            filas.append((f'carta · {nombre}', f'{val:.3f}', f'{lo:.2f}–{hi:.2f}', est, len(carta)))
+            if est == 'NO':
+                hz.append(('alta', 'REFERENTE', 0.0, f'carta: {nombre} mediano {val:.3f} fuera del rango de la cartografía real medida '
+                           f'{lo:.2f}–{hi:.2f} ({nref} mapas de {", ".join(provs)})'))
+            elif est == 'casi':
+                hz.append(('media', 'REFERENTE', 0.0, f'carta: {nombre} mediano {val:.3f} en el borde del rango de la cartografía real {lo:.2f}–{hi:.2f}'))
+        for i, (f, c) in enumerate(zip(fotos, carta)):
+            if 0 < i < len(fotos) - 1 and c['rango'] < lav:
+                hz.append(('alta', 'LAVADO', f['t'], f'carta lavada: p98−p2 {c["rango"]:.2f} < {lav} (la cartografía real más plana '
+                           'con contenido da 0,13–0,14; scripts/qa/detectores.mjs rangoCarta)'))
+        meta['_sin_juzgar'] += ['luces reventadas (el papel blanco de una carta es tinta plana, no una luz quemada)',
+                                'VELO de foto (p95−p5 < 0,25: la cartografía real da desde 0,13; en su lugar, LAVADO de carta)',
+                                'saturación frente a Caspian Report (solo 3 fotogramas medidos con otra herramienta: '
+                                'referencias/caspian-report-ficha.md, no hay rango)',
+                                'COLOR, QUEMADO y MAR del crítico, PUEBLO-CREMA y MAR-GRIS/MAR-TRAMA de juez_extra (medidas de foto aérea)',
+                                'SUJETO por luz del crítico: en carta, ΔE a lo largo del trazo que anota el motor (SUJETO-CARTA)']
     for reg, ms in porreg.items():
         if len(ms) < 3:
             continue
@@ -325,10 +369,11 @@ def juzgar_carpeta(carpeta):
                            f'({len(ms)} fotogramas)'))
             elif est == 'casi':
                 hz.append(('media', 'REFERENTE', 0.0, f'{reg}: {k} mediano {val:.3f} en el borde del rango de AI Telly {lo:.2f}–{hi:.2f}'))
-    qm = float(np.median(quem))
-    filas.append(('luces reventadas (lum > 0,97)', f'{qm * 100:.1f} %', f'≤ {QUEMADO_FRAC * 100:.0f} %', 'sí' if qm <= QUEMADO_FRAC else 'NO', len(quem)))
-    if qm > QUEMADO_FRAC:
-        hz.append(('alta', 'QUEMADO', 0.0, f'mediana de luces reventadas {qm * 100:.1f} % del cuadro (> {QUEMADO_FRAC * 100:.0f} %)'))
+    if gen != 'carta':
+        qm = float(np.median(quem))
+        filas.append(('luces reventadas (lum > 0,97)', f'{qm * 100:.1f} %', f'≤ {QUEMADO_FRAC * 100:.0f} %', 'sí' if qm <= QUEMADO_FRAC else 'NO', len(quem)))
+        if qm > QUEMADO_FRAC:
+            hz.append(('alta', 'QUEMADO', 0.0, f'mediana de luces reventadas {qm * 100:.1f} % del cuadro (> {QUEMADO_FRAC * 100:.0f} %)'))
     # Negro y congelado a 1 fps.
     difs = [1.0] + [float(np.abs(peq[i] - peq[i - 1]).mean()) for i in range(1, len(peq))]
     racha = 0
@@ -340,7 +385,7 @@ def juzgar_carpeta(carpeta):
             hz.append(('alta', 'NEGRO', f['t'], 'fotograma negro en medio del vídeo'))
         # Velo: cuadro lavado sin contraste que no es negro (el relevo mapa → 3D de Necoclí → ISS salió así en t39:
         # p95−p5 0,18 frente a ≥ 0,38 en el resto; los referentes reales no bajan de ~0,3).
-        if 0 < i < len(fotos) - 1 and peq[i].mean() >= 0.03:
+        if gen != 'carta' and 0 < i < len(fotos) - 1 and peq[i].mean() >= 0.03:
             ct = float(np.percentile(peq[i], 95) - np.percentile(peq[i], 5))
             if ct < VELO_CONTRASTE:
                 hz.append(('alta', 'VELO', f['t'], f'cuadro lavado sin contraste (p95−p5 {ct:.2f} < {VELO_CONTRASTE}): velo gris/rosado, '
@@ -486,9 +531,18 @@ def main(argv):
     if filas_mp4:
         lin += ['## Entrega (MP4)', '', '| Medida | Valor | Objetivo | Cumple |', '|---|---|---|---|']
         lin += [f'| {a} | {b} | {c} | {e} |' for a, b, c, e in filas_mp4] + ['']
-    lin += ['## Imagen frente a los referentes medidos (AI Telly · us-space-force, p25–p75)', '',
+    gen = meta.get('_genero', 'foto')
+    titulo = {'foto': 'AI Telly · us-space-force, p25–p75',
+              'carta': 'cartografía real de scripts/qa/calibracion-lavado.json, p25–p75 de cada proveedor',
+              'noche': 'AI Telly · us-space-force, p25–p75 (vara de foto: la noche no tiene rango propio)'}[gen]
+    lin += [f'Estilo del mapa: `{meta.get("_estilo") or "desconocido"}` → género **{gen}** (execution/genero_estilo.py).', '']
+    lin += [f'## Imagen frente a los referentes medidos ({titulo})', '',
             '| Registro · medida | Mediana | Referente | Cumple | Fotogramas |', '|---|---|---|---|---|']
     lin += [f'| {a} | {b} | {c} | {e} | {n} |' for a, b, c, e, n in filas] + ['']
+    lin += [f'Aviso: {x}' for x in meta.get('_avisos', [])] + ([''] if meta.get('_avisos') else [])
+    if meta.get('_sin_juzgar'):
+        lin += ['Sin juzgar en este género (no hay referente medido o la medida es de otro género):', '']
+        lin += [f'- {x}' for x in meta['_sin_juzgar']] + ['']
     lin += ['## Hallazgos', '', '| t (s) | Gravedad | Tipo | Hallazgo |', '|---|---|---|---|']
     lin += [f'| {t:.1f} | {g} | {k} | {txt} |' for g, k, t, txt in sorted(hz, key=lambda h: (h[0] != 'alta', h[2]))]
     lin += ['', f'Hoja de fotogramas: `{salida / "hoja.jpg"}` (rojo = alto, ámbar = medio); para mirar con Read: `{salida}/mirar-NN.jpg` (9 por hoja).',

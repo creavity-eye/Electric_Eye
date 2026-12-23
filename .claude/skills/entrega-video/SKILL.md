@@ -50,6 +50,12 @@ El juez (`execution/juez_entrega.py`) reúne y **veta** (cualquier «alta» = RE
 - TEXTO-SALTO: un título quieto que salta > 50 px (en 1080) de un segundo a otro.
 - NEGRO/CONGELADO (≥ 2 s idénticos a 1 fps); RITMO (≥ 9 s sin cambio visual ni texto nuevo: media).
 - `execution/juez_extra/*.py`: umbrales de otros agentes (ver «Añadir un umbral»).
+- **Cada género con su vara** (`execution/genero_estilo.py`, por el `estilo` del proyecto): todo lo de arriba de foto
+  (referentes de AI Telly, COLOR, QUEMADO, MAR, VELO, luces reventadas, SUJETO por luz, PUEBLO-CREMA, MAR-GRIS/TRAMA) solo
+  en hiperreal, satélite y tierra (y en noche, que aún no tiene rango propio). Una **carta** (atlas, documental, minimal…)
+  se juzga contra la cartografía real de `scripts/qa/calibracion-lavado.json` (luz media y p98−p2), LAVADO (p98−p2 < 0,12)
+  y SUJETO-CARTA (ΔE ≥ 10 a lo largo del trazo del misil que anota el motor, a escala 1: `juez-entrega.mjs` renderiza las
+  cartas a resolución de entrega). Lo que queda sin juzgar lo lista la ficha. Sin estilo (carpeta suelta, MP4 sin proyecto) cae en foto.
 
 Si falla: arregla la CAUSA general (módulo, no el proyecto), vuelve a 2b. Si el juez veta algo que a ojo está bien, compara
 con el referente real lado a lado: si el referente también caería, el umbral está mal → corrígelo con un caso nuevo en

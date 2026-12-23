@@ -113,8 +113,11 @@ const anclasTexto = new Map<string, {caja: Caja; t: number; w: number; h: number
  * crítico daba «TODO BIEN»): el vehículo y la torre, no la mesa, la losa, el vapor ni las nubes, que ocupan medio cuadro y
  * se pueden tapar sin perder la lectura.
  */
+// Los misiles (src/capa-ataques.ts) no apartan los títulos: cruzan el cuadro en menos de un segundo y el título se ancla
+// a su plano; esquivando la cabeza del misil al entrar, «PASO 2» del reel de ataque 9:16 subía a y 268, fuera de la caja de
+// la rejilla (scripts/prueba-cine-graficos.mjs). Que un texto no tape el trazo lo juzga el crítico (TEXTO sobre sujetos).
 export const sujetosQueNoSeTapan = (t: number, w: number, h: number): Caja[] => sujetosEn(t)
-  .filter((s) => !/nube|vapor|mesa|losa|penacho/i.test(s.nombre))
+  .filter((s) => !/nube|vapor|mesa|losa|penacho|^misil|^interceptor/i.test(s.nombre))
   .map((s) => [s.caja[0] * w, s.caja[1] * h, s.caja[2] * w, s.caja[3] * h] as Caja);
 
 export const colocarEnZonaSegura = (capa: string, caja: Caja, w: number, h: number,
@@ -215,17 +218,26 @@ export const LEYENDA_VIVA = {
 
 /** Candidata a la leyenda en un fotograma: `relevante` = lo que explica se ve ahora en el encuadre. */
 export type CandidataLeyenda = EntradaReel & {relevante: boolean; area: number};
-type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number};
-const viva = {t: -1, items: new Map<string, Viva>(), n: 0};
+/** `ranura`: hueco de la pila (0 = el de abajo) donde entró y en el que se queda hasta salir. */
+type Viva = {texto: string; color: string; tipo?: 'caja' | 'linea'; tIn: number; tOut: number | null; visto: number; orden: number; ranura: number};
+const viva = {t: -1, items: new Map<string, Viva>(), n: 0, clave: ''};
 
 /**
  * Estado de la leyenda viva en el segundo t. El render va fotograma a fotograma: el estado avanza con t y se recalcula
  * desde cero si t salta atrás o más de 0,6 s (el editor al arrastrar): entonces lo relevante se da por ya presente,
  * sin animación. Todo es función de t (sin temporizadores).
  */
-export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[]) => {
+/** Un paso de tiempo mayor que este (s) es saltar en la línea de tiempo: la leyenda viva se rehace desde cero. */
+export const SALTO_LEYENDA = 0.6;
+/**
+ * `clave`: de qué vídeo es (id, formato e idioma). La leyenda viva es estado del módulo: sin ella, un proyecto heredaba las
+ * pastillas del anterior si su primer instante caía a < 0,6 s del último dibujado (cazador rápido, 22-12: «Irán» de
+ * plantilla-ataque-9x16 en sitio-cairo-9x16-en). Un Renderizador nuevo del MISMO vídeo (las tandas del crítico) la conserva.
+ */
+export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: number[], clave = '') => {
   const V = LEYENDA_VIVA;
-  const salto = t < viva.t - 1e-4 || t - viva.t > 0.6;
+  const salto = t < viva.t - 1e-4 || t - viva.t > SALTO_LEYENDA || clave !== viva.clave;
+  viva.clave = clave;
   if (salto) { viva.items.clear(); viva.n = 0; }
   viva.t = t;
   const corte = cortes.find((c) => c > t + 1e-6) ?? Infinity;
@@ -241,7 +253,13 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
       if (!salto && corte - t < Math.max(V.finPlano, lee)) continue;
       if (vivos().length >= V.maximo) continue;
       if (it) viva.items.delete(c.texto);
-      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++});
+      // El hueco libre más bajo de la pila (22-12): las demás no se mueven. Si los libres quedan por encima de la zona (una
+      // que sale aún ocupa el suyo), espera a que termine de salir.
+      const ocupadas = new Set([...viva.items.values()].map((x) => x.ranura));
+      let ranura = 0;
+      while (ocupadas.has(ranura)) ranura++;
+      if (ranura >= V.maximo) continue;
+      viva.items.set(c.texto, {texto: c.texto, color: c.color, tipo: c.tipo, tIn: salto ? t - 1 : t + 0.12 * escalon++, tOut: null, visto: t, orden: viva.n++, ranura});
     }
   }
   for (const it of viva.items.values()) {
@@ -255,6 +273,38 @@ export const avanzarLeyenda = (t: number, cand: CandidataLeyenda[], cortes: numb
   return [...viva.items.values()].sort((a, b) => a.orden - b.orden);
 };
 
+/**
+ * Paso máximo entre dos fotogramas dibujados por capturarVarios (s). Lo que guarda estado de un fotograma al siguiente
+ * (la leyenda viva del reel, src/reel.ts avanzarLeyenda: un salto de más de 0,6 s es «saltar en la línea de tiempo» y la
+ * rehace desde cero) veía a 1 fps un vídeo distinto del que ve el espectador (22-12, juez del reel de ataque 9:16 t11 → t12:
+ * la pila de la leyenda se rehacía cada segundo y «Israel» bajaba 64 px aunque en el vídeo se quede en su hueco).
+ */
+export const PASO_CONTINUO = 0.5;
+/**
+ * Hueco máximo (s) que capturarVarios rellena con intermedios: el muestreo del crítico (1 fps) y sus tandas. Más allá son
+ * fotogramas sueltos de una prueba (t 0, 4 y 32) y se dibujan como siempre, saltando: rellenar 28 s serían 56 fotogramas.
+ */
+export const HUECO_CONTINUO = 1.5;
+
+/**
+ * Instantes intermedios que se dibujan (sin guardar) entre `antes` y `t` para que el paso no pase de PASO_CONTINUO. Con
+ * `previo` (1/fps del vídeo) el último es el fotograma de justo antes de `t`, como en el vídeo: lo que una capa decide con
+ * el fotograma anterior (los rótulos del mapa que se apartan de las tarjetas y títulos, src/capas.ts) usa así un cuadro
+ * casi igual al de `t` (con el intermedio a mitad de camino, una tarjeta que entraba en esos 0,5 s tapaba nombres del mapa:
+ * prueba-video-idiomas, «SUECIA bajo la tarjeta»).
+ */
+export const pasosIntermedios = (antes: number, t: number, paso = PASO_CONTINUO, previo = 0): number[] => {
+  if (!(t > antes) || t - antes > HUECO_CONTINUO + 1e-6) return [];
+  const fin = previo > 0 && t - previo > antes + 1e-6 ? t - previo : t;
+  const n = Math.ceil((fin - antes) / paso - 1e-9);
+  const out = Array.from({length: Math.max(0, n - 1)}, (_, i) => +(antes + ((i + 1) * (fin - antes)) / n).toFixed(6));
+  if (fin < t) out.push(+fin.toFixed(6));
+  return out;
+};
+
+/** Fondo (y, px del cuadro) de la pastilla de la leyenda viva en su hueco: solo depende del hueco, nunca de las demás. */
+export const yRanuraLeyenda = (ranura: number, s: number) => (LEYENDA_VIVA.base - ranura * (LEYENDA_VIVA.alto + LEYENDA_VIVA.hueco)) * s;
+
 const sat = (x: number) => Math.max(0, Math.min(1, x));
 const suave = (x: number) => { const k = sat(x); return k * k * (3 - 2 * k); };
 const salida = (x: number) => 1 - Math.pow(1 - sat(x), 3);
@@ -264,7 +314,9 @@ const rebota = (x: number) => { const k = sat(x); const c = 1.9; return 1 + (c +
  * Leyenda viva del reel: una pastilla por entrada, al ancho de su texto, apiladas desde abajo a la izquierda (x 120,
  * fondo en y 1236; nunca pasan de x 780 ni suben de y 1054, fuera de la franja del mapa). Entrada con intención: la
  * muestra de color salta primero (con un pequeño rebote), la pastilla se despliega desde ella y el texto entra
- * deslizándose; al salir, se repliega en la muestra. Las demás se recolocan con suavidad. Devuelve la caja ocupada.
+ * deslizándose; al salir, se repliega en la muestra. Cada pastilla se queda en el hueco donde entró (`ranura`, el libre
+ * más bajo): las demás NO se recolocan al salir una (22-12, juez de entrega del reel de ataque en 9:16, t11 → t12: al
+ * irse «Irán» la pastilla «Israel» bajaba 64 px en 0,28 s; vista a 1 fps, un texto quieto que salta). Devuelve la caja.
  */
 export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: number, items: ReturnType<typeof avanzarLeyenda>) => {
   if (!items.length) return null;
@@ -276,14 +328,14 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
   ctx.font = `600 ${Math.round(tam * s)}px ${INTER}`;
   ctx.letterSpacing = `${0.6 * s}px`;
   ctx.textBaseline = 'middle';
-  let y = V.base * s;
   let caja: [number, number, number, number] | null = null;
   for (const it of items) {
     const kIn = (t - it.tIn) / V.entra;
     const kOut = it.tOut == null ? 0 : (t - it.tOut) / V.sale;
-    // Peso en la pila: la pastilla que entra empuja a las de arriba y la que sale les cede el sitio, sin saltos.
+    // Presencia: la pastilla entra y sale en su hueco (ni empuja ni cede sitio a las demás).
     const peso = suave(kIn * 1.4) * (1 - suave(kOut));
     if (peso <= 0.001) continue;
+    const y = yRanuraLeyenda(it.ranura, s);
     const muestraA = it.tOut == null ? rebota(kIn / 0.55) : 1 - suave((kOut - 0.45) / 0.55);
     const despliegue = it.tOut == null ? salida((kIn - 0.25) / 0.75) : 1 - suave(kOut / 0.7);
     const texto = it.tOut == null ? suave((kIn - 0.4) / 0.6) : 1 - suave(kOut / 0.45);
@@ -339,8 +391,7 @@ export const pintarLeyendaReel = (ctx: CanvasRenderingContext2D, w: number, t: n
     if (texto > 0.5 && despliegue > 0.98) {
       anotarTexto({tipo: 'leyenda', texto: it.texto, caja: [x0, y0, x0 + anchoMax, y1], px: tam}, w);
     }
-    caja = caja ? [x0, Math.min(caja[1], y0), Math.max(caja[2], x0 + ancho), caja[3]] : [x0, y0, x0 + ancho, y1];
-    y -= (alto + V.hueco * s) * peso;
+    caja = caja ? [x0, Math.min(caja[1], y0), Math.max(caja[2], x0 + ancho), Math.max(caja[3], y1)] : [x0, y0, x0 + ancho, y1];
   }
   ctx.restore();
   return caja;
@@ -394,21 +445,26 @@ export const placasPisanTexto = (t: number, margen = 2) => {
  * fotos.json → `sujetos` (tipo «vehiculo»). Van APARTE de las de texto: los textos se cuentan, se cruzan entre sí y se
  * siguen en el tiempo (TEXTO, TEXTO-SALTO); un cohete no es un bloque de texto. Prueba: scripts/prueba-pueblo-real.mjs.
  */
-export type SujetoCapa = {nombre: string; caja: Caja; t: number};
+export type SujetoCapa = {nombre: string; caja: Caja; t: number; traza?: [number, number][]};
 export const sujetosCapas = new Map<object, SujetoCapa>();
-/** Anota (o borra, con caja null) la caja en pantalla del sujeto `clave` en el segundo de vídeo t. */
-export const anotarSujeto = (clave: object, nombre: string, caja: Caja | null, t: number) => {
+/**
+ * Anota (o borra, con caja null) la caja en pantalla del sujeto `clave` en el segundo de vídeo t. `traza`: la línea que
+ * dibuja el sujeto en pantalla (fracciones del cuadro), p. ej. el arco de un misil hasta su cabeza (22-12, juez de cartas:
+ * el crítico mide en ella si el trazo se separa del fondo, execution/critico_video.py contraste_trazas).
+ */
+export const anotarSujeto = (clave: object, nombre: string, caja: Caja | null, t: number, traza?: [number, number][]) => {
   if (!caja || !(caja[2] > caja[0] && caja[3] > caja[1])) sujetosCapas.delete(clave);
-  else sujetosCapas.set(clave, {nombre, caja: [...caja] as Caja, t});
+  else sujetosCapas.set(clave, {nombre, caja: [...caja] as Caja, t, ...(traza?.length ? {traza: traza.map(([x, y]) => [x, y] as [number, number])} : {})});
 };
 /** Sujetos vivos en el segundo t (los de otro instante son de una capa que ya no se dibuja). */
 export const sujetosEn = (t: number) => [...sujetosCapas.values()].filter((p) => Math.abs(p.t - t) < 1e-3);
-export type CajaSujeto = {tipo: 'vehiculo'; texto: string; caja: [number, number, number, number]};
+export type CajaSujeto = {tipo: 'vehiculo'; texto: string; caja: [number, number, number, number]; traza?: [number, number][]};
 (globalThis as unknown as {eeSujetosReel?: () => CajaSujeto[]}).eeSujetosReel = () => {
   const {t, w, h} = ultimoOverlay;
   const k = 1080 / w;
   return sujetosEn(t).map((p) => ({tipo: 'vehiculo', texto: p.nombre,
-    caja: [p.caja[0] * w * k, p.caja[1] * h * k, p.caja[2] * w * k, p.caja[3] * h * k].map((v) => +v.toFixed(1)) as CajaSujeto['caja']}));
+    caja: [p.caja[0] * w * k, p.caja[1] * h * k, p.caja[2] * w * k, p.caja[3] * h * k].map((v) => +v.toFixed(1)) as CajaSujeto['caja'],
+    ...(p.traza ? {traza: p.traza.map(([x, y]) => [+(x * w * k).toFixed(1), +(y * h * k).toFixed(1)] as [number, number])} : {})}));
 };
 
 // Para la comprobación automática (scripts/comprobar-reel.mjs) y el crítico de vídeo: las cajas de texto del último
