@@ -330,6 +330,8 @@ const PART_VERT = /* glsl */ `
 attribute float aTam;
 attribute vec4 aColor;
 attribute float aSemilla;
+attribute vec3 aBrillo;
+varying vec3 vBr;
 varying float vSem;
 uniform float uFoco;
 uniform float uVolumen;
@@ -350,6 +352,7 @@ varying float vSuaveR;
 #endif
 void main() {
   vC = aColor;
+  vBr = aBrillo;
   vSem = aSemilla;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   // Luz de la propia llama (bola de fuego en uFuego.xyz, en el espacio del objeto; w = intensidad × radio): dirección en la
@@ -391,6 +394,7 @@ uniform float uFuegoI;
 varying vec4 vC;
 varying vec3 vSol;
 varying vec4 vFuego;
+varying vec3 vBr;
 varying float vSem;
 uniform float uT;
 ${RUIDO_GLSL}
@@ -456,6 +460,13 @@ void main() {
       vec3 fl = vFuego.xyz;
       float dF = clamp((dot(n, fl) + 0.45) / 1.45, 0.0, 1.0);
       c += vC.rgb * uFuegoColor * (uFuegoI * vFuego.w * (0.25 + 0.75 * dF));
+    }
+    // Luz de la llama calculada con la sombra de la nube (src/luz-nube.ts): suma, más en el núcleo denso; lo que pasa de
+    // 1 va hacia el blanco conservando el tono (el núcleo encendido de las fotos), no recortado canal a canal.
+    if (vBr.r > 0.0) {
+      c += vBr * (0.6 + 0.4 * clamp(d * 1.5, 0.0, 1.0));
+      float mc = max(c.r, max(c.g, c.b));
+      if (mc > 1.0) c = mix(c / mc, vec3(1.0), clamp((mc - 1.0) / (mc + 1.5), 0.0, 1.0));
     }
     // Densidad de Beer-Lambert: el núcleo se cierra (humo espeso, opaco) y el borde queda ralo, sin el halo lechoso.
     a = 1.0 - exp(-a * 2.4);
@@ -553,7 +564,7 @@ export const trazaEstela = (f: (u: number) => THREE.Vector3, o: OpcionesEstela) 
 };
 
 /** Sistema de partículas calculado en la CPU (pocos cientos): cada una es función de su índice y del tiempo. */
-type Particula = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number};
+type Particula = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; g?: THREE.Color};
 /**
  * Sol de las bocanadas de humo y polvo (sombreado propio): dirección hacia el sol en el marco local (x este, y norte, z arriba)
  * y en w la fuerza del sombreado (1 de día, menos de noche). Lo fija quien pinta (src/capa-ataques.ts) con el sol de la escena.
@@ -571,6 +582,8 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volu
   geo.setAttribute('aTam', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
   geo.setAttribute('aColor', new THREE.Float32BufferAttribute(new Float32Array(n * 4), 4));
   geo.setAttribute('aSemilla', new THREE.Float32BufferAttribute(Float32Array.from({length: n}, (_, i) => azar(i, 77)), 1));
+  // Luz que suma cada bocanada (la llama, con la sombra de la nube: src/luz-nube.ts); 0 si su efecto no la calcula.
+  geo.setAttribute('aBrillo', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
   const mat = new THREE.ShaderMaterial({
     vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false,
     ...(luz ? MEZCLA_LUZ : {blending: THREE.NormalBlending}),
@@ -590,19 +603,41 @@ export const particulas = (n: number, textura: THREE.Texture, luz: boolean, volu
   };
   puntos.frustumCulled = false;
   const q: Particula = {p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0};
-  const fijar = (f: (i: number, q: Particula) => void) => {
+  let todas: Required<Particula>[] | null = null;
+  /**
+   * Rellena las partículas. `luz`, tras rellenarlas todas: la luz de la nube entera (src/luz-nube.ts), que puede cambiar
+   * c y escribe en g la luz que suma cada una.
+   */
+  const fijar = (f: (i: number, q: Particula) => void, luz?: (P: Required<Particula>[]) => void) => {
     const pos = geo.attributes.position as THREE.BufferAttribute;
     const tam = geo.attributes.aTam as THREE.BufferAttribute;
     const col = geo.attributes.aColor as THREE.BufferAttribute;
+    const bri = geo.attributes.aBrillo as THREE.BufferAttribute;
+    if (luz) {
+      todas ??= Array.from({length: n}, () => ({p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0, g: new THREE.Color()}));
+      for (let i = 0; i < n; i++) {
+        const x = todas[i];
+        x.a = 0;
+        x.tam = 0;
+        x.g.setRGB(0, 0, 0);
+        f(i, x);
+      }
+      luz(todas);
+    }
     for (let i = 0; i < n; i++) {
-      q.a = 0;
-      q.tam = 0;
-      f(i, q);
-      pos.setXYZ(i, q.p.x, q.p.y, q.p.z);
-      tam.setX(i, q.tam);
-      col.setXYZW(i, q.c.r, q.c.g, q.c.b, clamp01(q.a));
+      const x = todas && luz ? todas[i] : q;
+      if (!luz) {
+        q.a = 0;
+        q.tam = 0;
+        f(i, q);
+      }
+      pos.setXYZ(i, x.p.x, x.p.y, x.p.z);
+      tam.setX(i, x.tam);
+      col.setXYZW(i, x.c.r, x.c.g, x.c.b, clamp01(x.a));
+      if (luz) bri.setXYZ(i, x.g!.r, x.g!.g, x.g!.b);
     }
     pos.needsUpdate = tam.needsUpdate = col.needsUpdate = true;
+    if (luz) bri.needsUpdate = true;
   };
   return {puntos, fijar, fuego};
 };

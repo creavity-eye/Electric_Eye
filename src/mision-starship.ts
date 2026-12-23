@@ -26,6 +26,7 @@ import {
 } from './efectos-ataque';
 import {ESCALA_PIEZAS} from './escala-estado';
 import {LLAMA_FRAG, LLAMA_VERT, luzLlama, parpadeoLlama, texBrilloLlama} from './llama-incandescente';
+import {COL_LLAMA, iluminarNube, type BocanadaLuz, type FuenteLuz, type LuzBocanada} from './luz-nube';
 import {ALTO_MESA, ALTO_STARSHIP, ALTO_SUPER_HEAVY, MOTORES_SUPER_HEAVY, pilaStarship, torreLanzamiento} from './modelos-nuevos';
 import {registrarAjusteVista, registrarSeguimiento, type Seguido} from './camara';
 import {DISOLVER_ESPACIO, INCLINACION_RELEVO, inicioEspacio, PRELUDIO_ESPACIO, SUBIDA_MAPA, ZOOM_RELEVO} from './orbita-acople';
@@ -462,11 +463,14 @@ const BB_VERT = /* glsl */ `
 attribute vec3 aCentro;
 attribute vec4 aColor;
 attribute vec3 aTRV; // tamaño (mundo), giro, variante
+// Luz de la nube (src/luz-nube.ts): rgb = luz de la llama que recibe la bocanada (lineal), a = sol que le deja la nube.
+attribute vec4 aBrillo;
 uniform float uFoco;
 uniform vec2 uRes;
 varying vec2 vUv;
 varying vec2 vE;
 varying vec4 vC;
+varying vec4 vB;
 varying float vVar;
 varying float vSem;
 ${SUAVE_GLSL}
@@ -477,6 +481,7 @@ varying float vSuaveR;
 #endif
 void main() {
   vC = aColor;
+  vB = aBrillo;
   vVar = aTRV.z;
   vSem = fract(aTRV.y * 0.15915 + aTRV.z * 0.37);
   vec4 c = projectionMatrix * modelViewMatrix * vec4(aCentro, 1.0);
@@ -507,6 +512,7 @@ uniform float uT;
 varying vec2 vUv;
 varying vec2 vE;
 varying vec4 vC;
+varying vec4 vB;
 varying float vVar;
 varying float vSem;
 ${RUIDO_GLSL}
@@ -548,8 +554,16 @@ void main() {
     n.xy = n.xy * rot;
     float sombra = exp(-3.0 * eeDens(q + ls * 0.4, z));
     float dif = clamp((dot(n, sl) + 0.3) / 1.3, 0.0, 1.0) * mix(1.0, sombra, 0.75);
-    vec3 luz = mix(vec3(0.42, 0.46, 0.55), vec3(1.22, 1.15, 1.02), pow(dif, 1.2));
-    vec3 col = vC.rgb * luz;
+    vec3 relieve = mix(vec3(0.42, 0.46, 0.55), vec3(1.22, 1.15, 1.02), pow(dif, 1.2));
+    // El color de la bocanada ya trae la luz del sol y del cielo que le deja la nube (src/luz-nube.ts): el relieve del sol
+    // solo cuenta en la medida en que el sol le llega (vB.a); en la sombra de la nube, el relieve suave de la luz del cielo.
+    vec3 luz = mix(mix(vec3(0.8, 0.82, 0.88), vec3(1.06, 1.04, 1.0), dif), relieve, vB.a);
+    // Luz de la llama: suma (es una fuente), más en el núcleo denso de la bocanada (dispersa más) que en su borde ralo.
+    vec3 col = vC.rgb * luz + vB.rgb * (0.6 + 0.4 * clamp(d * 1.5, 0.0, 1.0));
+    // Lo que pasa de 1 por la luz de la llama no se recorta canal a canal (el rojo topado y el verde subiendo daban un
+    // amarillo limón): se lleva hacia el blanco conservando el tono, como el núcleo encendido de las fotos del IFT-5.
+    float mc = max(col.r, max(col.g, col.b));
+    if (mc > 1.0 && vB.r > 0.0) col = mix(col / mc, vec3(1.0), clamp((mc - 1.0) / (mc + 1.5), 0.0, 1.0));
     float a = 1.0 - exp(-av * 2.4);
     vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
     gl_FragColor = vec4(srgb, a);
@@ -564,7 +578,7 @@ void main() {
   vec3 n = normalize(vec3(vE * 0.9, sqrt(1.0 - r2)));
   float l = dot(n, normalize(vec3(uSol, 0.7)));
   float sombra = mix(1.0, 0.66 + 0.46 * l, uRelieve) * (0.82 + 0.22 * t.r);
-  vec3 col = vC.rgb * sombra;
+  vec3 col = vC.rgb * sombra + vB.rgb;
   vec3 srgb = linearToOutputTexel(vec4(col, 1.0)).rgb;
   gl_FragColor = uLuzPropia > 0.5 ? vec4(srgb * a, a * 0.8) : vec4(srgb, a);
 }`;
@@ -763,7 +777,7 @@ const ojoLocal = (o: THREE.Object3D, u: {value: THREE.Vector3}) => {
 };
 
 /** Sistema de bocanadas instanciadas, ordenadas de lejos a cerca cada fotograma (el humo se superpone bien). */
-type Bocanada = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; rot: number; v: number};
+type Bocanada = {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; rot: number; v: number; g: THREE.Color; vs: number};
 const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
   const base = new THREE.PlaneGeometry(2, 2);
   const geo = new THREE.InstancedBufferGeometry();
@@ -772,6 +786,8 @@ const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
   const aC = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
   const aCol = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
   const aTRV = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const aBr = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aBrillo', aBr);
   geo.setAttribute('aCentro', aC);
   geo.setAttribute('aColor', aCol);
   geo.setAttribute('aTRV', aTRV);
@@ -786,22 +802,29 @@ const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
   const malla = new THREE.Mesh(geo, mat);
   malla.frustumCulled = false;
   suavizarParticulas(malla, mat);
-  const P: Bocanada[] = Array.from({length: n}, () => ({p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0, rot: 0, v: 0}));
+  const P: Bocanada[] = Array.from({length: n}, () => ({p: new THREE.Vector3(), tam: 0, c: new THREE.Color(), a: 0, rot: 0, v: 0,
+    g: new THREE.Color(0, 0, 0), vs: 1}));
   const orden = Array.from({length: n}, (_, i) => i);
   const prof = new Float32Array(n);
   const M = new THREE.Matrix4();
   const w0 = new THREE.Vector3();
   const w1 = new THREE.Vector3();
-  /** Rellena las bocanadas; con PANTALLA, las ordena por profundidad y orienta la luz del sol en pantalla. */
-  const fijar = (f: (i: number, q: Bocanada) => void, sol?: THREE.Vector3) => {
+  /**
+   * Rellena las bocanadas; con PANTALLA, las ordena por profundidad y orienta la luz del sol en pantalla. `luz`, tras
+   * rellenarlas todas: la luz de la nube entera (src/luz-nube.ts: sombra propia, cielo y llama), que escribe c, g y vs.
+   */
+  const fijar = (f: (i: number, q: Bocanada) => void, sol?: THREE.Vector3, luz?: (P: Bocanada[]) => void) => {
     for (let i = 0; i < n; i++) {
       const q = P[i];
       q.a = 0;
       q.tam = 0;
       q.rot = 0;
       q.v = i % 4;
+      q.g.setRGB(0, 0, 0);
+      q.vs = 1;
       f(i, q);
     }
+    luz?.(P);
     if (PANTALLA.activa) {
       malla.updateWorldMatrix(true, false);
       M.multiplyMatrices(PANTALLA.matriz, malla.matrixWorld);
@@ -828,8 +851,9 @@ const nubeBB = (n: number, luz = false, relieve = 1, volumen = false) => {
       aC.setXYZ(k, q.p.x, q.p.y, q.p.z);
       aCol.setXYZW(k, q.c.r, q.c.g, q.c.b, clamp01(q.a));
       aTRV.setXYZ(k, q.tam, q.rot, q.v);
+      aBr.setXYZW(k, q.g.r, q.g.g, q.g.b, q.vs);
     }
-    aC.needsUpdate = aCol.needsUpdate = aTRV.needsUpdate = true;
+    aC.needsUpdate = aCol.needsUpdate = aTRV.needsUpdate = aBr.needsUpdate = true;
   };
   return {malla, fijar, P};
 };
@@ -1540,6 +1564,13 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
   nube.malla.renderOrder = 1;
   if (!o.sinNubeSuelo) local.add(nube.malla);
   const solLocal = new THREE.Vector3(-0.5, 0.45, 1).normalize();
+  // Luz de la nube (src/luz-nube.ts): vistas de las bocanadas, fuentes (columna de la llama y chorro en la mesa) y salida.
+  const vistaLuz: BocanadaLuz[] = Array.from({length: NN}, () => ({p: new THREE.Vector3(), r: 0, a: 0, c: new THREE.Color()}));
+  const fuentesNube: FuenteLuz[] = [0, 1, 2, 3, 4, 5].map(() => ({a: new THREE.Vector3(), b: new THREE.Vector3(), color: COL_LLAMA, potencia: 0, d0: 30}));
+  const luzNube: LuzBocanada[] = [];
+  const vistaCaptura: BocanadaLuz[] = Array.from({length: N_VAPOR_TORRE}, () => ({p: new THREE.Vector3(), r: 0, a: 0, c: new THREE.Color()}));
+  const fuenteCaptura: FuenteLuz[] = [{a: new THREE.Vector3(), b: new THREE.Vector3(), color: COL_LLAMA, potencia: 0, d0: 20}];
+  const luzCaptura: LuzBocanada[] = [];
 
   // ── Estelas: tubos por la trayectoria real (se mueven con la exageración por uniformes) ──
   const lados = 12;
@@ -2109,17 +2140,20 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     suelo.scale.setScalar(Math.max(1, (60 * mppPad) / (110 * k)));
     (suelo.material as THREE.MeshBasicMaterial).opacity = 0.6 * empuje * Math.exp(-altPila / 260) * (s > 0 ? 1 : 0);
     suelo.visible = s > 0 && !separado;
-    const naranja = lin('#FFA45C');
-    const luzCol = lin('#EEE6D6'); // vapor con polvo a la luz de la tarde: gris crema, no blanco puro
-    const sombraCol = lin('#8C95A3');
-    const polvo = lin('#B8A486');
+    // Albedo de la nube (lineal; la luz la pone src/luz-nube.ts): el vapor del sistema de agua es BLANCO (IFT-5: la columna
+    // de vapor junto a la mesa y el que deja la pila al subir); el anillo lejano lleva el polvo del terraplén y el polvo,
+    // pardo. Lo crema de antes salía de pintar el color del sol en el albedo: con la luz aparte, el vapor al sol sale blanco
+    // y el de la sombra de la nube gris azulado (cielo), no crema uniforme.
+    const vaporAlb = new THREE.Color(0.9, 0.9, 0.89);
+    const anilloAlb = new THREE.Color(0.66, 0.61, 0.54);
+    const polvoAlb = new THREE.Color(0.56, 0.47, 0.37);
     const engOn = !separado ? opB : 0;
     // La columna de escape en el marco de la nube (metros de cohete): base de la tobera, largo del chorro y radio del
     // hueco que abre en la nube. El chorro empuja el vapor: dentro de su largo la nube se aparta (hueco que se abre
-    // hacia abajo) y el borde del hueco se tiñe del fuego; así la llama se ve salir de la nube en vez de perderse en ella.
+    // hacia abajo); así la llama se ve salir de la nube en vez de perderse en ella.
     const bL = booster.position.clone().divideScalar(k);
     const largoL = largoB * fpB;
-    const fuego = lin('#FF7E33');
+    const mesaL = ALTO_MESA * fpPad;
     nube.fijar((i, b) => {
       const tipo = i < NN * 0.58 ? 0 : i < NN * 0.84 ? 1 : 2; // 0: anillo que rueda; 1: columna de vapor; 2: polvo
       const nace = tipo === 1 ? plan.en.despegue + 1.6 + 6 * Math.pow(azar(i, 1), 1.2)
@@ -2135,17 +2169,26 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       let y: number;
       let z: number;
       let tam: number;
+      let alb = vaporAlb;
       if (tipo === 0) {
         // Baja y ancha: rueda a ras de suelo; el frente se levanta poco en los primeros segundos (referente: SpaceX,
         // vuelos de Starbase, T+0–10 s): la pila de 121 m y la torre de 146 m se leen por encima.
         const rMax = foso ? 160 + 260 * Math.pow(azar(i, 3), 0.6) : (110 + 210 * Math.pow(azar(i, 3), 0.6)) * lobulo;
         const r = 10 + rMax * (1 - Math.exp(-e / (1.6 + 2.2 * azar(i, 4))));
-        const sube = (0.8 + 2.2 * azar(i, 5)) * e * (0.3 + 0.8 * r / rMax) + 10 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
+        let sube = (0.8 + 2.2 * azar(i, 5)) * e * (0.3 + 0.8 * r / rMax) + 10 * Math.pow(azar(i, 6), 2) * (1 - Math.exp(-e / 3));
+        tam = (15 + 4 * e + 16 * azar(i, 8) + r * 0.1) * (0.5 + 0.5 * suave(0, 3, e));
+        // Volutas: el vapor caliente del frente sube en cúmulos grandes a los lados de la mesa (IFT-5, «Ignition»: a los
+        // 2–3 s las volutas de los flancos ya llegan a la base del propulsor y siguen creciendo); el resto rueda a ras de
+        // suelo. Una de cada tres bocanadas del frente, con flotación de 4–9 m/s que se frena al enfriarse.
+        if (!foso && azar(i, 30) < 0.34) {
+          const vz = 4 + 5 * azar(i, 31);
+          sube += vz * 5 * (1 - Math.exp(-e / 5)) * suave(0.35, 0.8, r / rMax);
+          tam *= 1.15 + 0.35 * suave(0, 8, e);
+        }
         x = Math.cos(az) * r;
         y = Math.sin(az) * r;
         z = 6 + sube * Math.pow(fNube, 0.3);
-        // Las bocanadas recién nacidas, bajas y pequeñas: el humo brota alrededor de la mesa, no encima del chorro.
-        tam = (15 + 4 * e + 16 * azar(i, 8) + r * 0.1) * (0.5 + 0.5 * suave(0, 3, e));
+        alb = foso ? vaporAlb : anilloAlb;
       } else if (tipo === 1) {
         // Vapor que deja la columna al subir: en la vertical de la mesa hasta donde estaba la base al nacer.
         const hMax = Math.min(140, 20 + 40 * (nace - plan.en.despegue));
@@ -2161,6 +2204,7 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         y = Math.sin(az) * r;
         z = 4 + 6 * azar(i, 5) + 2 * e;
         tam = 30 + 8 * e + 20 * azar(i, 8);
+        alb = polvoAlb;
       }
       // Viento: rasga la nube a sotavento (cizalla con la altura y por bocanada), sin lóbulos redondos.
       const drift = e * (0.6 + z / 60) * (0.6 + 1.2 * azar(i, 21));
@@ -2174,24 +2218,8 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
       b.tam = pxReal > 3 ? Math.max(tamReal, (13 + 6 * azar(i, 9)) * mppPad) : tamReal;
       const lejos = Math.min(1, pxReal / 3);
       b.rot = azar(i, 10) * 6.28 + e * 0.05 * (azar(i, 11) - 0.5);
-      // Luz: cara al sol y arriba, clara; abajo y a contraluz, gris azulado (el volumen). El polvo, pardo.
-      const nx = x / (240 * fNube);
-      const ny = y / (240 * fNube);
-      const nz = (z - 40) / 140;
-      const l = clamp01((nx * solLocal.x + ny * solLocal.y + nz * solLocal.z) * 0.6 + 0.55);
-      const ao = 0.62 + 0.38 * suave(0, 160, z);
-      b.c.copy(sombraCol).lerp(luzCol, clamp01(l * ao + 0.08 * azar(i, 12)));
-      if (tipo === 2) b.c.lerp(polvo, 0.55);
-      // Fuego del chorro reflejado en la base de la nube.
-      const d = Math.hypot(x, y, z);
-      // La llama es una fuente de luz: la nube junto a ella no sólo cambia de tono, se ENCIENDE (suma luz y pasa del
-      // blanco del sol; IFT-5, «Liftoff» y «Ignition» de Jurvetson: vapor amarillo-naranja más claro que el lado al sol)
-      // y parpadea con la llama.
-      const brillo = 1.5 * engOn * Math.exp(-d / (110 * fNube)) * Math.exp(-altPila / 300) * parpLuz;
-      b.c.lerp(naranja, 0.6 * Math.min(1, brillo));
-      b.c.r += 1.0 * 0.9 * brillo;
-      b.c.g += 0.62 * 0.9 * brillo;
-      b.c.b += 0.28 * 0.9 * brillo;
+      // Albedo con algo de variación por bocanada (vapor más o menos cargado de polvo).
+      b.c.copy(alb).multiplyScalar(0.92 + 0.1 * azar(i, 12));
       let hueco = 1;
       if (engOn > 0.02 && z < bL.z + 10 * fpB && z > bL.z - largoL) {
         const bajoBase = Math.max(0, bL.z - z);
@@ -2200,10 +2228,46 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
         // Fuera del hueco del todo a 1,4 radios; arriba de la tobera se cierra en 10 m y al final del chorro, también.
         const dentro = (1 - suave(rH * 0.4, rH * 1.4, borde)) * (1 - suave(0.75, 1, bajoBase / largoL));
         hueco = 1 - engOn * dentro;
-        b.c.lerp(fuego, 0.45 * engOn * Math.exp(-Math.max(0, borde - rH) / (1.5 * rH)) * Math.exp(-altPila / 500));
       }
-      b.a = lejos * hueco * (tipo === 2 ? 0.55 : 0.85) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
-    }, solLocal);
+      // Densidad: el vapor del despegue es ópticamente espeso (IFT-5: la nube tapa la mesa y la base de la pila, sin cielo
+      // detrás); a 0,85 la nube salía translúcida, con el cielo y el suelo dentro y sin una sombra que llegase a gris.
+      b.a = lejos * hueco * (tipo === 2 ? 0.8 : 1.35) * (0.5 + 0.5 * azar(i, 22)) * suave(0, 0.35, e) * Math.exp(-e / (tipo === 1 ? 26 : 50)) * (1 - suave(90, 330, T));
+    }, solLocal, (P) => {
+      // Luz de la nube entera (src/luz-nube.ts): sol y cielo con la sombra de la propia nube y la llama como fuente.
+      // La columna de 33 Raptor alumbra a lo largo (de la tobera al final del chorro, sin bajar de la mesa) y, mientras la
+      // pila está sobre la mesa, el chorro que choca con el deflector y sale en abanico alumbra desde la mesa (IFT-5,
+      // «Ignition»: la nube encendida de amarillo casi blanco junto a la mesa y gris en sombra lejos de ella).
+      const sobre = Math.max(0, bL.z - mesaL);
+      const pot = 250 * engOn * parpLuz;
+      fuentesNube[0].a.copy(bL);
+      fuentesNube[0].b.set(bL.x, bL.y, Math.max(mesaL * 0.5, bL.z - largoL));
+      fuentesNube[0].potencia = pot * 0.6;
+      fuentesNube[0].d0 = 22 * fNube;
+      // El chorro desviado sale en abanico por debajo de la mesa y por el foso (los conos de `desvio`): una fuente en el centro
+      // y cuatro a ~35 m, a ras de suelo, que encienden la nube que rueda junto a la base (IFT-5: el núcleo casi blanco).
+      const enMesa = pot * (1 - suave(20 * fpPad, 140 * fpPad, sobre));
+      for (let f = 1; f < fuentesNube.length; f++) {
+        const ang = ((f - 2) / 4) * Math.PI * 2 + 0.6;
+        const r = f === 1 ? 0 : 35 * fpPad;
+        fuentesNube[f].a.set(Math.cos(ang) * r, Math.sin(ang) * r, f === 1 ? mesaL * 0.6 : 5 * fpPad);
+        fuentesNube[f].b.copy(fuentesNube[f].a);
+        fuentesNube[f].potencia = enMesa * (f === 1 ? 0.5 : 0.3);
+        fuentesNube[f].d0 = 22 * fNube;
+      }
+      for (let j = 0; j < P.length; j++) {
+        const q = P[j];
+        const v = vistaLuz[j];
+        v.p = q.p;
+        v.c = q.c;
+        v.a = q.a;
+        v.r = (q.tam / k) * 0.8;
+      }
+      const sal = iluminarNube(vistaLuz, {sol: solLocal, fuentes: fuentesNube}, luzNube);
+      for (let j = 0; j < P.length; j++) {
+        P[j].g.copy(sal[j].brillo);
+        P[j].vs = sal[j].visSol;
+      }
+    });
 
     // ── Estela ──
     for (const m of [estelaHumo, estelaFuego]) {
@@ -2362,13 +2426,24 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
           b.c.setRGB(g, g * 0.97, g * 0.91);
           b.a = (0.18 + 0.1 * azar(i, 151)) * suave(0, 0.25, e) * Math.exp(-e / 3.5);
         }
-        // Luz del fuego del encendido de aterrizaje sobre el vapor cercano.
-        if (fuego > 0) {
-          const d = b.p.distanceTo(toberas) / Math.max(m, 1e-9);
-          b.c.lerp(lin('#FFB070'), 0.75 * fuego * Math.exp(-d / 45));
-        }
         b.rot = azar(i, 151) * 6.28;
-      }, solLocal);
+      }, solLocal, (P) => {
+        // Luz del fuego del encendido de aterrizaje sobre el vapor (src/luz-nube.ts): suma, con el vapor de por medio y la
+        // caída de una fuente, en vez de teñir el color hacia naranja (que lo oscurecía donde el vapor era claro).
+        const m = Math.max(kfp, 1e-9);
+        fuenteCaptura[0].a.copy(toberas).divideScalar(m);
+        fuenteCaptura[0].b.copy(fuenteCaptura[0].a);
+        fuenteCaptura[0].b.z = Math.max(0, fuenteCaptura[0].a.z - 30);
+        fuenteCaptura[0].potencia = 3 * fuego;
+        for (let j = 0; j < P.length; j++) {
+          vistaCaptura[j].p.copy(P[j].p).divideScalar(m);
+          vistaCaptura[j].r = (P[j].tam / m) * 0.4;
+          vistaCaptura[j].a = P[j].a;
+          vistaCaptura[j].c = P[j].c;
+        }
+        const sal = iluminarNube(vistaCaptura, {sol: null, fuentes: fuego > 0 ? fuenteCaptura : []}, luzCaptura);
+        for (let j = 0; j < P.length; j++) P[j].g.copy(sal[j].brillo);
+      });
     }
 
     // ── Palillos: abiertos; se cierran sobre el propulsor al capturarlo (tiempos del IFT-5) ──

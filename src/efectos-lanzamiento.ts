@@ -7,10 +7,11 @@
 // Todo es función del segundo del proyecto (determinista). Marco local en metros, x = dirección del foso de llamas (la
 // plataforma genérica lo tiene hacia +x), z arriba.
 import {declararSuelo} from './particulas-suaves';
+import {COL_LLAMA, iluminarNube, type BocanadaLuz, type FuenteLuz, type LuzBocanada} from './luz-nube';
 import * as THREE from 'three';
 import {
   azar, clamp01, destello, type Efecto, liberar, lin, penacho, particulas, suave, texBocanada, texHalo,
-  TIEMPO_PARTICULAS, trazaEstela, unidadesPorPx,
+  SOL_PARTICULAS, TIEMPO_PARTICULAS, trazaEstela, unidadesPorPx,
 } from './efectos-ataque';
 import {ALTO_MESA_PLATAFORMA, COHETES_CON_FORMA, construirCohete, plataformaLanzamiento} from './espacio-infra/cohetes3d';
 
@@ -168,8 +169,11 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
   const NP = 320;
   const polvo = particulas(NP, texBocanada(), false);
   local.add(polvo.puntos);
-  const naranja = lin('#FFB070');
   const pardo = lin('#CDB89A');
+  // Luz de la nube (como la del Starship, src/mision-starship.ts): la columna del chorro y el abanico sobre el deflector
+  // encienden el vapor cercano con la nube de por medio; lo lejano y lo que queda a la sombra de la nube, gris.
+  const luzNube = luzNubeParticulas(N);
+  const fuentesNube = [fuenteLlama(), fuenteLlama()];
   const pos = new THREE.Vector3();
   const actualizar = (t: number) => {
     TIEMPO_PARTICULAS.value = t;
@@ -206,9 +210,13 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
       un.uExtra.value = Math.max(0, tau - FIN_DESPEGUE);
       m.visible = tau > 0.5;
     }
-    // Chorro sobre el deflector: más fuerte cuanto más cerca de la mesa (se apaga hacia 120 m).
-    const chorro = empuje * Math.exp(-alt / 120);
-    nube.fuego(new THREE.Vector3(0, 0, mesa * 0.5), 80, 3 * chorro * parp);
+    const potLlama = (opL > 0 ? 60 : 0) * empuje * parp * Math.sqrt(alto / 70);
+    fuentesNube[0].a.copy(cohete.position);
+    fuentesNube[0].b.set(cohete.position.x, cohete.position.y, Math.max(mesa * 0.5, cohete.position.z - largo0));
+    fuentesNube[0].potencia = potLlama * 0.6 * (o.soloSuelo ? 0 : 1);
+    fuentesNube[1].a.set(0, 0, mesa * 0.5);
+    fuentesNube[1].b.copy(fuentesNube[1].a);
+    fuentesNube[1].potencia = potLlama * Math.exp(-alt / 120);
     const fNube = mpp > 0 ? THREE.MathUtils.clamp((70 * mpp) / 200, 1, 10) : 1;
     const escalaNube = Math.sqrt(alto / 70) * (d.solidos ? 1.35 : 1) * (acel ? 1.25 : 1);
     nube.fijar((i, p) => {
@@ -240,9 +248,8 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
       p.tam = Math.max(Math.min(90, (14 + 5 * e + 16 * azar(i, 8)) * escalaNube) * fNube, (20 + 10 * azar(i, 8)) * mpp) * k;
       const g = 0.88 + 0.09 * azar(i, 9);
       p.c.setRGB(g, g * 0.99, g * 0.97);
-      p.c.lerp(naranja, 0.4 * chorro * Math.exp(-r / 70));
       p.a = 0.85 * suave(0, 0.5, e) * Math.exp(-e / 50);
-    });
+    }, (P) => luzNube(P, k, fuentesNube));
     polvo.fijar((i, p) => {
       const e = s - d.ignicion + 0.3 - azar(i, 1) * 1.5;
       if (e <= 0) return;
@@ -265,6 +272,29 @@ export const despegueCohete = (o: OpcionesDespegue): Efecto => {
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};
 };
+
+/**
+ * Luz de una nube de partículas (src/luz-nube.ts): sombra propia hacia el sol, cielo y la llama como fuentes con la nube
+ * de por medio (lo de la llama, en g). Vistas reutilizadas por nube; `fuentes` en el marco local de las partículas.
+ */
+const luzNubeParticulas = (n: number) => {
+  const vistas: BocanadaLuz[] = Array.from({length: n}, () => ({p: new THREE.Vector3(), r: 0, a: 0, c: new THREE.Color()}));
+  const sal: LuzBocanada[] = [];
+  const sol = new THREE.Vector3();
+  return (P: {p: THREE.Vector3; tam: number; c: THREE.Color; a: number; g: THREE.Color}[], k: number, fuentes: FuenteLuz[]) => {
+    for (let i = 0; i < P.length; i++) {
+      vistas[i].p = P[i].p;
+      vistas[i].c = P[i].c;
+      vistas[i].a = P[i].a;
+      vistas[i].r = (P[i].tam / k) * 0.4;
+    }
+    const s = SOL_PARTICULAS.value;
+    sol.set(s.x, s.y, s.z).normalize();
+    iluminarNube(vistas, {sol, relativa: true, fuentes}, sal);
+    for (let i = 0; i < P.length; i++) P[i].g.copy(sal[i].brillo);
+  };
+};
+const fuenteLlama = (): FuenteLuz => ({a: new THREE.Vector3(), b: new THREE.Vector3(), color: COL_LLAMA, potencia: 0, d0: 20});
 
 // ── Aterrizaje de los propulsores de Falcon ──────────────────────────────────────────────────────────────────────────
 
@@ -336,7 +366,8 @@ export const aterrizajePropulsor = (o: OpcionesAterrizaje): Efecto => {
   const N = 420;
   const nube = particulas(N, texBocanada(), false);
   local.add(nube.puntos);
-  const pos = new THREE.Vector3();
+  const luzNube = luzNubeParticulas(N);
+  const fuentesNube = [fuenteLlama()];
   const desfase = o.desfase ?? 0;
   const actualizar = (t: number) => {
     TIEMPO_PARTICULAS.value = t;
@@ -356,7 +387,10 @@ export const aterrizajePropulsor = (o: OpcionesAterrizaje): Efecto => {
     // Al acercarse (≲ 60 m), el chorro levanta polvo (zona) o vapor y rocío (barcaza) en anillo; tras el contacto se disipa.
     const sopla = clamp01(1 - h / 60) * (tocado ? 0 : 1);
     const tCerca = ATERRIZAJE.duracion * (1 - Math.sqrt(60 / ATERRIZAJE.altura)); // segundo en que baja de 60 m
-    nube.fuego(new THREE.Vector3(desfase, 0, cubiertaZ + 2), 40, 1.1 * on * sopla);
+    // El chorro del Merlin, de la tobera al suelo, alumbra el polvo o el rocío que levanta (con la nube de por medio).
+    fuentesNube[0].a.set(etapa.position.x, 0, etapa.position.z);
+    fuentesNube[0].b.set(etapa.position.x, 0, Math.max(cubiertaZ + 1, etapa.position.z - Math.min(60, 12 + h * 0.4)));
+    fuentesNube[0].potencia = 25 * on * sopla * parp;
     const tinte = o.sitio === 'zona' ? lin('#C9B79C') : lin('#EEF2F4');
     nube.fijar((i, p) => {
       const e = s - tCerca - azar(i, 1) * (ATERRIZAJE.duracion - tCerca + 0.5);
@@ -367,7 +401,7 @@ export const aterrizajePropulsor = (o: OpcionesAterrizaje): Efecto => {
       p.tam = Math.max((7 + 3.5 * e + 9 * azar(i, 5)) * Math.sqrt(fp), 12 * mpp) * k;
       p.c.copy(tinte).multiplyScalar(0.92 + 0.08 * azar(i, 6));
       p.a = 0.75 * suave(0, 0.4, e) * Math.exp(-e / 18);
-    });
+    }, (P) => luzNube(P, k, fuentesNube));
   };
   return {grupo, actualizar, liberar: () => liberar(grupo)};
 };

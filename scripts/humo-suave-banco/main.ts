@@ -6,10 +6,14 @@
 //    humo y su polvo contra la pared y la calle; window.caja = la caja en pantalla del humo (percentiles 3–97).
 //  · &sin=1: las partículas ocultas (fotograma sin humo: debe ser idéntico byte a byte con y sin el suavizado).
 //  ?w, ?h, ?n (fotogramas seguidos a 30 fps) → window.fotos = [dataURL…], window.ms = ms medianos, window.listo.
+//  · &tiempos=5,7,9 (toma=nube, scripts/prueba-nube-despegue.mjs): un fotograma por instante del vídeo (en vez de n
+//    seguidos), cada uno también sin partículas (window.fotosSin, la máscara de la nube por diferencia) y con
+//    window.extra[i] = {llama: [x, y] px del centro de la mesa (donde el chorro choca), torre: alto de la torre en px}.
 import * as THREE from 'three';
 import {fijarFoco, PANTALLA, RESOLUCION} from '../../src/efectos-ataque';
 import {POS_SOL} from '../../src/estelas';
-import {misionStarship, planMision, relojMision} from '../../src/mision-starship';
+import {estadoMision, misionStarship, planMision, relojMision} from '../../src/mision-starship';
+import {ALTO_MESA} from '../../src/modelos-nuevos';
 import {impactoUrbano} from '../../src/efectos-combate';
 import {sujetosCapas} from '../../src/reel';
 
@@ -23,6 +27,7 @@ const SIN = q.get('sin') === '1';
 // la superficie corta de la bocanada, sin el fondo que cambia detrás: el horizonte no es un corte). &mascara=1: lo que
 // tapa (suelo, piezas, edificios) en blanco sobre negro, sin partículas: sus siluetas tapan humo de verdad y no cuentan.
 const SOLO = q.get('solo') === '1';
+const TIEMPOS = (q.get('tiempos') ?? '').split(',').filter(Boolean).map(Number);
 const MASCARA = q.get('mascara') === '1';
 const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 renderer.setPixelRatio(1);
@@ -81,7 +86,12 @@ try {
     const az = (-35 * Math.PI) / 180;
     const d = Number(q.get('d') ?? 650);
     colocar(new THREE.Vector3(d * Math.sin(az), -d * Math.cos(az), Number(q.get('z') ?? 28)), new THREE.Vector3(0, 0, 40));
-    actualizar = (i) => { ef.actualizar(s0 + i / 30); ef.actualizar(s0 + i / 30); };
+    const reloj = relojMision(planMision([...FASES]));
+    actualizar = (i) => {
+      const s = TIEMPOS.length ? reloj.video(TIEMPOS[i]) : s0 + i / 30;
+      ef.actualizar(s);
+      ef.actualizar(s);
+    };
     caja = () => [...sujetosCapas.values()].find((s) => s.nombre === 'nube del despegue')?.caja ?? null;
   } else {
     e.background = fondo('#A9B8C6', '#DAD6CE');
@@ -128,10 +138,17 @@ try {
   const fotos: string[] = [];
   const ms: number[] = [];
   let cajaFin: [number, number, number, number] | null = null;
+  const fotosSin: string[] = [];
+  const extra: {llama: [number, number]; torre: number | undefined}[] = [];
+  const nFotos = TIEMPOS.length || N;
   const negro = new THREE.MeshBasicMaterial({color: '#000000'});
   const blanco = new THREE.MeshBasicMaterial({color: '#FFFFFF'});
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < nFotos; i++) {
     actualizar(i);
+    if (TIEMPOS.length) {
+      const v = new THREE.Vector3(0, 0, ALTO_MESA).project(cam);
+      extra.push({llama: [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H], torre: estadoMision.torrePx});
+    }
     if (SIN || MASCARA) e.traverse((o) => { if (esParticula(o)) o.visible = false; });
     if (SOLO || MASCARA) {
       e.background = new THREE.Color('#000000');
@@ -152,9 +169,16 @@ try {
     ms.push(performance.now() - t0);
     fotos.push(renderer.domElement.toDataURL('image/png'));
     cajaFin = caja();
+    if (TIEMPOS.length) {
+      const vis: THREE.Object3D[] = [];
+      e.traverse((o) => { if (esParticula(o) && o.visible) { vis.push(o); o.visible = false; } });
+      renderer.render(e, cam);
+      fotosSin.push(renderer.domElement.toDataURL('image/png'));
+      for (const o of vis) o.visible = true;
+    }
   }
   ms.sort((a, b) => a - b);
-  Object.assign(window, {fotos, ms: ms[Math.floor(ms.length / 2)], caja: cajaFin, listo: true});
+  Object.assign(window, {fotos, fotosSin, extra, ms: ms[Math.floor(ms.length / 2)], caja: cajaFin, listo: true});
 } catch (err) {
   console.error(err);
   Object.assign(window, {error: String((err as Error).stack ?? err)});

@@ -101,6 +101,11 @@ const pasos = [
   // partículas el mismo fotograma byte a byte y el despegue del banco de llamas ≤ +5 % de coste.
   ['Humo suave contra suelo, mesa y fachadas (contacto sin corte recto, sin humo idéntico, coste ≤ +5 %)', 'node', ['scripts/prueba-humo-suave.mjs', `--puerto=${PUERTO_BASE + 16760}`],
     {solo: /(particul|efectos|mision-starship|capa-ataques|luz-piezas3d|detector_bache|humo|three|package-lock)/i}],
+  // Nube del despegue con la luz del IFT-5 (23-12, src/luz-nube.ts): encendida por la llama junto a la mesa y gris en su
+  // sombra; en el banco (t 3 / 4,5 / 6 s del reel) rango de luz, p95, incandescente, sombra, R/B y saturación dentro de
+  // los de las fotos reales, main (malo conocido) fuera; sin partículas idéntico byte a byte y coste ≤ ×1,10.
+  ['Nube del despegue con la luz del IFT-5 (encendida junto a la mesa, gris en su sombra, main fuera, coste ≤ ×1,10)', 'node', ['scripts/prueba-nube-despegue.mjs', `--puerto=${PUERTO_BASE + 16770}`],
+    {solo: /(particul|efectos|mision-starship|luz-nube|medir_nube|nube-despegue|humo-suave-banco|llama|three|package-lock)/i}],
   ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,

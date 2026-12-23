@@ -1,0 +1,23 @@
+{
+  "_doc": "Nube del despegue en las fotos del IFT-5 (FUENTES.md), marcada a mano el 23-12-2026 para execution/medir_nube.py: 'nube' son polígonos en px de la imagen que cubren SOLO la nube (sin cielo, columna de la llama ni la mesa: 'quitar'), 'llama' el punto donde la columna entra en la nube o choca con la mesa. Incertidumbre del marcado: ±10 px en el borde y ±15 px en el punto de la llama.",
+  "referentes": {
+    "encendido": {
+      "archivo": "referencias/llamas/encendido-ift5.jpg",
+      "llama": [372, 362],
+      "nube": [[[0,262],[40,290],[90,330],[130,372],[180,348],[250,354],[290,362],[320,344],[345,348],[395,348],[420,334],[460,342],[500,308],[530,268],[575,272],[620,302],[660,322],[700,332],[700,598],[560,598],[400,606],[200,606],[110,598],[0,598]]],
+      "quitar": [[[0,560],[110,560],[110,610],[0,610]]]
+    },
+    "despegue-nube": {
+      "archivo": "referencias/llamas/despegue-nube-ift5.jpg",
+      "llama": [322, 262],
+      "nube": [[[0,292],[50,264],[120,254],[170,232],[230,226],[276,242],[300,262],[345,262],[348,210],[372,172],[410,152],[470,142],[540,142],[600,162],[650,188],[700,238],[700,653],[0,653]]],
+      "quitar": [[[268,210],[402,210],[402,250],[268,250]]]
+    },
+    "despegue-columna": {
+      "archivo": "referencias/llamas/despegue-columna-ift5.jpg",
+      "llama": [132, 410],
+      "nube": [[[0,388],[40,378],[70,398],[95,424],[172,424],[176,300],[200,244],[240,224],[280,242],[307,272],[307,528],[0,528]]],
+      "quitar": [[[36,343],[292,343],[292,364],[36,364]]]
+    }
+  }
+}
