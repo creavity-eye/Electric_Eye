@@ -77,6 +77,7 @@ Plan de la jornada (por tandas, según los límites de uso): docs/noche/plan-jor
   automática tras agotarse los créditos. Ver la skill.
 
 ## Despertador activo
+`trig_012SrMLUMZFVXZd2djpk4YnT` (cada hora, desde el 23-12 12:14 UTC; fase 2 · Three.js).
 Modo día y noche (20-10): despertador cada hora. Tope 80 % semanal y 1 agente hasta el sábado 24-10 08:00 Bogotá; ese día se quema lo que quede. Plan: docs/noche/plan-semana.md.
 ## Noche 26→27-10 · Fase 1 (plan: docs/noche/plan-noche-2026-10-27.md)
 Despertador activo: ninguno (el de la fusión 29, trig_01S1sWHatbboJUE2p1MUmP77, borrado el 30-11 al subir e81647803)
@@ -194,9 +195,10 @@ Plan, inventario, fuentes y tabla priorizada: `docs/plan/three-brutal.md`. Tanda
 
 | Rama | Tarea | Estado | Agente | Nota |
 |---|---|---|---|---|
-| `three-cielo-fisico` | Cielo de Bruneton como luz y reflejo (PMREM) de todas las piezas 3D; fuera RoomEnvironment y degradado | ⏳ | | 23–25-12 · tanda 1 (23-12) |
-| `three-humo-suave` | Humo, polvo y vapor fundidos con suelo y fachadas (partículas suaves sin búfer de profundidad) | ⏳ | | 23–25-12 · tanda 1 (23-12) |
-| `three-movimiento` | Desenfoque de movimiento con N adaptativo, acumulación en coma flotante y jitter subpíxel en las capas 3D | ⏳ | | 23–25-12 · tanda 1 (23-12) |
+| `three-cielo-fisico` | Cielo de Bruneton como luz y reflejo (PMREM) de todas las piezas 3D; fuera RoomEnvironment y degradado | 🔄 | agente (23-12 12:15 UTC) | 23–25-12 · tanda 1 (23-12) |
+| `three-humo-suave` | Humo, polvo y vapor fundidos con suelo y fachadas (partículas suaves sin búfer de profundidad) | ✔ listo para fusión (368688b27) | agente (23-12 12:15 UTC) | 23–25-12 · tanda 1 (23-12) |
+| `three-movimiento` | Desenfoque de movimiento con N adaptativo, acumulación en coma flotante y jitter subpíxel en las capas 3D | 🔄 | agente (23-12 12:15 UTC) | 23–25-12 · tanda 1 (23-12) |
+| `three-nube-despegue` | Nube del despegue como la del IFT-5: encendida por la llama junto a la mesa, sombras y volutas (juez absoluto sobre three-humo-suave) | 🔄 | agente (23-12 13:30 UTC) | 23–25-12 · tanda 1 (añadida) |
 | `three-renderer-unico` | Un renderer para las 8 capas 3D del mapa (idéntico byte a byte) + sol y sombra comunes (piezas con el sol real) | ⏳ | | 23–25-12 · tanda 2 (24-12); base de three-sombras-csm |
 | `three-materiales-cc0` | Texturas reales CC0 (ambientCG/Poly Haven) con hex-tiling en fachadas, tejados, suelo y metal | ⏳ | | 23–25-12 · tanda 2 (24-12) |
 | `three-ao-piezas` | Oclusión ambiental horneada por vértice en las piezas del catálogo + miniaturas | ⏳ | | 23–25-12 · tanda 2 (24-12) |
