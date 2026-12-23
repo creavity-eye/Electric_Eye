@@ -127,6 +127,8 @@ try {
   ver(/RoomEnvironment/.test(lee('src/objetos3d.ts')), 'src/objetos3d.ts: las miniaturas del catálogo siguen con su estudio');
   ver(/precargarCieloFisico\(\)/.test(mod) && /precargarModelos\(\)/.test(lee('src/exportar.ts')),
     'el render precarga la dispersión del cielo antes del primer fotograma (precargarModelos)');
+  ver(/toneMappingExposure = EXPOSICION_MAPA/.test(mod) && /environmentIntensity = EXPOSICION_MAPA/.test(lee('src/capa-ataques.ts')),
+    'piezas del mapa y capa de ataques expuestas como el mapa (EXPOSICION_MAPA), no como la sala de estudio');
 }
 
 // ── 4. Escena en el navegador ──
@@ -181,6 +183,23 @@ try {
   const malo = juzgar('estudio', 'malo conocido (sala de estudio de main):');
   const caen = malo.filter(([ok]) => !ok);
   ver(caen.length > 0, `malo conocido: la luz de main (sala de estudio y colores fijos) falla ${caen.length} de ${malo.length} medidas (${caen.map(([, t]) => t.split(':').slice(1).join(':').trim().split(' R/B')[0]).join('; ')})`);
+  // Exposición del mapa (EXPOSICION_MAPA): la cara al sol al ocaso con la luz de la foto (±0,08 en sRGB). La foto del VAB
+  // está expuesta para la pared al sol, como el mapa para su suelo; con la exposición de la sala de estudio (0,92) cae.
+  const luzS = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const luzFoto = luzS(objetivos.dorada.rgb_luz);
+  await pintar('fisico-estudio-ocaso', 'fisico-estudio', 110, objetivos.dorada.elevacion);
+  const lE = luzS(casos['fisico-ocaso']['panel-sol'].rgb), lM = luzS(casos['fisico-estudio-ocaso']['panel-sol'].rgb);
+  ver(Math.abs(lE - luzFoto) <= 0.08, `exposición del mapa: cara al sol al ocaso con luz ${lE.toFixed(2)} a ±0,08 de la foto (${luzFoto.toFixed(2)})`);
+  ver(Math.abs(lM - luzFoto) > 0.08, `malo conocido: con la exposición de estudio (0,92) la cara al sol cae a ${lM.toFixed(2)} (foto ${luzFoto.toFixed(2)})`);
+  // Luz del cielo con el sol bajo (gananciaCielo): la cara en sombra al ocaso con la luz de la foto (±0,05); con el cielo
+  // limpio de las tablas (globalThis.eeCieloLimpio) cae.
+  const sombraFoto = luzS(objetivos.dorada.rgb_sombra);
+  await pag.evaluate(() => { globalThis.eeCieloLimpio = true; });
+  await pintar('fisico-limpio-ocaso', 'fisico', 110, objetivos.dorada.elevacion);
+  await pag.evaluate(() => { globalThis.eeCieloLimpio = false; });
+  const sE = luzS(casos['fisico-ocaso']['panel-sombra'].rgb), sL = luzS(casos['fisico-limpio-ocaso']['panel-sombra'].rgb);
+  ver(Math.abs(sE - sombraFoto) <= 0.05, `cielo con el sol bajo: cara en sombra al ocaso con luz ${sE.toFixed(2)} a ±0,05 de la foto (${sombraFoto.toFixed(2)})`);
+  ver(Math.abs(sL - sombraFoto) > 0.05, `malo conocido: con el cielo limpio de las tablas la cara en sombra cae a ${sL.toFixed(2)} (foto ${sombraFoto.toFixed(2)})`);
   ver(casos['fisico-mediodia']['vidrio-sol'].rb < 1 && casos['fisico-mediodia']['vidrio-sombra'].rb < 1,
     `el vidrio refleja el cielo azul a mediodía (R/B ${casos['fisico-mediodia']['vidrio-sol'].rb.toFixed(2)} y ${casos['fisico-mediodia']['vidrio-sombra'].rb.toFixed(2)} < 1; foto de la sede ${objetivos.mediodia.vidrio})`);
   // Determinismo: el mismo fotograma después de otros soles da la misma imagen.

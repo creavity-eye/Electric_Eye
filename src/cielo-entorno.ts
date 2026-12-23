@@ -6,7 +6,7 @@
 // (src/capa-ataques.ts) y el vidrio de las fachadas (src/ciudad-edificios3d.ts, con la textura del panorama sin filtrar).
 // La sala de estudio (RoomEnvironment) queda solo para las miniaturas del catálogo y el registro de infografía.
 import * as THREE from 'three';
-import {type DispersionSuelo, type LuzCielo, type RGB, ALBEDO_SUELO, claveSol, dispersionDeMedias, luzCielo, panoramaCielo} from './cielo-fisico.ts';
+import {type DispersionSuelo, type LuzCielo, type RGB, ALBEDO_SUELO, cieloLimpio, claveSol, dispersionDeMedias, luzCielo, panoramaCielo} from './cielo-fisico.ts';
 
 const RUTA = '/espacio/atmosfera/suelo.bin';
 let dispersion: DispersionSuelo | null = null;
@@ -57,7 +57,7 @@ const texturaPanorama = (datos: Float32Array, ancho: number, alto: number) => {
 export type SolCielo = {azimut: number; elevacion: number; albedo?: RGB};
 const claveDe = (s: SolCielo) => {
   const q = claveSol(s.azimut, s.elevacion), a = s.albedo ?? ALBEDO_SUELO;
-  return {...q, clave: `${q.clave}|${a.map((v) => v.toFixed(2)).join(',')}|${dispersion ? 'b' : 'u'}`};
+  return {...q, clave: `${q.clave}|${a.map((v) => v.toFixed(2)).join(',')}|${dispersion ? 'b' : 'u'}${cieloLimpio() ? 'l' : ''}`};
 };
 
 type Cache = Map<string, THREE.Texture>;

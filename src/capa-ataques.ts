@@ -23,6 +23,7 @@ import {COMBATE, fijarGolpes, type Golpe} from './dano-ciudad';
 import {solCiudad} from './sol-ciudad';
 import {elevacionPiezas, luzPiezas, marcarPiezas3d, solEnLugar} from './luz-piezas3d';
 import {entornoFisico} from './cielo-entorno';
+import {EXPOSICION_MAPA} from './cielo-fisico';
 import {dirSol} from './claro-plataforma';
 import {impactoUrbano, salvaUrbana, trayectoriaTerminal, type AmenazaUrbana} from './efectos-combate';
 import {POS_SOL} from './estelas';
@@ -604,9 +605,10 @@ class CapaAtaques implements CustomLayerInterface {
     const azL = ((Math.atan2(dl.x, dl.y) * 180) / Math.PI + 360) % 360;
     const elL = sr ? sr.elevacion : elevacionPiezas((Math.asin(dl.z) * 180) / Math.PI);
     this.escena.environment = entornoFisico(this.renderer, {azimut: azL, elevacion: elL});
-    this.escena.environmentIntensity = 1;
+    // Expuestos como el mapa (EXPOSICION_MAPA, src/cielo-fisico.ts): esta capa no lleva curva de tonos propia.
+    this.escena.environmentIntensity = EXPOSICION_MAPA;
     const luz = luzPiezas(0, elL);
-    this.sol.color.copy(luz.sol); this.sol.intensity = luz.intSol;
+    this.sol.color.copy(luz.sol); this.sol.intensity = luz.intSol * EXPOSICION_MAPA;
     this.cielo.intensity = 0;
     this.renderer.resetState();
     this.renderer.render(this.escena, this.camara);

@@ -166,6 +166,20 @@ const exposicionDe = (elevacion: number) => (elevacion >= ELEV_EXPOSICION
   ? INT_SOL / lum(camara(solSuelo(elevacion), K_SOL))
   : (K_REF * C_REF * Math.max(0.05, 1 - CAIDA_CREPUSCULO * (ELEV_EXPOSICION - elevacion))) / Math.max(luzCieloSuelo(elevacion), 1e-12));
 
+/**
+ * Luz difusa que las tablas no traen con el sol bajo. La atmósfera de Bruneton de las tablas es limpia (poco aerosol, sin
+ * nubes) y, con el sol rasante, su cielo alumbra menos que el real: en la foto del VAB al ocaso (sol a 2,8°, humedad de
+ * costa y cúmulos, referencias/cielo/) la cara en sombra de la caja blanca sale con luz 0,21 frente a la cara al sol 0,72;
+ * con el cielo de las tablas, 0,16 (y el cielo de fondo, 0,19 de la pared al sol frente a 0,45). A mediodía casa (cara en
+ * sombra / al sol 0,18 frente a 0,17 de la foto de 59°). La ganancia sube el cielo (radiancia e irradiancia, con su color)
+ * de 1 a partir de 30° hasta GANANCIA_CIELO_BAJO por debajo de 3°: con 1,3 la escena de prueba da la cara en sombra con
+ * luz 0,20 (foto 0,21) y la cara al sol R/B 1,68; con 1,6, 0,25 y 1,63 (el cielo azul de más enfría la cara al sol).
+ * `globalThis.eeCieloLimpio` la quita (malo conocido).
+ */
+export const GANANCIA_CIELO_BAJO = 1.3;
+export const cieloLimpio = () => !!(globalThis as {eeCieloLimpio?: boolean}).eeCieloLimpio;
+export const gananciaCielo = (elevacion: number) => (cieloLimpio() ? 1 : 1 + (GANANCIA_CIELO_BAJO - 1) * (1 - suave(3, 30, elevacion)));
+
 /** Albedo medio del suelo por defecto (el de las tablas de Bruneton, 0,1, algo cálido como la tierra con vegetación). */
 export const ALBEDO_SUELO: RGB = [0.12, 0.11, 0.08];
 
@@ -194,7 +208,7 @@ export const luzCielo = (elevacion: number, albedo: RGB = ALBEDO_SUELO): LuzCiel
   const muS = Math.sin((elevacion * Math.PI) / 180);
   const k = exposicionDe(elevacion);
   const sol = camara(solSuelo(elevacion), K_SOL, k);
-  const cielo = camara(irradianciaCieloSuelo(muS), K_CIELO, k);
+  const cielo = camara(irradianciaCieloSuelo(muS), K_CIELO, k * gananciaCielo(elevacion));
   // Lo que le llega al suelo: el sol sobre el plano horizontal + el cielo. Radiancia = albedo · E / π.
   const eSuelo = [0, 1, 2].map((i) => sol[i] * Math.max(0, muS) + cielo[i]);
   const suelo = eSuelo.map((v, i) => (albedo[i] * v) / Math.PI);
@@ -209,6 +223,19 @@ export const luzCielo = (elevacion: number, albedo: RGB = ALBEDO_SUELO): LuzCiel
     exposicion: k, noche,
   };
 };
+
+/**
+ * Exposición de las piezas sobre el mapa. El suelo del mapa es una foto de satélite (Sentinel-2, tomada a media mañana con
+ * el sol a ~60°) que enseña el albedo tal cual: un suelo blanco y horizontal bajo ese sol sale blanco. Las piezas 3D se
+ * exponen igual, para que su luz case con la del mapa (no con la sala de estudio, 0,92): un blanco horizontal con el sol a
+ * 60° (sol + cielo) da 1. Con las luces de Three.js (Lambert = albedo · E / π) es π / (E_sol · sen 60° + E_cielo) ≈ 1,4.
+ * Medido en el motor real (scripts/cielo-fisico/medir_mapa.py, lámina docs/img/three-cielo-mapa.jpg): con la exposición de
+ * estudio la torre, la mesa y la pila de Necoclí y los carros de Florencia salían más oscuros que el suelo del mapa.
+ */
+export const EXPOSICION_MAPA = (() => {
+  const l = luzCielo(60);
+  return Math.PI / (l.intSol * Math.sin(Math.PI / 3) + l.intCielo);
+})();
 
 // ── Cúpula (panorama equirectangular) ─────────────────────────────────────────────────────────────
 /** Tamaño del panorama: 2,8° por texel en azimut (el halo de Mie y la franja del horizonte caben). */
@@ -238,7 +265,8 @@ export const panoramaCielo = (S: DispersionSuelo | null, azimut: number, elevaci
   const out = new Float32Array(ancho * alto * 4);
   // Sin la capa de dispersión (aún cargando): cielo uniforme con la irradiancia de la tabla (E / π), del mismo color y luz.
   const uniforme = luz.cielo.map((c) => (c * luz.intCielo) / Math.PI);
-  const cieloEn = (mu: number, nu: number): number[] => (S ? camara(radianciaCielo(S, mu, muS, nu), K_CIELO, k) : uniforme);
+  const kc = k * gananciaCielo(elevacion);
+  const cieloEn = (mu: number, nu: number): number[] => (S ? camara(radianciaCielo(S, mu, muS, nu), K_CIELO, kc) : uniforme);
   const horizonteEn = (d: RGB) => {
     // El horizonte en el azimut de la dirección (la bruma junto al suelo lejano).
     const h = Math.hypot(d[0], d[1]) || 1;

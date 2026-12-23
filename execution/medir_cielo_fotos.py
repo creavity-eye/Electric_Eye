@@ -73,6 +73,8 @@ def medir():
     obj = {
         'pintura_vab': pintura,
         'dorada': {'elevacion': out['dorada-vab-2017-02-07.jpg']['sol']['elevacion'],
+                   'rgb_luz': out['dorada-vab-2017-02-07.jpg']['luz']['rgb'],
+                   'rgb_sombra': out['dorada-vab-2017-02-07.jpg']['sombra']['rgb'],
                    'luz': round(out['dorada-vab-2017-02-07.jpg']['luz']['rb'] / pintura, 3),
                    'sombra': out['dorada-vab-2017-02-07.jpg']['sombra']['rb']},
         'mediodia': {'elevacion': out['mediodia-vab-2017-09-27.jpg']['sol']['elevacion'],

@@ -8,7 +8,8 @@ import {crearPieza, iluminar, ponerCieloFisico} from '../../src/modelos3d';
 import {fijarAlbedoPiezas, fijarSolPiezas} from '../../src/luz-piezas3d';
 import {precargarCieloFisico} from '../../src/cielo-entorno';
 
-type Modo = 'fisico' | 'estudio';
+/** 'fisico-estudio': el cielo físico con la exposición de la sala de estudio (0,92): malo conocido de la exposición del mapa. */
+type Modo = 'fisico' | 'estudio' | 'fisico-estudio';
 const W = 960, H = 640;
 const lienzo = document.createElement('canvas');
 lienzo.width = W; lienzo.height = H;
@@ -134,10 +135,11 @@ const pintar = async (modo: Modo, azimut: number, elevacion: number, albedo?: [n
   sol.position.set(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), Math.sin(e)).multiplyScalar(300);
   sol.target.position.set(0, 0, 0);
   sol.target.updateMatrixWorld();
-  if (modo === 'fisico') {
+  if (modo === 'fisico' || modo === 'fisico-estudio') {
     fijarSolPiezas({azimut, elevacion, calidez: Math.min(1, Math.max(0, (40 - elevacion) / 30))}, false);
     escena.userData.aspecto3d = 'estudio';
     ponerCieloFisico(escena, renderer, azimut);
+    if (modo === 'fisico-estudio') renderer.toneMappingExposure = 0.92;
   } else luzEstudio(elevacion);
   escena.background = escena.environment; // el mismo cielo de fondo (en el malo conocido, la sala de estudio)
   renderer.render(escena, camara);

@@ -9,6 +9,7 @@ import {ajustarAFicha, ESCALA_PIEZAS, metrosPorUnidadPieza, MARCADOR_PX, medidas
 import * as THREE from 'three';
 import {albedoPiezas, elevacionPiezas, luzPiezas, marcarPiezas3d} from './luz-piezas3d';
 import {entornoFisico, precargarCieloFisico} from './cielo-entorno';
+import {EXPOSICION_MAPA} from './cielo-fisico';
 import {CEL_BLANDO, escalaUnidadesJuego, CEL_PASOS, colorVida, CONTORNO_COLOR, CONTORNO_GROSOR, normalesSuavizadas, segmentosVida, TEXTURA_JUEGO_N, texturaJuego, bordesJuego, NITIDEZ_JUEGO, posicionesPieza, SUCIEDAD_ALTURA, type ClaseJuego} from './videojuego';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -828,7 +829,8 @@ export const ponerCieloFisico = (escena: THREE.Scene, renderer: THREE.WebGLRende
     if (l) l.intensity = 0;
   }
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = ACABADOS_3D.estudio.exposicion;
+  // La exposición del mapa (src/cielo-fisico.ts): un blanco horizontal bajo el sol de la foto de satélite sale blanco.
+  renderer.toneMappingExposure = EXPOSICION_MAPA;
   escena.userData.aspecto3d = undefined; // el próximo fotograma vuelve a fijar el acabado (las luces de estudio, si cambia)
 };
 /** Elevación del sol fijo de las fichas (src/estelas.ts, POS_SOL): ~61°. */
