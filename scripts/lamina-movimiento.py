@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Lámina docs/img/three-movimiento.jpg (23-12, three-movimiento): antes (3 vistas fijas en 8 bits) · después (obturador de
 180° con N adaptativo, src/obturador.ts) · fotograma real (barrido de una cámara de la NASA en Kennedy, 185° medidos;
-referencias/movimiento). Cada columna con su recorte ampliado del sujeto en movimiento y la medida FANTASMA del crítico.
+referencias/movimiento). Cada columna con su recorte ampliado de un borde en movimiento. FANTASMA (execution/critico_video.py) juzga las cajas de los
+sujetos (vehículos), no el mapa: en el acercamiento del mapa no separa las 3 copias de la estela continua (medido en teselas
+de 160 px: 21 y 20 aciertos de 72), así que la lámina no lo rotula.
 Uso: python3 scripts/lamina-movimiento.py CARPETA_FOTOGRAMAS FOTOGRAMA x0,y0,x1,y1 [salida.jpg]
 (la carpeta y los PNG los deja scripts/fotogramas-movimiento.mjs: antiguo-fNNNN.png y nuevo-fNNNN.png; la caja del recorte en
 px del fotograma)."""
 import sys
 from pathlib import Path
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 R = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(R / 'execution'))
-from critico_video import gris, medir_fantasma, hay_fantasma  # noqa: E402
 
 carpeta, f = Path(sys.argv[1]), int(sys.argv[2])
 caja = [int(v) for v in sys.argv[3].split(',')]
@@ -30,12 +30,9 @@ real_rec = Image.open(R / 'referencias' / 'movimiento' / 'barrido-ksc-borde-1a1.
 for nombre, titulo in (('antiguo', 'ANTES · 3 vistas fijas, 8 bits'), ('nuevo', 'DESPUÉS · 180°, N adaptativo, coma flotante')):
     im = Image.open(carpeta / f'{nombre}-f{f:04d}.png').convert('RGB')
     rec = im.crop(caja)
-    m = medir_fantasma(gris(np.asarray(rec, dtype=np.float32) / 255))
-    txt = f"FANTASMA {'SÍ' if hay_fantasma(m) else 'no'} · pico {m['pico']:.2f}" if m else 'FANTASMA —'
+    txt = 'orilla en el alejamiento del mapa (101 px por exposición): ' + ('3 copias' if nombre == 'antiguo' else 'estela continua (15 vistas + relleno)')
     cols.append((titulo, im, rec, txt))
-m = medir_fantasma(gris(np.asarray(real_rec, dtype=np.float32) / 255))
-cols.append(('REAL · NASA KSC, barrido de 24 px/fotograma (185°)', real, real_rec,
-             f"FANTASMA {'SÍ' if hay_fantasma(m) else 'no'} · pico {m['pico']:.2f}"))
+cols.append(('REAL · NASA KSC, barrido de 24 px/fotograma (185°)', real, real_rec, 'borde del edificio barrido: estela continua, sin copias'))
 
 alto_full = round(COL * 9 / 16)
 lam = Image.new('RGB', (COL * 3 + 40, 60 + alto_full + 20 + COL + 70), (16, 16, 18))
@@ -51,6 +48,7 @@ for i, (titulo, im, rec, txt) in enumerate(cols):
     s = min(COL / w, COL / h)
     rr = rec.resize((round(w * s), round(h * s)), Image.NEAREST if s >= 2 else Image.LANCZOS)
     lam.paste(rr, (x, 60 + alto_full + 20))
-    d.text((x, 60 + alto_full + 20 + COL + 12), f'recorte ×{s:.1f} · {txt}', fill=(255, 210, 0), font=chica)
+    for k, linea in enumerate(f'×{s:.1f} · {txt}'.split(': ')):
+        d.text((x, 60 + alto_full + 20 + COL + 8 + 24 * k), linea, fill=(255, 210, 0), font=chica)
 lam.save(salida, quality=88)
 print('lámina:', salida)
