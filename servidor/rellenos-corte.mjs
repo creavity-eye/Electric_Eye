@@ -24,7 +24,7 @@ export const rellenosPegados = (p) => {
     // de un tercio del cuadro que a 1 fps dejaba un plano de 1 s).
     // También con otro relleno ya en el corte (guerra-fria-1991 t17: Polonia en el corte y el resto del Pacto de Varsovia
     // escalonado hasta 17,6 s; el cambio duraba 1,2 s tras el corte y el crítico veía dos cortes seguidos).
-    const relleno = (e) => (e.tipo === 'pais' || e.tipo === 'territorio') && !e.oculto;
+    const relleno = (e) => (e.tipo === 'pais' || e.tipo === 'territorio' || e.tipo === 'epoca') && !e.oculto; // la época redibuja las fronteras (ucrania-1945 t6: 1938 a 6,4 s)
     const tras = (p.elementos ?? []).filter((e) => relleno(e) && e.desde - c > 0.15 && e.desde - c <= 0.6 &&
       (e.hasta == null || e.hasta >= c + 1.5)).map((e) => e.id);
     if (tras.length) grupos.push({corte: c, ids: tras});
