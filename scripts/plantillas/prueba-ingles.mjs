@@ -108,7 +108,8 @@ try {
   const img = r.content.find((c) => c.type === 'image');
   writeFileSync(join(RAIZ, 'docs', 'img', 'plantilla-en-ataque.jpg'), Buffer.from(img.data, 'base64'));
   const nota = j.direccion?.total;
-  const ok = j.resultado === 'Sin fallos.';
+  // En un proyecto en inglés el revisor responde en inglés (servidor/mensajes-en.mjs: «Sin fallos.» → «No issues.»).
+  const ok = j.resultado === 'Sin fallos.' || j.resultado === 'No issues.';
   if (!ok) fallo = true;
   console.log(`${ok ? 'ok ' : 'MAL'} ataque (EN) · ${ok ? 'sin fallos' : JSON.stringify(j.fallos)} · nota ${nota} · ${km.texto_en} · hoja docs/img/plantilla-en-ataque.jpg`);
 } catch (e) {
