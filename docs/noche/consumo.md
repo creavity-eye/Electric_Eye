@@ -33,3 +33,4 @@ Calibración: ~2 % semanal/hora con 2 agentes opus.
 | 26-10 23:08 UTC | 5 h 16 % · semanal 13 % | noche fase 1: tope 25 %; 3 agentes |
 | 27-10 00:16 UTC | 5 h 3 % · semanal 14 % | 3 agentes vivos; ramas con commits; nada fusionado aún |
 | 27-10 07:15 UTC | semanal 22 % | tope de la noche cerca: no se lanzan agentes nuevos (qa-fase1 no arranca); se terminan y fusionan los 3 en marcha |
+| 23-12 12:13 UTC | 5 h 4 % · semanal 50 % (renueva 27-12 21:00) | fase 2 tanda 1: 3 agentes; línea ≈ 11 %/día |
