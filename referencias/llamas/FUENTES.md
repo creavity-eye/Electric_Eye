@@ -39,3 +39,22 @@ Física (con fuente): al nivel del mar el chorro sale sobreexpandido y forma dia
 la altitud la presión ambiente baja y el penacho se abre y se vuelve translúcido (en los IFT, rosado: ver
 `ascenso-rosa-ift5.jpg` y la serie del IFT-3). Los diamantes no se distinguen en estas fotos del despegue (núcleo
 saturado); por eso van tenues y solo cerca de la tobera a baja altura.
+
+## Nube del despegue (23-12, `nube-despegue.json`, `execution/medir_nube.py`)
+
+Contornos de la nube marcados a mano (±10 px de borde, ±15 px el punto de la llama) en `encendido-ift5.jpg`,
+`despegue-nube-ift5.jpg` y `despegue-columna-ift5.jpg` (Jurvetson, CC BY 2.0; la mesa y la losa quitadas). Medidas sobre
+la luz Y' de la nube (`python3 execution/medir_nube.py --referentes`):
+
+| Medida | encendido | despegue-nube | despegue-columna |
+|---|---|---|---|
+| p5 / p50 / p95 de la luz | 0,39 / 0,52 / 0,93 | 0,27 / 0,66 / 0,98 | 0,70 / 0,92 / 1,00 |
+| Rango p95 − p5 | 0,54 | 0,70 | 0,30 |
+| Incandescente (Y' ≥ 0,7, R/B ≥ 1,35, sat ≥ 0,25) | 0,20 | 0,38 | 0,51 |
+| Sombra (Y' < 0,45) | 0,23 | 0,26 | 0,00 (columna de vapor, sin sombra) |
+| R/B · saturación | 1,10 · 0,18 | 1,72 · 0,42 | 1,56 · 0,36 |
+
+Lo que enseñan: la nube junto a la mesa está encendida por la llama (amarillo-naranja casi blanco) y lejos y en su
+sombra es gris parda; la nube que queda entre la cámara y la mesa puede ir gris delante del resplandor (encendido:
+cerca − lejos −0,06). La altura de la nube no se mide con fiabilidad en estas fotos (teleobjetivo, la nube delante de la
+mesa): ~25–45 m sobre la losa a los 2–5 s, con ±50 %.

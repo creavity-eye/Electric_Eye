@@ -128,15 +128,17 @@ export const iluminarNube = (P: BocanadaLuz[], op: OpcionesLuzNube, salida: LuzB
     if (op.sol) {
       // El rayo sale del medio radio de la bocanada (la luz que la ilumina es la de su cara exterior).
       o.visSol = Math.exp(-transSol * tau(b.p, op.sol, b.r * 0.5, 1e9));
-      // Cielo: luz difusa de toda la bóveda, con la nube de encima (como un difusor).
-      o.visCielo = 0.25 + 0.75 * Math.exp(-transSol * tau(b.p, arriba, b.r * 0.5, 1e9));
+      // Cielo: luz difusa de toda la bóveda con la nube de encima, más la que la propia nube y el suelo devuelven a su
+      // sombra (dispersión múltiple: la sombra del vapor es gris, no negra; IFT-5 p5 0,27–0,39). Con un suelo de 0,25 el
+      // vapor bajo la nube salía casi negro en el plano alto del reel (t4: una mancha azul marino delante de la mesa).
+      o.visCielo = 0.6 + 0.4 * Math.exp(-transSol * tau(b.p, arriba, b.r * 0.5, 1e9));
       const rr = colSol.r * o.visSol + colCielo.r * o.visCielo;
       const gg = colSol.g * o.visSol + colCielo.g * o.visCielo;
       const bb = colSol.b * o.visSol + colCielo.b * o.visCielo;
       if (op.relativa) {
         // Respecto a la misma bocanada sola al sol (su propia densidad también la sombrea en la rejilla: τ ≈ 0,6·a).
         const v0 = Math.exp(-transSol * 0.6 * Math.min(1, b.a) * ext);
-        const c0 = 0.25 + 0.75 * v0;
+        const c0 = 0.6 + 0.4 * v0;
         // Ese sombreador ya pone su cara en sombra (luz del cielo incluida): la sombra de la nube no baja de 0,6 (si no,
         // la nube de un Falcon 9 salía pizarra azul oscura frente al gris medio de las fotos de sus despegues).
         const rel = (x: number, y: number) => 0.6 + 0.4 * Math.min(1, x / y);
