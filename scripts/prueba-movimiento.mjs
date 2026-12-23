@@ -157,6 +157,12 @@ const cuerpo = exportar.slice(exportar.indexOf('conObturador'));
 ok(/await r\.fotograma\(t\)[\s\S]{0,400}planMovimiento\(t\)/.test(cuerpo), 'el plan se mide tras dibujar el fotograma central del propio instante');
 ok(!/globalAlpha\s*=\s*1\s*\/\s*\(/.test(exportar) && /acumulador\(/.test(exportar), 'la acumulación ya no pasa por globalAlpha del lienzo');
 ok(!/plan(Anterior|Previo)|ultimoPlan/.test(exportar), 'nada del fotograma anterior en el plan (piezas en paralelo)');
+const plan = exportar.slice(exportar.indexOf('  planMovimiento(t: number) {'), exportar.indexOf('  async fotograma(t: number) {'));
+ok(/this\.limitesPlano\(t\)/.test(plan) && /Math\.max\(desde,/.test(plan), 'la exposición del plan no cruza un corte (el salto de plano no cuenta como movimiento)');
+ok(/cámara del mapa/.test(plan) && /sondaOrbita/.test(plan), 'el plan mide la cámara del mapa y la vista espacial');
+for (const [f, nombre] of [['src/mision-starship.ts', 'starship'], ['src/capa-ataques.ts', 'misiles'], ['src/modelos3d.ts', 'rotores']]) {
+  ok(new RegExp(`registrarMovimiento\\([^,]+, '${nombre}'`).test(leer(f)), `${f} registra el movimiento de «${nombre}» para el plan`);
+}
 
 console.log(fallos ? `\nprueba-movimiento: ${fallos} FALLOS` : '\nprueba-movimiento: TODO BIEN');
 process.exit(fallos ? 1 : 0);

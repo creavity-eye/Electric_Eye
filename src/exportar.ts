@@ -373,6 +373,14 @@ type TransformSonda = {elevation: number; setElevation: (e: number) => void; set
 /** sondaOrbita de src/vista-espacial.ts, cuando el proyecto lleva órbita (se carga con ella). */
 let sondaOrbitaCargada: ((p: Proyecto, t: number, t0: number, t1: number, w: number, h: number) => number) | null = null;
 
+/** Cámara interna de MapLibre 6 (transformada, ayudante de la proyección y relieve); en versiones viejas, el propio mapa. */
+type CamaraInterna = {transform: {clone: () => TransformSonda}; terrain?: {getElevationForLngLat: (ll: maplibregl.LngLat, tr: unknown) => number} | null;
+  cameraHelper: {handleJumpToCenterZoom: (tr: unknown, o: {center: maplibregl.LngLat; zoom: number}) => void}};
+const camaraInterna = (map: maplibregl.Map) => {
+  const m = map as unknown as CamaraInterna & {_camera?: CamaraInterna};
+  return m._camera?.transform ? m._camera : m;
+};
+
 class Renderizador {
   private map!: maplibregl.Map;
   get mapa() {
@@ -739,8 +747,8 @@ class Renderizador {
    * pasos que ponerVista → jumpTo (centro pegado al suelo, centro y zoom, elevación, rumbo, inclinación y centro óptico).
    */
   private transformEn(v: Vista) {
-    const m = this.map as unknown as {transform: {clone: () => TransformSonda}; terrain?: {getElevationForLngLat: (ll: maplibregl.LngLat, tr: unknown) => number} | null;
-      cameraHelper: {handleJumpToCenterZoom: (tr: unknown, o: {center: maplibregl.LngLat; zoom: number}) => void}};
+    // MapLibre 6 guarda la transformada, el ayudante de la proyección y el relieve en su cámara interna (map._camera).
+    const m = camaraInterna(this.map);
     const tr = m.transform.clone();
     const elev = v.elevacion ?? 0;
     const centro = maplibregl.LngLat.convert(v.centro);
@@ -759,10 +767,19 @@ class Renderizador {
    * cada extremo), la vista espacial (sondaOrbita) y lo que registran las capas (vehículos, rotores). Sin dibujar nada y sin
    * mirar el fotograma anterior.
    */
+  /** Límites [desde, hasta] del plano de montaje que contiene t (entre cortes). */
+  limitesPlano(t: number): [number, number] {
+    const plano = planoEn(this.cortes, t);
+    return [plano > 0 ? this.cortes[plano - 1] : 0, plano < this.cortes.length ? this.cortes[plano] - 1e-4 : Infinity];
+  }
+
   planMovimiento(t: number) {
     const {ancho, alto, fps} = this.p;
     // Extremos de la exposición: t ± exposición / 2 (180°: un cuarto de fotograma a cada lado).
-    const a = t - exposicion(fps) / 2, b = t + exposicion(fps) / 2;
+    // Dentro del plano del fotograma: la exposición no cruza un corte (las vistas tampoco: instantesObturador con los
+    // mismos límites). Sin esto, el primer fotograma tras un corte medía el salto de plano como movimiento (t28: 390 px).
+    const [desde, hasta] = this.limitesPlano(t);
+    const a = Math.max(desde, t - exposicion(fps) / 2), b = Math.min(hasta, t + exposicion(fps) / 2);
     const extra: {nombre: string; px: number}[] = [];
     let M0: ArrayLike<number> | null = null, M1: ArrayLike<number> | null = null;
     if (!this.mapaInvisible(t) && this.map) {
@@ -775,7 +792,7 @@ class Renderizador {
           M0 = trA.getProjectionDataForCustomLayer(false).mainMatrix;
           M1 = trB.getProjectionDataForCustomLayer(false).mainMatrix;
           const MT = trT.getProjectionDataForCustomLayer(false).mainMatrix;
-          const terreno = (this.map as unknown as {terrain?: unknown}).terrain ?? undefined;
+          const terreno = camaraInterna(this.map).terrain ?? undefined;
           const W = this.anchoCss, H = (this.anchoCss * alto) / ancho;
           const pares: [[number, number] | null, [number, number] | null][] = [];
           for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) {
@@ -1003,6 +1020,34 @@ export const capturarVarios = async (p: Proyecto, tiempos: number[], anchoCss: n
     }
     return res;
   } finally {
+    r.destruir();
+  }
+};
+
+/**
+ * Plan del obturador (src/obturador.ts) en varios instantes, dibujando solo el fotograma central de cada uno (como el
+ * render): para medir el coste del desenfoque de movimiento en un vídeo sin renderizar sus subfotogramas
+ * (scripts/costo-obturador.mjs). Devuelve el desplazamiento previsto (px de salida del proyecto) y sus partes.
+ */
+export const planesObturador = async (p: Proyecto, tiempos: number[], anchoCss: number) => {
+  const r = new Renderizador(p, anchoCss, null);
+  const res: {t: number; px: number; n: number; partes: {nombre: string; px: number}[]}[] = [];
+  const antes = OBTURADOR_ACTIVO.si;
+  OBTURADOR_ACTIVO.si = true;
+  try {
+    await r.iniciar();
+    let previo = Math.max(0, (tiempos[0] ?? 0) - 1);
+    await r.fotograma(previo);
+    for (const t of tiempos) {
+      for (const ti of pasosIntermedios(previo, t, undefined, 1 / Math.max(1, p.fps))) await r.fotograma(ti);
+      previo = t;
+      await r.fotograma(t);
+      const plan = r.planMovimiento(t);
+      res.push({t, px: plan.px, n: plan.n, partes: plan.partes.map((q) => ({nombre: q.nombre, px: Math.round(q.px * 100) / 100}))});
+    }
+    return res;
+  } finally {
+    OBTURADOR_ACTIVO.si = antes;
     r.destruir();
   }
 };
@@ -1273,10 +1318,7 @@ const grabarFotogramas = async (r: Renderizador, p: Proyecto, desdeF: number, ha
   const acum = conObturador ? acumulador(p.ancho * p.alto * 4) : null;
   const lctx = r.lienzo.getContext('2d')!;
   const antiguo = typeof location !== 'undefined' && new URLSearchParams(location.search).get('obturador') === 'antiguo';
-  const limitesPlano = (t: number): [number, number] => {
-    const plano = planoEn(r.cortes, t);
-    return [plano > 0 ? r.cortes[plano - 1] : 0, plano < r.cortes.length ? r.cortes[plano] - 1e-4 : Infinity];
-  };
+  const limitesPlano = (t: number) => r.limitesPlano(t);
   const registro = (globalThis as unknown as {eeObturador?: {i: number; t: number; n: number; px: number; partes: {nombre: string; px: number}[]}[]}).eeObturador ??= [];
   let codificando: Promise<void> | null = null;
   for (let i = desdeF; i < hastaF; i++) {

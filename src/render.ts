@@ -8,7 +8,7 @@ import {ultimaMultitud} from './multitud';
 import {etalonajeCPU, etalonajeHiperreal, placaCreditos} from './overlay';
 import type {Vista} from './camara';
 import {rotulosApagados, registroTapadas} from './capas';
-import {abrirSesionPiezas, capturarPNG, capturarVarios, estadoFuentes, exportarVideo} from './exportar';
+import {abrirSesionPiezas, capturarPNG, capturarVarios, estadoFuentes, exportarVideo, planesObturador} from './exportar';
 import type {Proyecto} from './proyecto';
 import {subirArchivo, subirRevision} from './puente';
 import {instalarFetchCola} from './cola-red';
@@ -182,6 +182,9 @@ window.eeFoto = async (p, anchoCss, t) => {
     const g = globalThis as unknown as {eeTextosReel?: () => unknown; eeGuias?: () => unknown; eeEstadoMision?: object};
     return {textos: g.eeTextosReel?.() ?? [], guias: g.eeGuias?.() ?? [], mision: g.eeEstadoMision ? {...g.eeEstadoMision} : null};
   });
+
+/** Plan del obturador en varios instantes (scripts/costo-obturador.mjs: coste del desenfoque de movimiento). */
+(window as unknown as {eePlanesObturador?: unknown}).eePlanesObturador = planesObturador;
 
 /** Varios fotogramas con un solo mapa, con las cajas de texto de cada uno (juez de reels). */
 window.eeFotos = (p, anchoCss, tiempos, conImagen = true) =>

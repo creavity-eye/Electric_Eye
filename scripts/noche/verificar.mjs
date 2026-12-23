@@ -96,7 +96,7 @@ const pasos = [
   ['Coste con la misma imagen: saltos exactos en bocanadas, llama y agua (lo que no se ve no se calcula)', 'node', ['scripts/prueba-coste-exacto.mjs']],
   ['Llamas de cohete naturales e incandescentes: telemetría de imagen calibrada con los IFT-3/IFT-5 (borde vivo, núcleo blanco, se enfría, parpadea, alumbra la nube)', 'node', ['scripts/prueba-llama-natural.mjs']],
   ['Blancos fílmicos: lo que emite (núcleo de llama, alfa 250) llega a blanco con hombro de techo 1,0; la tierra conserva su techo 0,875 (FS = GPU = CPU)', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-blancos-filmicos.mjs']],
-  ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques', 'python3', ['scripts/critico/prueba-critico-video.py']],
+  ['Crítico de vídeo: ESCALA no confunde un objeto que sale del cuadro con un salto (y no tapa uno real); MAR casi negro o en bloques; FANTASMA (copias del sujeto en movimiento)', 'python3', ['scripts/critico/prueba-critico-video.py']],
   ['Tono de la tierra frente al Sentinel-2 real del sitio: Urabá sigue verde con la hora dorada (no pardo)', 'python3', ['scripts/critico/prueba-tono-satelite.py']],
   // Juez de entrega con veto (13-11): rechaza el reel viejo (bitrate, repetidos, quemado), no veta a AI Telly ni a la NASA,
   // veta la Tierra «de tinta» y los títulos que saltan (.claude/skills/entrega-video/SKILL.md).
@@ -385,6 +385,7 @@ const pasos = [
   ['Estilo videojuego', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-videojuego.mjs']],
   // Salto visual (lente de cine 3D y del mapa, sombras suaves del sol, humo con luz de llama, motion blur): existe, conectado y determinista.
   ['Salto visual: lente, sombras y humo', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-salto-visual.mjs']],
+  ['Desenfoque de movimiento real: N adaptativo, acumulación en coma flotante, estela de 180° frente al vídeo de la NASA y rotores a su velocidad', 'node', ['--experimental-strip-types', '--no-warnings', 'scripts/prueba-movimiento.mjs']],
   // Escala real de las piezas 3D (docs/ESCALA-REAL.md): todo el catálogo en el mapa mide lo que su ficha (±2 %) a 26° y 60° N;
   // Ford/F-35, Starship/torre y Ford/Abrams en la misma escena; marcador (no agrandar) a zoom 5; «no a escala» solo si se pide.
   ['Escala real de las piezas 3D', 'node', ['scripts/prueba-escala-real.mjs', String(PUERTO_BASE + 14000)],

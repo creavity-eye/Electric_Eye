@@ -70,6 +70,12 @@ export const unidadesPorPx = (grupo: THREE.Object3D, p: THREE.Vector3) => {
  */
 export type MisilEnPantalla = {nombre: 'misil' | 'interceptor'; caja: [number, number, number, number]; traza: [number, number][]};
 export const MISILES_PANTALLA: MisilEnPantalla[] = [];
+/**
+ * Misiles en vuelo del fotograma para el obturador (23-12, src/obturador.ts): dónde está la cabeza en cualquier instante del
+ * vídeo (marco local del grupo; null fuera del vuelo) y el marco del grupo en el mundo de la capa. src/capa-ataques.ts lo
+ * proyecta con la cámara de los dos extremos de la exposición. Lo vacía quien pinta al empezar cada fotograma.
+ */
+export const MISILES_MOVIMIENTO: {pos: (t: number) => THREE.Vector3 | null; mundo: THREE.Matrix4}[] = [];
 const _pp = new THREE.Vector4();
 /** Punto local de `grupo` en fracciones del cuadro (x a la derecha, y hacia abajo), o null si cae detrás de la cámara. */
 const enPantalla = (grupo: THREE.Object3D, p: THREE.Vector3): [number, number] | null => {
@@ -883,6 +889,11 @@ export const vueloMisil = (o: OpcionesVuelo): Efecto => {
     (sombra.material as THREE.MeshBasicMaterial).opacity = Math.max(0.32, 0.55 / (1 + alto / 400));
     // En pantalla (MISILES_PANTALLA): la cabeza (el icono de 30–42 px) y el arco que ya ha dibujado hasta ella.
     if (PANTALLA.activa) {
+      grupo.updateMatrixWorld();
+      MISILES_MOVIMIENTO.push({mundo: grupo.matrixWorld.clone(), pos: (tt: number) => {
+        const uu = (tt - o.inicio) / o.duracion;
+        return uu > 0 && uu < fin ? f(uu) : null;
+      }});
       const traza: [number, number][] = [];
       for (let i = 0; i <= 32; i++) {
         const q = enPantalla(grupo, f((uc * i) / 32));

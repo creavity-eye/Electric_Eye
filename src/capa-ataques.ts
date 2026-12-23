@@ -13,7 +13,7 @@ import type {CustomLayerInterface, Map as MapLibre} from 'maplibre-gl';
 import {MercatorCoordinate} from 'maplibre-gl';
 import * as THREE from 'three';
 import {
-  type Amenaza, azar, SOL_PARTICULAS, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, MISILES_PANTALLA, modeloTamir,
+  type Amenaza, azar, SOL_PARTICULAS, cupulaDeHierro, type Efecto, FOCO_PARTICULAS, impacto, intercepcion, MISILES_MOVIMIENTO, MISILES_PANTALLA, modeloTamir,
   PANTALLA, RESOLUCION, trayectoriaBalistica, trayectoriaCrucero, trayectoriaInterceptor, vueloMisil,
 } from './efectos-ataque';
 import {FUENTE_CIUDAD, hayCiudad3d} from './ciudad3d';
@@ -36,6 +36,7 @@ import type {ElemAtaque, LonLat} from './proyecto';
 import {anotar, medir} from './perfil';
 import {situarCamara} from './camara-capa3d';
 import {anotarSujeto} from './reel';
+import {mayorDesplazamiento, proyectarMercator, registrarMovimiento} from './obturador';
 
 export type Ataque3d = {e: ElemAtaque; op: number};
 
@@ -592,6 +593,7 @@ class CapaAtaques implements CustomLayerInterface {
     PANTALLA.seguir = this.map.getCenterElevation() > 50;
     fijarGolpes(activos.flatMap(([h, d]) => (d.op > 0.3 ? h.golpes : [])), this.tiempo);
     MISILES_PANTALLA.length = 0;
+    MISILES_MOVIMIENTO.length = 0;
     const misiles: {nombre: string; caja: [number, number, number, number]; traza: [number, number][]}[] = [];
     for (const [h, d] of activos) {
       const n0 = MISILES_PANTALLA.length;
@@ -601,6 +603,20 @@ class CapaAtaques implements CustomLayerInterface {
       if (h.efecto.grupo.visible) for (const m of MISILES_PANTALLA.slice(n0)) misiles.push({...m, nombre: `${m.nombre} · ${d.e.nombre}`});
     }
     this.anotarMisiles(misiles);
+    // Obturador (src/obturador.ts): la cabeza de cada misil en vuelo, proyectada con la cámara de los dos extremos de la
+    // exposición (marco de la capa → mercator con PANTALLA.marco, como la misión).
+    const vuelos = MISILES_MOVIMIENTO.map((m) => ({pos: m.pos, M: new THREE.Matrix4().multiplyMatrices(PANTALLA.marco, m.mundo)}));
+    registrarMovimiento(this, 'misiles', vuelos.length ? (c) => {
+      if (!c.M0 || !c.M1) return 0;
+      const pares: [[number, number] | null, [number, number] | null][] = [];
+      for (const v of vuelos) {
+        const a = v.pos(c.t0), b = v.pos(c.t1);
+        if (!a || !b) continue;
+        a.applyMatrix4(v.M); b.applyMatrix4(v.M);
+        pares.push([proyectarMercator(c.M0, a.x, a.y, a.z, c.ancho, c.alto), proyectarMercator(c.M1, b.x, b.y, b.z, c.ancho, c.alto)]);
+      }
+      return mayorDesplazamiento(pares, c.ancho, c.alto);
+    } : null, this.tiempo);
     PANTALLA.activa = false;
     PANTALLA.seguir = false;
     const luz = luzPiezas(calidezPiezas());
