@@ -100,7 +100,7 @@ try {
     return f;
   };
   // 2–3. Nube del despegue y humo contra la fachada; el mismo fotograma sin partículas (fondo de la medida) es idéntico.
-  for (const toma of ['nube', 'fachada']) {
+  for (const toma of args.includes('--solo-coste') ? [] : ['nube', 'fachada']) {
     const r = {};
     const fondo = {};
     for (const v of ['antes', 'ahora']) {
@@ -122,8 +122,8 @@ try {
   }
   // 4. Coste del banco de llamas en el despegue (dos rondas alternas en el mismo navegador; la mejor de cada versión).
   const ms = {antes: [], ahora: []};
-  for (let ronda = 0; ronda < 2; ronda++) {
-    for (const v of ronda ? ['ahora', 'antes'] : ['antes', 'ahora']) {
+  for (let ronda = 0; ronda < 3; ronda++) {
+    for (const v of ronda % 2 ? ["ahora", "antes"] : ["antes", "ahora"]) {
       const x = await pintar(URL[v], '/scripts/llamas-banco/index.html?toma=despegue&n=8&w=560&h=560', 560, 560);
       ms[v].push(x.ms);
       if (ronda === 0) guardar(`coste-despegue-${v}.png`, x.fotos[x.fotos.length - 1]);

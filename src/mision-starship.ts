@@ -1347,14 +1347,11 @@ export const misionStarship = (o: OpcionesMision): Efecto => {
     brazos = (torre.userData.brazos as THREE.Object3D[]) ?? [];
     grupo.add(torre);
     // Partículas suaves (src/particulas-suaves.ts): el vapor y el polvo se funden con el tablero de la mesa (marco en cajón
-    // de 30 m, de ALTO_MESA − 4,6 a ALTO_MESA, con el faldón encima) y con las cuatro columnas de la torre (1,4 m, a ±6 m
-    // de su eje en x = 24), las piezas opacas del modelo (src/modelos-nuevos.ts, torreLanzamiento); la celosía y las patas
-    // dejan ver la nube de detrás y no cuentan.
-    const t0 = torre;
+    // de 30 m, de ALTO_MESA − 4,6 a ALTO_MESA, con el faldón encima), la pieza opaca grande del modelo
+    // (src/modelos-nuevos.ts, torreLanzamiento); la celosía, las patas y las columnas de la torre dejan ver la nube de
+    // detrás (en las fotos del IFT-5 la nube pasa entre las patas) y su corte es de menos de 2 m: no cuentan.
     declararCajas(grupo, [
-      {obj: t0, caja: new THREE.Box3(new THREE.Vector3(-15, -15, ALTO_MESA - 4.6), new THREE.Vector3(15, 15, ALTO_MESA + 1.4))},
-      ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => ({obj: t0,
-        caja: new THREE.Box3(new THREE.Vector3(24 + sx * 6 - 0.7, sy * 6 - 0.7, 0), new THREE.Vector3(24 + sx * 6 + 0.7, sy * 6 + 0.7, 135))})),
+      {obj: torre, caja: new THREE.Box3(new THREE.Vector3(-15, -15, ALTO_MESA - 4.6), new THREE.Vector3(15, 15, ALTO_MESA + 1.4))},
     ]);
     despejar(idDespeje, origen[0], origen[1], torre.rotation.z, Math.hypot(CLARO.a, CLARO.b) + 40, (x, y) => enClaro(x, y, 6));
     // Carretera de acceso hasta la vía REAL de OSM más cercana (src/accesos-osm.ts); solo a escala real y con sitio real.

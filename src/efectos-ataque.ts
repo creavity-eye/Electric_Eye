@@ -341,9 +341,11 @@ varying vec3 vSol;
 varying vec4 vFuego;
 ${SUAVE_GLSL}
 #ifdef SUAVE
-// Partículas suaves (src/particulas-suaves.ts): el centro en recorte, el medio lado del cuadro en NDC y el radio en el marco.
-varying vec4 vSuaveClip;
-varying vec2 vSuaveMedio;
+// Partículas suaves (src/particulas-suaves.ts): el centro del cuadro y sus dos medios lados deshechos de la proyección (el
+// punto del cuadro es lineal en ellos, en coordenadas homogéneas) y el radio en el marco del objeto.
+varying vec4 vSuaveH0;
+varying vec4 vSuaveHx;
+varying vec4 vSuaveHy;
 varying float vSuaveR;
 #endif
 void main() {
@@ -361,10 +363,11 @@ void main() {
   gl_Position = projectionMatrix * mv;
   gl_PointSize = aColor.a <= 0.002 ? 0.0 : aTam * uFoco / max(gl_Position.w, 0.0001);
   #ifdef SUAVE
-  vSuaveClip = gl_Position;
-  vSuaveMedio = gl_PointSize / uRes;
-  vSuaveR = gl_PointSize > 0.0 ? length(eeDesproyecta(gl_Position + vec4(vSuaveMedio.x * gl_Position.w, 0.0, 0.0, 0.0))
-    - eeDesproyecta(gl_Position)) : 0.0;
+  vec2 medio = gl_PointSize / uRes * gl_Position.w;
+  vSuaveH0 = uSuaveInv * gl_Position;
+  vSuaveHx = uSuaveInv * vec4(medio.x, 0.0, 0.0, 0.0);
+  vSuaveHy = uSuaveInv * vec4(0.0, medio.y, 0.0, 0.0);
+  vSuaveR = gl_PointSize > 0.0 ? length((vSuaveH0 + vSuaveHx).xyz / (vSuaveH0 + vSuaveHx).w - vSuaveH0.xyz / vSuaveH0.w) : 0.0;
   #endif
   vSol = vec3(0.0, 0.0, 1.0);
   if (uVolumen > 0.5 && gl_PointSize > 0.0) {
@@ -396,8 +399,9 @@ ${RUIDO_GLSL}
 ${DENS_GLSL}
 ${SUAVE_GLSL}
 #ifdef SUAVE
-varying vec4 vSuaveClip;
-varying vec2 vSuaveMedio;
+varying vec4 vSuaveH0;
+varying vec4 vSuaveHx;
+varying vec4 vSuaveHy;
 varying float vSuaveR;
 #endif
 void main() {
@@ -406,7 +410,8 @@ void main() {
   float suave = 1.0;
   #ifdef SUAVE
   vec2 qs = gl_PointCoord * 2.0 - 1.0;
-  suave = eeSuave(eeDesproyecta(vSuaveClip + vec4(vec2(qs.x, -qs.y) * vSuaveMedio * vSuaveClip.w, 0.0, 0.0)), vSuaveR);
+  vec4 hs = vSuaveH0 + qs.x * vSuaveHx - qs.y * vSuaveHy;
+  suave = eeSuave(hs.xyz / hs.w, vSuaveR);
   if (suave <= 0.0) discard;
   #endif
   // Erosión junto a la superficie: los grumos de la bocanada se comen antes que su núcleo (borde de nube, no de regla).

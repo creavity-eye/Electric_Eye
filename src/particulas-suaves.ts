@@ -52,6 +52,7 @@ const uniformesSuaves = () => ({
   uSuaveSuelo: {value: new THREE.Vector4(0, 0, 1, 0)},
   uSuaveK: {value: SUAVE_K},
   uSuaveCaja: {value: Array.from({length: SUAVE_MAX_CAJAS}, () => new THREE.Matrix4())},
+  uSuaveCajaOjo: {value: Array.from({length: SUAVE_MAX_CAJAS}, () => new THREE.Vector3())},
   uSuaveAlturas: {value: null as THREE.Texture | null},
   uSuaveAlt: {value: new THREE.Matrix4()},
   uSuaveRaster: {value: new THREE.Vector4(0, 0, 1, 1)},
@@ -73,6 +74,7 @@ uniform vec4 uSuaveSuelo;
 uniform float uSuaveK;
 #if SUAVE_CAJAS > 0
 uniform mat4 uSuaveCaja[${SUAVE_MAX_CAJAS}];
+uniform vec3 uSuaveCajaOjo[${SUAVE_MAX_CAJAS}];
 #endif
 #ifdef SUAVE_ALTURAS
 uniform sampler2D uSuaveAlturas;
@@ -88,24 +90,25 @@ float eeSuave(vec3 p, float r) {
 #if SUAVE_CAJAS > 0 || defined(SUAVE_ALTURAS)
   vec3 dv = p - uSuaveOjo;
   float tp = length(dv);
-  vec3 d = dv / max(tp, 1e-9);
 #endif
 #if SUAVE_CAJAS > 0
-  // (c) Cajas (marco de la caja en [−1, 1]³): lo que el rayo encuentra detrás del fragmento, dentro del fundido.
+  // (c) Cajas (marco de la caja en [−1, 1]³, el ojo ya llevado a él en la CPU): el rayo del ojo (t = 0) al fragmento
+  // (t = 1); lo que encuentra detrás del fragmento a menos del fundido (en t, F / distancia) fija el fundido.
+  float Ft = F / max(tp, 1e-6);
   for (int i = 0; i < SUAVE_CAJAS; i++) {
-    vec3 o = (uSuaveCaja[i] * vec4(uSuaveOjo, 1.0)).xyz;
-    vec3 v = (uSuaveCaja[i] * vec4(d, 0.0)).xyz;
-    vec3 iv = 1.0 / v;
+    vec3 o = uSuaveCajaOjo[i];
+    vec3 iv = 1.0 / ((uSuaveCaja[i] * vec4(p, 1.0)).xyz - o);
     vec3 a = (-1.0 - o) * iv, b = (1.0 - o) * iv;
     vec3 lo = min(a, b), hi = max(a, b);
     float t0 = max(max(lo.x, lo.y), lo.z), t1 = min(min(hi.x, hi.y), hi.z);
-    if (t1 >= max(t0, 0.0) && t1 > tp) f = min(f, clamp((t0 - tp) / F, 0.0, 1.0));
+    if (t1 >= max(t0, 0.0) && t1 > 1.0) f = min(f, clamp((t0 - 1.0) / Ft, 0.0, 1.0));
   }
   if (f <= 0.0) return 0.0;
 #endif
 #ifdef SUAVE_ALTURAS
   // (b) Edificios: el rayo avanza desde el fragmento hasta la distancia de fundido por el mapa de alturas (en el marco del
   // grupo que lo declara: metros, el suelo en z = 0); la primera fachada o tejado que toca fija el fundido.
+  vec3 d = dv / max(tp, 1e-9);
   vec3 q = (uSuaveAlt * vec4(p, 1.0)).xyz;
   vec3 dq = (uSuaveAlt * vec4(d, 0.0)).xyz;
   float escala = length(dq);
@@ -189,6 +192,7 @@ export const suavizarParticulas = (obj: THREE.Object3D, mat: THREE.ShaderMateria
       c.caja.getSize(_s).multiplyScalar(0.5).max(new THREE.Vector3(1e-6, 1e-6, 1e-6));
       _m.makeScale(_s.x, _s.y, _s.z).setPosition(_c);
       u.uSuaveCaja.value[i].multiplyMatrices(c.obj.matrixWorld, _m).invert().multiply(obj.matrixWorld);
+      u.uSuaveCajaOjo.value[i].copy(u.uSuaveOjo.value).applyMatrix4(u.uSuaveCaja.value[i]);
     });
     if (alt && gA) {
       u.uSuaveAlturas.value = alt.tex;
